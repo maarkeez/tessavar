@@ -215,18 +215,18 @@ const DATA = {
     {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 107},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 79, "importsOut": 13},
-    {"name": "inventory", "files": 37, "fanIn": 3, "fanOut": 8, "instability": 0.73, "importsIn": 19, "importsOut": 62},
+    {"name": "inventory", "files": 40, "fanIn": 3, "fanOut": 8, "instability": 0.73, "importsIn": 19, "importsOut": 66},
     {"name": "localization", "files": 14, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 7, "importsOut": 6},
     {"name": "lootDrop", "files": 23, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 8, "importsOut": 32},
     {"name": "lootTable", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 12},
-    {"name": "lootableItem", "files": 12, "fanIn": 5, "fanOut": 2, "instability": 0.29, "importsIn": 29, "importsOut": 14},
+    {"name": "lootableItem", "files": 12, "fanIn": 5, "fanOut": 2, "instability": 0.29, "importsIn": 30, "importsOut": 14},
     {"name": "npc", "files": 19, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 12, "importsOut": 31},
     {"name": "party", "files": 43, "fanIn": 8, "fanOut": 6, "instability": 0.43, "importsIn": 60, "importsOut": 78},
     {"name": "player", "files": 15, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 34, "importsOut": 12},
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
     {"name": "screen", "files": 122, "fanIn": 1, "fanOut": 24, "instability": 0.96, "importsIn": 132, "importsOut": 441},
-    {"name": "shared", "files": 16, "fanIn": 25, "fanOut": 0, "instability": 0.0, "importsIn": 689, "importsOut": 0},
+    {"name": "shared", "files": 16, "fanIn": 25, "fanOut": 0, "instability": 0.0, "importsIn": 692, "importsOut": 0},
     {"name": "storybook", "files": 114, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 155},
     {"name": "telemetry", "files": 45, "fanIn": 2, "fanOut": 5, "instability": 0.71, "importsIn": 8, "importsOut": 41},
     {"name": "terrain", "files": 13, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 21, "importsOut": 7},
@@ -760,7 +760,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/domain/Inventory.kt", "layer": "domain", "name": "lootDrop.domain.LootDropEvent.RequestDropItems"},
       {"file": "com/mkz/tessavar/inventory/domain/Inventory.kt", "layer": "domain", "name": "lootDrop.domain.LootDropEvent.RequestLootDroppedItem"}
     ]},
-    {"from": "inventory", "to": "lootableItem", "weight": 16, "files": 16, "imports": [
+    {"from": "inventory", "to": "lootableItem", "weight": 17, "files": 17, "imports": [
       {"file": "com/mkz/tessavar/inventory/adapters/presentation/InventoryApi.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
       {"file": "com/mkz/tessavar/inventory/adapters/save/InventorySnapshottable.kt", "layer": "adapters", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto"},
       {"file": "com/mkz/tessavar/inventory/domain/Inventory.kt", "layer": "domain", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto"},
@@ -770,6 +770,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/usecases/commands/EquipItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/GrantReward.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/LoadInventoriesSnapshot.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
+      {"file": "com/mkz/tessavar/inventory/usecases/commands/ReplaceStoredItems.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/SellItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchSellPrice"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/StoreLootedItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/UnequipItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
@@ -795,7 +796,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/usecases/services/PlayerTurnRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/TradeRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"}
     ]},
-    {"from": "inventory", "to": "shared", "weight": 24, "files": 18, "imports": [
+    {"from": "inventory", "to": "shared", "weight": 27, "files": 20, "imports": [
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnDroppedItemsFound.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnDroppedItemsFound.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnExplorationStarted.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
@@ -804,6 +805,8 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnPartyJoined.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnRequestGrantReward.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnRequestGrantReward.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
+      {"file": "com/mkz/tessavar/inventory/adapters/events/OnRequestReplaceStoredItems.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/inventory/adapters/events/OnRequestReplaceStoredItems.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/inventory/adapters/presentation/InventoryApi.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/adapters/presentation/InventoryApi.kt", "layer": "adapters", "name": "shared.domain.Snapshottable"},
       {"file": "com/mkz/tessavar/inventory/adapters/save/InventorySnapshottable.kt", "layer": "adapters", "name": "shared.adapters.save.SnapshotJson"},
@@ -817,6 +820,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/usecases/commands/GiveGold.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/GiveItem.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/GrantReward.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/inventory/usecases/commands/ReplaceStoredItems.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/SellItem.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/StoreLootedItem.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/UnequipItem.kt", "layer": "usecases", "name": "shared.domain.EventBus"}

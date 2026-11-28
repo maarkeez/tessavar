@@ -5,6 +5,7 @@ import com.mkz.tessavar.inventory.domain.Inventory.Dto.TradeRefusalDto
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeDiscarded
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeGiven
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeSold
+import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeUsedUp
 import com.mkz.tessavar.inventory.domain.InventoryError.GoldAboveMaximum
 import com.mkz.tessavar.inventory.domain.InventoryError.InvalidGoldAmount
 import com.mkz.tessavar.inventory.domain.InventoryError.ItemAlreadyEquipped
@@ -26,6 +27,7 @@ import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemSold
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemStored
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemUnequipped
 import com.mkz.tessavar.inventory.domain.InventoryEvent.RewardGranted
+import com.mkz.tessavar.inventory.domain.InventoryEvent.StoredItemsReplaced
 import com.mkz.tessavar.lootDrop.domain.LootDropEvent.RequestDropItems
 import com.mkz.tessavar.lootDrop.domain.LootDropEvent.RequestLootDroppedItem
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto
@@ -128,6 +130,42 @@ data class Inventory private constructor(
             storedItems = storedItems.removeOne(item),
             events = events + ItemDiscarded(battleUnitId = battleUnitId.value, lootableItemId = lootableItemId),
         )
+    }
+
+    fun canReplace(
+        lootableItemIdsToUseUp: List<String>,
+        lootableItemIdsToStore: List<String>,
+    ): Boolean = replaceError(lootableItemIdsToUseUp, lootableItemIdsToStore) == null
+
+    fun replace(
+        lootableItemIdsToUseUp: List<String>,
+        lootableItemIdsToStore: List<String>,
+    ): Inventory {
+        replaceError(lootableItemIdsToUseUp, lootableItemIdsToStore)?.let { error -> throw error }
+        val itemsLeft = lootableItemIdsToUseUp.map(::LootableItemId).fold(storedItems) { items, item -> items.removeOne(item) }
+        return copy(
+            storedItems = StoredItems(itemsLeft.value + lootableItemIdsToStore.map(::LootableItemId)),
+            events =
+                events +
+                    StoredItemsReplaced(
+                        battleUnitId = battleUnitId.value,
+                        usedUpLootableItemIds = lootableItemIdsToUseUp,
+                        storedLootableItemIds = lootableItemIdsToStore,
+                    ),
+        )
+    }
+
+    private fun replaceError(
+        lootableItemIdsToUseUp: List<String>,
+        lootableItemIdsToStore: List<String>,
+    ): InventoryError? {
+        for ((item, count) in lootableItemIdsToUseUp.map(::LootableItemId).groupingBy { it }.eachCount()) {
+            val storedCopies = storedItems.count(item)
+            if (storedCopies < count) return ItemNotStored()
+            if (equippedItems.isEquipped(item) && storedCopies == count) return EquippedItemCanNotBeUsedUp()
+        }
+        val storedItemsAfterwards = storedItems.value.size - lootableItemIdsToUseUp.size + lootableItemIdsToStore.size
+        return if (storedItemsAfterwards > maximumStorageSpace.value) NoStorageSpaceLeft() else null
     }
 
     fun equip(

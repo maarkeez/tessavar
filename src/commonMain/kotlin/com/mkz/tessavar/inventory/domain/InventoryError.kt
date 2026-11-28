@@ -19,6 +19,8 @@ sealed class InventoryError(
 
     class EquippedItemCanNotBeDiscarded : InventoryError("The item must be unequipped before discarding it")
 
+    class EquippedItemCanNotBeUsedUp : InventoryError("The item must be unequipped before using it up")
+
     class NegativeGold : InventoryError("The inventory gold is negative")
 
     class GoldAboveMaximum : InventoryError("The inventory gold is above its maximum gold")

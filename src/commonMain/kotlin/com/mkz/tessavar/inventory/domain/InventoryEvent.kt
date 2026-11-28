@@ -37,6 +37,18 @@ sealed interface InventoryEvent : DomainEvent {
         val lootableItemId: String,
     ) : InventoryEvent
 
+    data class RequestReplaceStoredItems(
+        val battleUnitId: String,
+        val lootableItemIdsToUseUp: List<String>,
+        val lootableItemIdsToStore: List<String>,
+    ) : InventoryEvent
+
+    data class StoredItemsReplaced(
+        val battleUnitId: String,
+        val usedUpLootableItemIds: List<String>,
+        val storedLootableItemIds: List<String>,
+    ) : InventoryEvent
+
     data class ItemDiscarded(
         val battleUnitId: String,
         val lootableItemId: String,

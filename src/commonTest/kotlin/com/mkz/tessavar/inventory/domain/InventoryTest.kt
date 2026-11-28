@@ -5,6 +5,7 @@ import com.mkz.tessavar.inventory.domain.Inventory.Dto.TradeRefusalDto
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeDiscarded
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeGiven
 import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeSold
+import com.mkz.tessavar.inventory.domain.InventoryError.EquippedItemCanNotBeUsedUp
 import com.mkz.tessavar.inventory.domain.InventoryError.GoldAboveMaximum
 import com.mkz.tessavar.inventory.domain.InventoryError.InvalidGoldAmount
 import com.mkz.tessavar.inventory.domain.InventoryError.ItemAlreadyEquipped
@@ -26,6 +27,7 @@ import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemSold
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemStored
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemUnequipped
 import com.mkz.tessavar.inventory.domain.InventoryEvent.RewardGranted
+import com.mkz.tessavar.inventory.domain.InventoryEvent.StoredItemsReplaced
 import com.mkz.tessavar.inventory.domain.InventoryMother.fullInventory
 import com.mkz.tessavar.inventory.domain.InventoryMother.inventory
 import com.mkz.tessavar.lootDrop.domain.LootDropEvent.RequestDropItems
@@ -387,6 +389,56 @@ class InventoryTest {
         val result = runCatching { inventory.discard("hammer") }
         // Then
         result.exceptionOrNull().shouldBeTypeOf<EquippedItemCanNotBeDiscarded>()
+    }
+
+    @Test
+    fun `Replace should use up the items and store the others when every item to use up is stored`() {
+        // Given
+        val inventory = inventory(battleUnitId = "hero", storedItems = listOf("bat-wing", "helmet", "bat-wing", "bat-wing"))
+        // When
+        val (events, updatedInventory) = inventory.replace(listOf("bat-wing", "bat-wing"), listOf("bat-wing-skewer")).pullEvents()
+        // Then
+        updatedInventory.toDto().storedItems.shouldContainExactly("helmet", "bat-wing", "bat-wing-skewer")
+        events.shouldContainExactly(
+            StoredItemsReplaced(battleUnitId = "hero", usedUpLootableItemIds = listOf("bat-wing", "bat-wing"), storedLootableItemIds = listOf("bat-wing-skewer")),
+        )
+    }
+
+    @Test
+    fun `Replace should fail and change nothing when an item to use up is not stored as many times as asked`() {
+        // Given
+        val inventory = inventory(storedItems = listOf("bat-wing", "helmet"))
+        // When
+        val result = runCatching { inventory.replace(listOf("bat-wing", "bat-wing"), listOf("bat-wing-skewer")) }
+        // Then
+        result.exceptionOrNull().shouldBeTypeOf<ItemNotStored>()
+        inventory.canReplace(listOf("bat-wing", "bat-wing"), listOf("bat-wing-skewer")).shouldBeFalse()
+        inventory.toDto().storedItems.shouldContainExactly("bat-wing", "helmet")
+    }
+
+    @Test
+    fun `Replace should fail when it would use up the last copy of an equipped item`() {
+        // Given
+        val inventory = inventory(storedItems = listOf("hammer", "hammer"), equippedItems = mapOf(WEAPON to "hammer"))
+        // When
+        val result = runCatching { inventory.replace(listOf("hammer", "hammer"), listOf("bat-wing-skewer")) }
+        // Then
+        result.exceptionOrNull().shouldBeTypeOf<EquippedItemCanNotBeUsedUp>()
+        inventory.canReplace(listOf("hammer", "hammer"), listOf("bat-wing-skewer")).shouldBeFalse()
+        inventory.canReplace(listOf("hammer"), listOf("bat-wing-skewer")).shouldBeTrue()
+    }
+
+    @Test
+    fun `Replace should fail when the stored items would not fit the maximum storage space`() {
+        // Given
+        val inventory = fullInventory()
+        val usedUpItem = inventory.toDto().storedItems.first()
+        // When
+        val result = runCatching { inventory.replace(listOf(usedUpItem), listOf("bat-wing-skewer", "rat-stew")) }
+        // Then
+        result.exceptionOrNull().shouldBeTypeOf<NoStorageSpaceLeft>()
+        inventory.canReplace(listOf(usedUpItem), listOf("bat-wing-skewer", "rat-stew")).shouldBeFalse()
+        inventory.canReplace(listOf(usedUpItem), listOf("bat-wing-skewer")).shouldBeTrue()
     }
 
     @Test
