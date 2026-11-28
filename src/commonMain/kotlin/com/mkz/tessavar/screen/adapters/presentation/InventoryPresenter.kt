@@ -19,6 +19,7 @@ import com.mkz.tessavar.inventory.domain.InventoryEvent.RewardGranted
 import com.mkz.tessavar.lootableItem.adapters.presentation.LootableItemApi
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.CONSUMABLE
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.EQUIPPABLE
+import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.INGREDIENT
 import com.mkz.tessavar.party.adapters.presentation.PartyApi
 import com.mkz.tessavar.party.domain.PartyEvent.ExplorationInterrupted
 import com.mkz.tessavar.player.adapters.presentation.PlayerApi
@@ -339,6 +340,7 @@ class InventoryPresenter(
                         } else {
                             add(primaryAction(messages[UiMessage.ITEM_BUTTONS_EQUIP], isEnabled = !isItemEquipped) { inventoryApi.equipItem(battleUnitId, storageSpace.lootableItemId) })
                         }
+                    INGREDIENT -> Unit
                 }
             }
         timeline.play {

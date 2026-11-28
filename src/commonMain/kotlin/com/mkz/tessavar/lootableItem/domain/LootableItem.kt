@@ -6,6 +6,7 @@ import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.Equippa
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.CONSUMABLE
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.EQUIPPABLE
+import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto.INGREDIENT
 import com.mkz.tessavar.lootableItem.domain.LootableItemError.InvalidLootType
 import com.mkz.tessavar.lootableItem.domain.LootableItemError.NegativePrice
 import com.mkz.tessavar.lootableItem.domain.LootableItemError.PriceAboveLimit
@@ -61,6 +62,7 @@ data class LootableItem private constructor(
                 when (dto.type) {
                     CONSUMABLE -> Consumable(dto.consumable ?: throw InvalidLootType())
                     EQUIPPABLE -> Equippable(dto.equippable ?: throw InvalidLootType())
+                    INGREDIENT -> if (dto.consumable == null && dto.equippable == null) Ingredient else throw InvalidLootType()
                 }
         }
 
@@ -130,6 +132,10 @@ data class LootableItem private constructor(
             }
         }
 
+        private data object Ingredient : LootType {
+            override fun toDto() = LootTypeDto.ingredient()
+        }
+
         @ConsistentCopyVisibility
         private data class EffectIds private constructor(
             private val effectIds: Set<EffectId>,
@@ -170,11 +176,19 @@ data class LootableItem private constructor(
                         consumable = null,
                         equippable = equippable,
                     )
+
+                fun ingredient() =
+                    LootTypeDto(
+                        type = INGREDIENT,
+                        consumable = null,
+                        equippable = null,
+                    )
             }
 
             enum class TypeDto {
                 CONSUMABLE,
                 EQUIPPABLE,
+                INGREDIENT,
             }
 
             data class ConsumableDto(

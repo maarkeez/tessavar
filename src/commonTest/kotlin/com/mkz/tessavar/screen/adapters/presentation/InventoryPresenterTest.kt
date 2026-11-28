@@ -19,6 +19,7 @@ import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippableLootableItem
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.ingredientLootableItem
 import com.mkz.tessavar.player.domain.Player.Dto.PlayerTypeDto.CPU
 import com.mkz.tessavar.player.domain.Player.Dto.PlayerTypeDto.HUMAN
 import com.mkz.tessavar.player.domain.PlayerMother.player
@@ -70,6 +71,7 @@ class InventoryPresenterTest {
                     equippableLootableItem(id = "hammer", price = 50, equippable = equippable(effectIds = setOf("maximum-health-20"), equipmentZone = WEAPON)).toDto(),
                     consumableLootableItem(id = "teleport-essence", consumable = consumable(effectIds = setOf("learn-teleport"))).toDto(),
                     consumableLootableItem(id = "bee-essence", consumable = consumable(effectIds = setOf("learn-bee"))).toDto(),
+                    ingredientLootableItem(id = "bat-wing", price = 2).toDto(),
                 ),
             units = listOf(unit(id = "knight", baseMaximumHealth = 100, startingAbilities = listOf("bee"), startingGold = 20).toDto(), unit(id = "rat").toDto(), unit(id = "bee").toDto()),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
@@ -278,6 +280,19 @@ class InventoryPresenterTest {
         itemButtons.itemName shouldBe "Health Potion"
         itemButtons.itemSellPrice shouldBe 5
         itemButtons.actions.map { action -> action.label to action.isEnabled }.shouldContainExactly("Cancel" to true, "Discard" to true, "Consume" to true)
+    }
+
+    @Test
+    fun `SelectStorageSpace should offer no primary action when the item is an ingredient`() {
+        // Given
+        loot("knight-1", "bat-wing")
+        openKnightInventory()
+        // When
+        clickStorageSpace(0)
+        // Then
+        val itemButtons = callToActionView.displayedItemButtons.shouldNotBeNull()
+        itemButtons.itemSellPrice shouldBe 1
+        itemButtons.actions.map { action -> action.label to action.isEnabled }.shouldContainExactly("Cancel" to true, "Discard" to true)
     }
 
     @Test

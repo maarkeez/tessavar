@@ -38,6 +38,27 @@ class LootableItemTest {
     }
 
     @Test
+    fun `Create should create an ingredient when the dto has neither a consumable nor an equippable section`() {
+        // Given
+        val lootableItemDto = LootableItem.Dto(id = "bat-wing", price = 2, lootType = LootTypeDto.ingredient())
+        // When
+        val lootableItem = LootableItem.create(lootableItemDto)
+        // Then
+        lootableItem.toDto() shouldBe lootableItemDto
+    }
+
+    @Test
+    fun `Create should fail when an ingredient has a consumable section`() {
+        // Given
+        val lootTypeDto = LootTypeDto.ingredient().copy(consumable = consumable())
+        val lootableItemDto = LootableItemMother.lootableItem().toDto().copy(lootType = lootTypeDto)
+        // When
+        val result = runCatching { LootableItem.create(lootableItemDto) }
+        // Then
+        result.exceptionOrNull().shouldBeTypeOf<InvalidLootType>()
+    }
+
+    @Test
     fun `Create should create lootable item when the price is within the limits`() {
         // Given
         val lootableItemDtos = listOf(0, 999).map { price -> LootableItemMother.lootableItem(price = price).toDto() }

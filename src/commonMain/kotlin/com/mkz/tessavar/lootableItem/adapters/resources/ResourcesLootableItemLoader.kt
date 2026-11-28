@@ -44,6 +44,7 @@ class ResourcesLootableItemLoader(
                     when (enumOf<TypeDto>("type", type)) {
                         TypeDto.CONSUMABLE -> LootTypeDto.consumable(required("consumable", consumable).toDto())
                         TypeDto.EQUIPPABLE -> LootTypeDto.equippable(required("equippable", equippable).toDto())
+                        TypeDto.INGREDIENT -> LootTypeDto.ingredient()
                     },
             )
     }

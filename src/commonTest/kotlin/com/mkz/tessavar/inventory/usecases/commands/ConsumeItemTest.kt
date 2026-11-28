@@ -23,6 +23,7 @@ import com.mkz.tessavar.lootableItem.adapters.storage.InMemoryLootableItemReposi
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippableLootableItem
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.ingredientLootableItem
 import com.mkz.tessavar.lootableItem.usecases.queries.SearchLootableItemById
 import com.mkz.tessavar.party.adapters.storage.InMemoryPartyRepository
 import com.mkz.tessavar.party.domain.PartyEvent.RequestApplyMemberEffect
@@ -100,6 +101,17 @@ class ConsumeItemTest {
             ?.storedItems
             ?.shouldContainExactly("teleport-essence")
         eventBus.shouldNotHavePublishedEvents()
+    }
+
+    @Test
+    fun `should fail when the lootable item is an ingredient`() {
+        // Given
+        lootableItemRepository.create(ingredientLootableItem(id = "bat-wing"))
+        inventoryRepository.create(inventory(battleUnitId = "knight-1", storedItems = listOf("bat-wing")))
+        // When
+        val consumption = { consumeItem(battleUnitId = "knight-1", lootableItemId = "bat-wing") }
+        // Then
+        shouldThrow<LootableItemNotConsumable> { consumption() }
     }
 
     @Test

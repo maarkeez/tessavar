@@ -59,6 +59,15 @@ object LootableItemMother {
             ).pullEvents()
             .second
 
+    fun ingredientLootableItem(
+        id: String = lootableItemId(),
+        price: Int = lootableItemPrice(),
+    ): LootableItem =
+        LootableItem
+            .create(dto = LootableItem.Dto(id = id, price = price, lootType = LootTypeDto.ingredient()))
+            .pullEvents()
+            .second
+
     fun consumable(effectIds: Set<String> = setOf(effectId())): ConsumableDto = ConsumableDto(effectIds = effectIds)
 
     fun equippable(

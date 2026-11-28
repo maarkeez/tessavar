@@ -5,6 +5,7 @@ import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippableLootableItem
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.ingredientLootableItem
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.string.shouldContain
@@ -46,6 +47,18 @@ class ResourcesLootableItemLoaderTest {
                 consumableLootableItem(id = "health-potion", price = 10, consumable = consumable(effectIds = setOf("heal"))).toDto(),
                 equippableLootableItem(id = "helmet", price = 40, equippable = equippable(effectIds = setOf("protection"), equipmentZone = HEAD)).toDto(),
             )
+        }
+
+    @Test
+    fun `should load an ingredient when the type is INGREDIENT, with no section`() =
+        runTest {
+            // Given
+            val lootableItemRoot = MemoryVfsMix("lootableItem/bat-wing.toml" to "price = 2\ntype = \"INGREDIENT\"\n")["lootableItem"]
+            val loader = ResourcesLootableItemLoader(lootableItemRoot = lootableItemRoot)
+            // When
+            loader.initResources()
+            // Then
+            loader.loadLootableItems().shouldContainExactly(ingredientLootableItem(id = "bat-wing", price = 2).toDto())
         }
 
     @Test

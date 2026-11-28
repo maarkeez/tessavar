@@ -17,6 +17,7 @@ import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.Equippa
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.equippableLootableItem
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.ingredientLootableItem
 import com.mkz.tessavar.lootableItem.usecases.queries.SearchLootableItemById
 import com.mkz.tessavar.party.adapters.storage.InMemoryPartyRepository
 import com.mkz.tessavar.party.domain.PartyEvent.RequestApplyMemberEffect
@@ -85,6 +86,17 @@ class EquipItemTest {
             RequestApplyMemberEffect(battleUnitId = "knight-1", lootableItemId = "hammer", effectId = "maximum-mana-20"),
             RequestRemoveMemberEquippedEffects(battleUnitId = "knight-1", lootableItemId = "axe"),
         )
+    }
+
+    @Test
+    fun `should fail when the lootable item is an ingredient`() {
+        // Given
+        lootableItemRepository.create(ingredientLootableItem(id = "bat-wing"))
+        inventoryRepository.create(inventory(battleUnitId = "knight-1", storedItems = listOf("bat-wing")))
+        // When
+        val equipping = { equipItem(battleUnitId = "knight-1", lootableItemId = "bat-wing") }
+        // Then
+        shouldThrow<LootableItemNotEquippable> { equipping() }
     }
 
     @Test
