@@ -1,6 +1,6 @@
 # Plan: cooking dishes from bat wings and rat meat at a campfire
 
-> **Status:** built on `main`, the screenshots of M2, M3 and M5 still to be approved.
+> **Status:** done, built on `main`, with the screenshots of M2, M3 and M5 approved.
 >
 > **Summary:** Today a defeated bat or rat only drops potions or a hammer, and the only way to heal while exploring is
 > to buy or loot a potion. E.g.: the hero, at 40/100 health after a fight with three bats, has to walk back to the
