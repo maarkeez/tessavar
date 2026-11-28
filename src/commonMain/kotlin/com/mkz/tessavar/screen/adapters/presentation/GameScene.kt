@@ -30,6 +30,8 @@ import com.mkz.tessavar.player.adapters.presentation.PlayerApi
 import com.mkz.tessavar.player.adapters.resources.ResourcesPlayerLoader
 import com.mkz.tessavar.quest.adapters.presentation.QuestApi
 import com.mkz.tessavar.quest.adapters.resources.ResourcesQuestLoader
+import com.mkz.tessavar.recipe.adapters.presentation.RecipeApi
+import com.mkz.tessavar.recipe.adapters.resources.ResourcesRecipeLoader
 import com.mkz.tessavar.save.adapters.presentation.SaveApi
 import com.mkz.tessavar.save.domain.SaveError
 import com.mkz.tessavar.shared.adapters.events.InMemoryEventBus
@@ -133,6 +135,7 @@ class GameScene(
         val cpuWanderBrainApi = CpuWanderBrainApi(playerApi, battleUnitApi, battlefieldApi, cpuBattleBrainApi, partyApi, eventBus)
         val npcApi = NpcApi(battlefieldApi, lootableItemApi, partyApi, eventBus, ResourcesNpcLoader(worldFile))
         val inventoryApi = InventoryApi(effectApi, lootableItemApi, unitApi, battleApi, partyApi, npcApi, eventBus)
+        val recipeApi = RecipeApi(lootableItemApi, inventoryApi, partyApi, buildingApi, eventBus, ResourcesRecipeLoader())
         val questApi = QuestApi(battlefieldApi, partyApi, eventBus, ResourcesQuestLoader(worldFile))
         val worldApi = WorldApi(eventBus, worldLoader)
         val saveApi =
@@ -168,6 +171,7 @@ class GameScene(
         effectApi.init()
         lootableItemApi.init()
         lootTableApi.init()
+        recipeApi.init()
         abilityApi.init()
         unitApi.init()
         lootDropApi.init()

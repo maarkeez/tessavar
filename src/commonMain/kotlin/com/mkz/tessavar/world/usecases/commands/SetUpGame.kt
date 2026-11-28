@@ -12,6 +12,7 @@ import com.mkz.tessavar.npc.domain.NpcEvent
 import com.mkz.tessavar.party.domain.PartyEvent
 import com.mkz.tessavar.player.domain.PlayerEvent
 import com.mkz.tessavar.quest.domain.QuestEvent
+import com.mkz.tessavar.recipe.domain.RecipeEvent
 import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.telemetry.domain.TelemetryEvent
 import com.mkz.tessavar.terrain.domain.TerrainEvent
@@ -29,6 +30,7 @@ class SetUpGame(
         eventBus.publish(EffectEvent.RequestInitialiseEffects)
         eventBus.publish(LootableItemEvent.RequestInitialiseLootableItems)
         eventBus.publish(LootTableEvent.RequestInitialiseLootTables)
+        eventBus.publish(RecipeEvent.RequestInitialiseRecipes)
         eventBus.publish(AbilityEvent.RequestInitialiseAbilities)
         eventBus.publish(UnitEvent.RequestInitialiseUnits)
         eventBus.publish(LootDropEvent.RequestInitialiseLootDrops)

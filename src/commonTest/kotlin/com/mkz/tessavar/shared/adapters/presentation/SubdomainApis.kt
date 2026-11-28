@@ -38,6 +38,9 @@ import com.mkz.tessavar.player.usecases.services.FakePlayerLoader
 import com.mkz.tessavar.quest.adapters.presentation.QuestApi
 import com.mkz.tessavar.quest.domain.Quest
 import com.mkz.tessavar.quest.usecases.services.FakeQuestLoader
+import com.mkz.tessavar.recipe.adapters.presentation.RecipeApi
+import com.mkz.tessavar.recipe.domain.Recipe
+import com.mkz.tessavar.recipe.usecases.services.FakeRecipeLoader
 import com.mkz.tessavar.shared.adapters.events.InMemoryEventBus
 import com.mkz.tessavar.terrain.adapters.presentation.TerrainApi
 import com.mkz.tessavar.terrain.domain.Terrain
@@ -62,6 +65,7 @@ class SubdomainApis(
     deployments: List<Deployment> = emptyList(),
     npcs: List<Npc.Dto> = emptyList(),
     private val quests: List<Quest.Dto> = emptyList(),
+    recipes: List<Recipe.Dto> = emptyList(),
     private val playerOrder: List<String> = emptyList(),
     private val explore: Boolean = false,
 ) {
@@ -81,12 +85,14 @@ class SubdomainApis(
     val npcApi = NpcApi(battlefieldApi, lootableItemApi, partyApi, eventBus, FakeNpcLoader(npcs))
     val inventoryApi = InventoryApi(effectApi, lootableItemApi, unitApi, battleApi, partyApi, npcApi, eventBus)
     val questApi = QuestApi(battlefieldApi, partyApi, eventBus, FakeQuestLoader(quests))
+    val recipeApi = RecipeApi(lootableItemApi, inventoryApi, partyApi, buildingApi, eventBus, FakeRecipeLoader(recipes))
 
     fun initialise() {
         terrainApi.initialiseTerrains()
         effectApi.initialiseEffects()
         lootableItemApi.initialiseLootableItems()
         lootTableApi.initialiseLootTables()
+        recipeApi.initialiseRecipes()
         abilityApi.initialiseAbilities()
         unitApi.initialiseUnits()
         lootDropApi.initialiseLootDrops()

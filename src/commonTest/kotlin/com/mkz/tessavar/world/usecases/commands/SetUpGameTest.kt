@@ -12,6 +12,7 @@ import com.mkz.tessavar.npc.domain.NpcEvent
 import com.mkz.tessavar.party.domain.PartyEvent
 import com.mkz.tessavar.player.domain.PlayerEvent
 import com.mkz.tessavar.quest.domain.QuestEvent
+import com.mkz.tessavar.recipe.domain.RecipeEvent
 import com.mkz.tessavar.shared.domain.FakeEventBus
 import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
 import com.mkz.tessavar.telemetry.domain.TelemetryEvent
@@ -35,6 +36,7 @@ class SetUpGameTest {
             EffectEvent.RequestInitialiseEffects,
             LootableItemEvent.RequestInitialiseLootableItems,
             LootTableEvent.RequestInitialiseLootTables,
+            RecipeEvent.RequestInitialiseRecipes,
             AbilityEvent.RequestInitialiseAbilities,
             UnitEvent.RequestInitialiseUnits,
             LootDropEvent.RequestInitialiseLootDrops,
@@ -59,6 +61,7 @@ class SetUpGameTest {
             EffectEvent.RequestInitialiseEffects,
             LootableItemEvent.RequestInitialiseLootableItems,
             LootTableEvent.RequestInitialiseLootTables,
+            RecipeEvent.RequestInitialiseRecipes,
             AbilityEvent.RequestInitialiseAbilities,
             UnitEvent.RequestInitialiseUnits,
             LootDropEvent.RequestInitialiseLootDrops,
