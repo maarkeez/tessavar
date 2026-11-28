@@ -211,24 +211,25 @@ const DATA = {
     {"name": "battle", "files": 21, "fanIn": 8, "fanOut": 1, "instability": 0.11, "importsIn": 39, "importsOut": 22},
     {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 70, "importsOut": 176},
     {"name": "battlefield", "files": 44, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 111, "importsOut": 40},
-    {"name": "building", "files": 11, "fanIn": 2, "fanOut": 2, "instability": 0.5, "importsIn": 4, "importsOut": 15},
+    {"name": "building", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 6, "importsOut": 15},
     {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 107},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 79, "importsOut": 13},
-    {"name": "inventory", "files": 40, "fanIn": 3, "fanOut": 8, "instability": 0.73, "importsIn": 19, "importsOut": 66},
+    {"name": "inventory", "files": 40, "fanIn": 4, "fanOut": 8, "instability": 0.67, "importsIn": 22, "importsOut": 66},
     {"name": "localization", "files": 14, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 7, "importsOut": 6},
     {"name": "lootDrop", "files": 23, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 8, "importsOut": 32},
     {"name": "lootTable", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 12},
-    {"name": "lootableItem", "files": 12, "fanIn": 5, "fanOut": 2, "instability": 0.29, "importsIn": 30, "importsOut": 14},
+    {"name": "lootableItem", "files": 12, "fanIn": 6, "fanOut": 2, "instability": 0.25, "importsIn": 33, "importsOut": 14},
     {"name": "npc", "files": 19, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 12, "importsOut": 31},
-    {"name": "party", "files": 43, "fanIn": 8, "fanOut": 6, "instability": 0.43, "importsIn": 60, "importsOut": 78},
+    {"name": "party", "files": 43, "fanIn": 9, "fanOut": 6, "instability": 0.4, "importsIn": 63, "importsOut": 78},
     {"name": "player", "files": 15, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 34, "importsOut": 12},
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
+    {"name": "recipe", "files": 15, "fanIn": 0, "fanOut": 6, "instability": 1.0, "importsIn": 0, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
     {"name": "screen", "files": 122, "fanIn": 1, "fanOut": 24, "instability": 0.96, "importsIn": 132, "importsOut": 441},
-    {"name": "shared", "files": 16, "fanIn": 25, "fanOut": 0, "instability": 0.0, "importsIn": 692, "importsOut": 0},
+    {"name": "shared", "files": 16, "fanIn": 26, "fanOut": 0, "instability": 0.0, "importsIn": 702, "importsOut": 0},
     {"name": "storybook", "files": 114, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 155},
-    {"name": "telemetry", "files": 45, "fanIn": 2, "fanOut": 5, "instability": 0.71, "importsIn": 8, "importsOut": 41},
+    {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 13, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 21, "importsOut": 7},
     {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 17, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 16, "instability": 0.89, "importsIn": 12, "importsOut": 20},
@@ -1099,6 +1100,38 @@ const DATA = {
       {"file": "com/mkz/tessavar/quest/usecases/commands/RequestQuestReward.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/quest/usecases/services/PublishQuestProgress.kt", "layer": "usecases", "name": "shared.domain.EventBus"}
     ]},
+    {"from": "recipe", "to": "building", "weight": 2, "files": 2, "imports": [
+      {"file": "com/mkz/tessavar/recipe/adapters/presentation/RecipeApi.kt", "layer": "adapters", "name": "building.adapters.presentation.BuildingApi"},
+      {"file": "com/mkz/tessavar/recipe/usecases/services/CookRule.kt", "layer": "usecases", "name": "building.usecases.queries.IsAdjacentToCampfire"}
+    ]},
+    {"from": "recipe", "to": "inventory", "weight": 3, "files": 3, "imports": [
+      {"file": "com/mkz/tessavar/recipe/adapters/presentation/RecipeApi.kt", "layer": "adapters", "name": "inventory.adapters.presentation.InventoryApi"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/CookDish.kt", "layer": "usecases", "name": "inventory.domain.InventoryEvent.RequestReplaceStoredItems"},
+      {"file": "com/mkz/tessavar/recipe/usecases/services/CookRule.kt", "layer": "usecases", "name": "inventory.usecases.queries.CanReplaceStoredItems"}
+    ]},
+    {"from": "recipe", "to": "lootableItem", "weight": 3, "files": 2, "imports": [
+      {"file": "com/mkz/tessavar/recipe/adapters/presentation/RecipeApi.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/InitialiseRecipes.kt", "layer": "usecases", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto.TypeDto"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/InitialiseRecipes.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"}
+    ]},
+    {"from": "recipe", "to": "party", "weight": 3, "files": 3, "imports": [
+      {"file": "com/mkz/tessavar/recipe/adapters/presentation/RecipeApi.kt", "layer": "adapters", "name": "party.adapters.presentation.PartyApi"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/CookDish.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"},
+      {"file": "com/mkz/tessavar/recipe/usecases/services/CookRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"}
+    ]},
+    {"from": "recipe", "to": "shared", "weight": 8, "files": 6, "imports": [
+      {"file": "com/mkz/tessavar/recipe/adapters/events/OnRequestInitialiseRecipes.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/recipe/adapters/events/OnRequestInitialiseRecipes.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
+      {"file": "com/mkz/tessavar/recipe/adapters/presentation/RecipeApi.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/recipe/adapters/resources/ResourcesRecipeLoader.kt", "layer": "adapters", "name": "shared.adapters.resources.ResourcesBundle"},
+      {"file": "com/mkz/tessavar/recipe/adapters/resources/ResourcesRecipeLoader.kt", "layer": "adapters", "name": "shared.adapters.toml.readTomlFiles"},
+      {"file": "com/mkz/tessavar/recipe/domain/RecipeEvent.kt", "layer": "domain", "name": "shared.domain.DomainEvent"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/CookDish.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/InitialiseRecipes.kt", "layer": "usecases", "name": "shared.domain.EventBus"}
+    ]},
+    {"from": "recipe", "to": "telemetry", "weight": 1, "files": 1, "imports": [
+      {"file": "com/mkz/tessavar/recipe/usecases/commands/CookDish.kt", "layer": "usecases", "name": "telemetry.domain.TelemetryEvent.RequestRecordDishCooked"}
+    ]},
     {"from": "save", "to": "shared", "weight": 8, "files": 5, "imports": [
       {"file": "com/mkz/tessavar/save/adapters/presentation/SaveApi.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/save/adapters/presentation/SaveApi.kt", "layer": "adapters", "name": "shared.domain.Snapshottable"},
@@ -1776,7 +1809,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnQuestCompleted.kt", "layer": "adapters", "name": "quest.domain.QuestEvent.QuestCompleted"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnQuestStarted.kt", "layer": "adapters", "name": "quest.domain.QuestEvent.QuestStarted"}
     ]},
-    {"from": "telemetry", "to": "shared", "weight": 32, "files": 16, "imports": [
+    {"from": "telemetry", "to": "shared", "weight": 34, "files": 17, "imports": [
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnBattleFinished.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnBattleFinished.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnBattleStarted.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
@@ -1795,6 +1828,8 @@ const DATA = {
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnQuestCompleted.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnQuestStarted.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnQuestStarted.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
+      {"file": "com/mkz/tessavar/telemetry/adapters/events/OnRequestRecordDishCooked.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/telemetry/adapters/events/OnRequestRecordDishCooked.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnRequestRecordGameLoaded.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnRequestRecordGameLoaded.kt", "layer": "adapters", "name": "shared.domain.subscribe"},
       {"file": "com/mkz/tessavar/telemetry/adapters/events/OnRequestRecordGameSaved.kt", "layer": "adapters", "name": "shared.domain.EventBus"},

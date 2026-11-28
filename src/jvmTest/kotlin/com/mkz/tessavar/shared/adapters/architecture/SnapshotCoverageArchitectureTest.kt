@@ -17,6 +17,7 @@ class SnapshotCoverageArchitectureTest {
             "lootTable" to "read from the resources",
             "lootableItem" to "read from the resources",
             "player" to "read from the resources",
+            "recipe" to "read from the resources",
             "terrain" to "read from the resources",
             "unit" to "read from the resources",
             "battle" to "no battle is in progress while exploring, the only time the game is saved",
