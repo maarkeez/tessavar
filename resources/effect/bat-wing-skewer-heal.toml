@@ -1,0 +1,6 @@
+[outcome]
+type = "HEAL"
+healing = 20
+
+[timing]
+type = "IMMEDIATELY"

@@ -1365,6 +1365,14 @@ msgctxt "lootableItem.rat-meat.name"
 msgid "Rat Meat"
 msgstr "Carne de rata"
 
+msgctxt "lootableItem.bat-wing-skewer.name"
+msgid "Bat Wing Skewer"
+msgstr "Brocheta de ala de murciélago"
+
+msgctxt "lootableItem.rat-stew.name"
+msgid "Rat Stew"
+msgstr "Estofado de rata"
+
 msgctxt "lootableItem.health-elixir.name"
 msgid "Health Elixir"
 msgstr "Elixir de salud"

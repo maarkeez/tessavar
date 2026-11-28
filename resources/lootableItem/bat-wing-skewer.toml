@@ -1,0 +1,5 @@
+price = 12
+type = "CONSUMABLE"
+
+[consumable]
+effectIds = ["bat-wing-skewer-heal"]

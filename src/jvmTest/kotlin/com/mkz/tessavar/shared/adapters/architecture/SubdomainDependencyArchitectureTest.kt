@@ -27,6 +27,12 @@ class SubdomainDependencyArchitectureTest {
             "party" to setOf("shared", "effect", "player", "battle", "battlefield", "battleUnit"),
             "battleUnit" to setOf("shared", "effect", "player", "unit", "ability", "battle", "battlefield"),
             "telemetry" to setOf("shared", "battle", "inventory", "party", "quest"),
+            "recipe" to setOf("shared", "lootableItem", "inventory", "party", "building", "telemetry"),
+        )
+
+    private val allowedDependents: Map<String, Set<String>> =
+        mapOf(
+            "recipe" to setOf("screen", "world"),
         )
 
     private val imports: List<SubdomainImport> =
@@ -65,6 +71,19 @@ class SubdomainDependencyArchitectureTest {
                 .distinct()
                 .sorted()
         withClue("Restricted subdomains that depend on subdomains not allowed for them: $forbiddenImports. Publish a request event of the upstream subdomain instead.") {
+            forbiddenImports.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `should only be depended on by the allowed subdomains when they are restricted`() {
+        val forbiddenImports =
+            imports
+                .filter { import -> allowedDependents[import.importedSubdomain]?.contains(import.subdomain) == false }
+                .map { import -> "${import.subdomain} → ${import.importedSubdomain} (${import.fileName})" }
+                .distinct()
+                .sorted()
+        withClue("Restricted subdomains depended on by subdomains not allowed to: $forbiddenImports. Publish an event the restricted subdomain listens to instead.") {
             forbiddenImports.shouldBeEmpty()
         }
     }
