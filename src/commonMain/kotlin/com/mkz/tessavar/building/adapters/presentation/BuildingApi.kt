@@ -5,6 +5,7 @@ import com.mkz.tessavar.building.adapters.events.OnRequestPlaceBuildings
 import com.mkz.tessavar.building.adapters.storage.InMemoryBuildingRepository
 import com.mkz.tessavar.building.domain.BuildingRepository
 import com.mkz.tessavar.building.usecases.commands.PlaceBuildings
+import com.mkz.tessavar.building.usecases.queries.IsAdjacentToCampfire
 import com.mkz.tessavar.building.usecases.services.BuildingLoader
 import com.mkz.tessavar.shared.domain.EventBus
 
@@ -16,6 +17,8 @@ class BuildingApi(
     private val buildingRepository: BuildingRepository = InMemoryBuildingRepository()
 
     val placeBuildings = PlaceBuildings(buildingLoader, buildingRepository, battlefieldApi.isTileVacant, eventBus)
+
+    val isAdjacentToCampfire = IsAdjacentToCampfire(buildingRepository, battlefieldApi.searchPosition)
 
     private val onRequestPlaceBuildings = OnRequestPlaceBuildings(placeBuildings, eventBus)
 
