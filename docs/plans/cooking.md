@@ -1,6 +1,6 @@
 # Plan: cooking dishes from bat wings and rat meat at a campfire
 
-> **Status:** to do.
+> **Status:** in progress: built on `main` up to M2, the screenshots of M2 still to be approved.
 >
 > **Summary:** Today a defeated bat or rat only drops potions or a hammer, and the only way to heal while exploring is
 > to buy or loot a potion. E.g.: the hero, at 40/100 health after a fight with three bats, has to walk back to the
@@ -58,7 +58,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 | #  | Milestone        | Done when                                                                                                                                          | Status | Done in |
 |----|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
 | M1 | Placed buildings | Every world file is version 2 with a `buildingId` per building, and the world builder places a second fortress beside the first instead of moving it. | ✅      | 3427f2bb |
-| M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                            | ⬜      |         |
+| M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                            | ✅      | c79d9b0c |
 | M3 | Ingredients      | Bats drop bat wings and rats drop rat meat, which can be given, sold and discarded but never consumed or equipped.                                 | ⬜      |         |
 | M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                         | ⬜      |         |
 | M5 | Recipes          | `CookAcceptanceTest` cooks both dishes, the product event is recorded, and the architecture test guards `recipe`.                                   | ⬜      |         |
@@ -338,3 +338,6 @@ Each milestone is a few commits straight on `main`, green on CI.
   `OTHER_WORLD_VERSION` instead of calling it no world. A world builder draft is restored without checking its
   version, as before: a version 1 draft with no building carries over and is saved as version 2. One with a building
   can't be read, so the world builder starts a new world.
+- M2: `Building.Dto.campfire` has no default, as an aggregate root's dto declares none. `BuildingImageResourcesTest`
+  now checks the image of every building of the catalog rather than of the buildings the campaign places, as no world
+  places a campfire yet.
