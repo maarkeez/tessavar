@@ -44,6 +44,7 @@ class ProductEventBatchFixtureTest {
                 .itemBought(lootableItemId = "health-potion", price = 10, occurredAt = occurredAt++)
                 .itemSold(lootableItemId = "bee-essence", sellPrice = 3, occurredAt = occurredAt++)
                 .memberRecruited(unitId = "viking-warrior", occurredAt = occurredAt++)
+                .dishCooked(lootableItemId = "bat-wing-skewer", occurredAt = occurredAt++)
                 .questAbandoned(questId = "rats-in-the-fields", occurredAt = occurredAt++)
                 .gameOver(occurredAt)
                 .pullEvents()

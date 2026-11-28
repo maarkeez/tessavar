@@ -18,6 +18,7 @@ export const PRODUCT_EVENT_NAMES = [
   "ITEM_BOUGHT",
   "ITEM_SOLD",
   "MEMBER_RECRUITED",
+  "DISH_COOKED",
 ] as const;
 
 export type ProductEventName = (typeof PRODUCT_EVENT_NAMES)[number];

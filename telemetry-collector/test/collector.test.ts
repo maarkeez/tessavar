@@ -62,7 +62,7 @@ describe("the telemetry collector", () => {
     const response = await send(sampleBatch);
     // Then
     expect(response.status).toBe(204);
-    expect(await rows()).toHaveLength(13);
+    expect(await rows()).toHaveLength(14);
   });
 
   it("the telemetry collector should reject a product event with an unknown name", async () => {

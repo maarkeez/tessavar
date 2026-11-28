@@ -12,6 +12,7 @@ import com.mkz.tessavar.telemetry.adapters.events.OnPartyJoined
 import com.mkz.tessavar.telemetry.adapters.events.OnQuestAbandoned
 import com.mkz.tessavar.telemetry.adapters.events.OnQuestCompleted
 import com.mkz.tessavar.telemetry.adapters.events.OnQuestStarted
+import com.mkz.tessavar.telemetry.adapters.events.OnRequestRecordDishCooked
 import com.mkz.tessavar.telemetry.adapters.events.OnRequestRecordGameLoaded
 import com.mkz.tessavar.telemetry.adapters.events.OnRequestRecordGameSaved
 import com.mkz.tessavar.telemetry.adapters.events.OnRequestRecordMainMenuOpened
@@ -27,6 +28,7 @@ import com.mkz.tessavar.telemetry.usecases.commands.GiveConsent
 import com.mkz.tessavar.telemetry.usecases.commands.LoadTelemetrySnapshot
 import com.mkz.tessavar.telemetry.usecases.commands.RecordBattleFinished
 import com.mkz.tessavar.telemetry.usecases.commands.RecordBattleStarted
+import com.mkz.tessavar.telemetry.usecases.commands.RecordDishCooked
 import com.mkz.tessavar.telemetry.usecases.commands.RecordGameLoaded
 import com.mkz.tessavar.telemetry.usecases.commands.RecordGameOver
 import com.mkz.tessavar.telemetry.usecases.commands.RecordGameSaved
@@ -79,6 +81,7 @@ class TelemetryApi(
     private val recordItemBought = RecordItemBought(recordProductEvent)
     private val recordItemSold = RecordItemSold(recordProductEvent)
     private val recordMemberRecruited = RecordMemberRecruited(recordProductEvent)
+    private val recordDishCooked = RecordDishCooked(recordProductEvent)
 
     val giveConsent = GiveConsent(telemetryRepository, now, ::newId)
     val declineConsent = DeclineConsent(telemetryRepository, now)
@@ -105,6 +108,7 @@ class TelemetryApi(
             OnItemBought(recordItemBought, eventBus).subscription,
             OnItemSold(recordItemSold, eventBus).subscription,
             OnPartyJoined(recordMemberRecruited, eventBus).subscription,
+            OnRequestRecordDishCooked(recordDishCooked, eventBus).subscription,
         )
 
     private fun newId(): String = random.nextBytes(ID_BYTES).joinToString("") { byte -> (byte.toInt() and BYTE_MASK).toString(HEX).padStart(2, '0') }

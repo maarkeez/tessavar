@@ -17,6 +17,10 @@ sealed interface TelemetryEvent : DomainEvent {
         val slot: Int,
     ) : TelemetryEvent
 
+    data class RequestRecordDishCooked(
+        val lootableItemId: String,
+    ) : TelemetryEvent
+
     data class ProductEventRecorded(
         val name: Name,
         val installId: String,
@@ -45,6 +49,7 @@ sealed interface TelemetryEvent : DomainEvent {
             ITEM_BOUGHT,
             ITEM_SOLD,
             MEMBER_RECRUITED,
+            DISH_COOKED,
         }
     }
 }

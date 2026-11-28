@@ -145,6 +145,11 @@ data class Telemetry private constructor(
         occurredAt: Double,
     ): Telemetry = record(Name.MEMBER_RECRUITED, occurredAt, Details(unitId = unitId))
 
+    fun dishCooked(
+        lootableItemId: String,
+        occurredAt: Double,
+    ): Telemetry = record(Name.DISH_COOKED, occurredAt, Details(lootableItemId = lootableItemId))
+
     fun pullEvents(): Pair<Set<TelemetryEvent>, Telemetry> = events to copy(events = emptySet())
 
     private fun record(
