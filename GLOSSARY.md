@@ -358,6 +358,9 @@ The tile a building is placed from.
 The rows and columns of tiles a building covers.
 _Avoid_: Dimensions
 
+**Campfire**:
+A building whose definition marks it as one, which the party cooks next to.
+
 ### CPU battle brain
 
 **CPU battle brain**:
@@ -569,6 +572,10 @@ Said of an inventory with no storage space left.
 **Discard**:
 A party member removing a stored item from the game.
 
+**Replace**:
+An inventory using up some of its stored items and storing others in their place, at once.
+_Avoid_: Swap, exchange, trade
+
 **Refusal**:
 Why a party member can not buy, sell or give right now.
 
@@ -703,7 +710,7 @@ stores it. Item for short.
 _Avoid_: Loot
 
 **Loot type**:
-Whether a lootable item is a consumable or an equippable.
+Whether a lootable item is a consumable, an equippable or an ingredient.
 _Avoid_: Item type, kind
 
 **Consumable**:
@@ -712,6 +719,10 @@ A lootable item used up once to apply its effects, such as a health potion.
 **Equippable**:
 A lootable item whose effects last while it is equipped in its equipment zone, such as a hammer.
 _Avoid_: Equipment, gear, wearable
+
+**Ingredient**:
+A lootable item that is neither consumed nor equipped, only used up to cook a dish, such as a bat wing.
+_Avoid_: Material, crafting material, component
 
 **Equipment zone**:
 The place on a party member an equippable is equipped in: head, body, arms, legs or weapon.
@@ -1004,6 +1015,26 @@ _Avoid_: Followed quest, tracked quest
 
 **Quest marker**:
 The sign over an npc's head that it has a quest to start, or is the npc of a current talk task.
+
+### Recipe
+
+**Recipe**:
+The ingredients, each with its count, that cook one dish, defined once and shared by every party member.
+_Avoid_: Crafting recipe
+
+**Dish**:
+A consumable a recipe makes, such as the one cooked from bat wings.
+_Avoid_: Food, meal, snack, product
+
+**Cook**:
+A party member using up the ingredients of a recipe from its inventory to store its dish.
+_Avoid_: Craft
+
+**At a campfire**:
+Said of the party while its leader is adjacent to a campfire.
+
+**Cook refusal**:
+Why a party member can not cook a dish right now.
 
 ### Save
 

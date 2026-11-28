@@ -16,4 +16,5 @@ the campaign and the community worlds never drift into allowing different things
 - What stays shared between worlds is the catalog: terrains, units, abilities, lootable items, loot tables, buildings
   and npcs, of which a world only says where they stand. A new one is still added by a change to the game, not by a
   world file.
-- A building or an npc stands at most once in a world, as the quests name an npc by its id.
+- An npc stands at most once in a world, as the quests name an npc by its id. A building can stand any number of times,
+  each placed under its own id with the `buildingId` of its definition.
