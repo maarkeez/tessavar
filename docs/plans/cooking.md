@@ -1,6 +1,6 @@
 # Plan: cooking dishes from bat wings and rat meat at a campfire
 
-> **Status:** in progress: built on `main` up to M3, the screenshots of M2 and M3 still to be approved.
+> **Status:** in progress: built on `main` up to M4, the screenshots of M2 and M3 still to be approved.
 >
 > **Summary:** Today a defeated bat or rat only drops potions or a hammer, and the only way to heal while exploring is
 > to buy or loot a potion. E.g.: the hero, at 40/100 health after a fight with three bats, has to walk back to the
@@ -60,7 +60,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 | M1 | Placed buildings | Every world file is version 2 with a `buildingId` per building, and the world builder places a second fortress beside the first instead of moving it. | ✅      | 3427f2bb |
 | M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                            | ✅      | c79d9b0c |
 | M3 | Ingredients      | Bats drop bat wings and rats drop rat meat, which can be given, sold and discarded but never consumed or equipped.                                 | ✅      | 2013c2d1 |
-| M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                         | ⬜      |         |
+| M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                         | ✅      | 3f3ceb69 |
 | M5 | Recipes          | `CookAcceptanceTest` cooks both dishes, the product event is recorded, and the architecture test guards `recipe`.                                   | ⬜      |         |
 
 ### M1 commits
@@ -343,3 +343,6 @@ Each milestone is a few commits straight on `main`, green on CI.
   places a campfire yet.
 - M3: `LootDropResourcesTest` checks that every bat drops bat wings and the rat rat meat, and `ConsumeItemTest` and
   `EquipItemTest` refuse an ingredient.
+- M4: `ReplaceStoredItems` fails with `ItemNotStored` when the battle unit has no inventory, as `DiscardItem` does,
+  which the plan left open. `InventoryPresenterTest` gains `RefreshInventory should display the stored items again
+  when the battle unit's stored items are replaced while its inventory is displayed`.
