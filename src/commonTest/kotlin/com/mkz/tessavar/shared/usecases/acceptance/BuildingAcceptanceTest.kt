@@ -40,7 +40,7 @@ class BuildingAcceptanceTest {
     private val battleUnitApi = BattleUnitApi(effectApi, abilityApi, unitApi, playerApi, battlefieldApi, eventBus, ResourcesBattleUnitLoader())
     private val partyApi = PartyApi(playerApi, battleUnitApi, battlefieldApi, eventBus)
 
-    private var fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 0, column = 2, rows = 2, columns = 2)
+    private var fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 0, column = 2, rows = 2, columns = 2, campfire = false)
     private val buildingApi by lazy { BuildingApi(battlefieldApi, eventBus, FakeBuildingLoader(listOf(fortress))) }
 
     private suspend fun setUp() {

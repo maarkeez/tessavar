@@ -8,7 +8,7 @@ import io.kotest.matchers.types.shouldBeTypeOf
 import kotlin.test.Test
 
 class BuildingTest {
-    private val fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 17, column = 13, rows = 4, columns = 4)
+    private val fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 17, column = 13, rows = 4, columns = 4, campfire = false)
 
     @Test
     fun `Place should place the building on its tiles`() {
@@ -37,6 +37,26 @@ class BuildingTest {
         val (events, _) = building.pullEvents()
         // Then
         events.shouldBeEmpty()
+    }
+
+    @Test
+    fun `IsAdjacentTo should be true when the tile shares a side with one of the building's tiles`() {
+        // Given
+        val campfire = Building.place(Building.Dto(id = "campfire-1", buildingId = "campfire", row = 12, column = 8, rows = 1, columns = 1, campfire = true))
+        // When
+        val adjacentTiles = listOf(11 to 8, 13 to 8, 12 to 7, 12 to 9).filter { (row, column) -> campfire.isAdjacentTo(row, column) }
+        // Then
+        adjacentTiles.shouldContainExactly(11 to 8, 13 to 8, 12 to 7, 12 to 9)
+    }
+
+    @Test
+    fun `IsAdjacentTo should be false when the tile is diagonal to the building or inside it`() {
+        // Given
+        val building = Building.place(fortress)
+        // When
+        val adjacentTiles = listOf(16 to 12, 21 to 17, 17 to 13, 20 to 16).filter { (row, column) -> building.isAdjacentTo(row, column) }
+        // Then
+        adjacentTiles.shouldBeEmpty()
     }
 
     @Test

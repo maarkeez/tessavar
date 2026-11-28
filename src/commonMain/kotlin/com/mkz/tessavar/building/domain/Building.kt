@@ -11,6 +11,7 @@ data class Building private constructor(
     private val id: Id,
     private val buildingId: String,
     private val area: Area,
+    private val campfire: Boolean,
     private val events: Set<DomainEvent>,
 ) {
     companion object {
@@ -19,6 +20,7 @@ data class Building private constructor(
                 id = Id(dto.id),
                 buildingId = dto.buildingId,
                 area = Area(row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns),
+                campfire = dto.campfire,
                 events =
                     setOf(
                         BuildingPlaced(id = dto.id, buildingId = dto.buildingId, row = dto.row, column = dto.column),
@@ -26,6 +28,15 @@ data class Building private constructor(
                     ),
             )
     }
+
+    fun isCampfire(): Boolean = campfire
+
+    fun isAdjacentTo(
+        row: Int,
+        column: Int,
+    ): Boolean =
+        !area.contains(row, column) &&
+            listOf(row - 1 to column, row + 1 to column, row to column - 1, row to column + 1).any { (adjacentRow, adjacentColumn) -> area.contains(adjacentRow, adjacentColumn) }
 
     fun pullEvents(): Pair<Set<DomainEvent>, Building> = events to copy(events = emptySet())
 
@@ -37,6 +48,7 @@ data class Building private constructor(
             column = area.column,
             rows = area.rows,
             columns = area.columns,
+            campfire = campfire,
         )
 
     @JvmInline private value class Id(
@@ -52,6 +64,11 @@ data class Building private constructor(
         init {
             if (rows < 1 || columns < 1) throw BuildingSizeNotPositive()
         }
+
+        fun contains(
+            row: Int,
+            column: Int,
+        ): Boolean = row in this.row until this.row + rows && column in this.column until this.column + columns
     }
 
     data class Dto(
@@ -61,5 +78,6 @@ data class Building private constructor(
         val column: Int,
         val rows: Int,
         val columns: Int,
+        val campfire: Boolean,
     )
 }

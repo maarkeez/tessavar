@@ -48,6 +48,7 @@ class ResourcesBuildingLoader(
                 column = column,
                 rows = definition.rows,
                 columns = definition.columns,
+                campfire = definition.campfire,
             )
     }
 
@@ -55,5 +56,6 @@ class ResourcesBuildingLoader(
     data class BuildingDefinition(
         val rows: Int,
         val columns: Int,
+        val campfire: Boolean = false,
     )
 }
