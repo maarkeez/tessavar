@@ -7,6 +7,7 @@ import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanBeOccupied
 import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanNotBeOccupied
 import com.mkz.tessavar.terrain.usecases.queries.HasTerrainTransition
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
+import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.storage.InMemoryWorldBuilderRepository
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderError.WorldNotCreated
@@ -35,7 +36,12 @@ class FillTileTest {
     ) = worldBuilderRepository.save(
         WorldBuilder
             .create()
-            .import(WorldBuilderMother.file(tiles), currentVersion = 1, catalog = WorldBuilderMother.catalog(), isKnownTerrain = { true }, canBeAdjacent = { _, _ -> true }, isOccupiable = { true })
+            .import(WorldBuilderMother.file(tiles), currentVersion = World.CURRENT_VERSION, catalog = WorldBuilderMother.catalog(), isKnownTerrain = { true }, canBeAdjacent = {
+                _,
+                _,
+                ->
+                true
+            }, isOccupiable = { true })
             .selectTerrain(selectedTerrainId)
             .pullEvents()
             .second,

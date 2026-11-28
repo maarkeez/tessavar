@@ -231,10 +231,11 @@ data class WorldBuilder private constructor(
         isOccupiable: (terrainId: String) -> Boolean,
     ): WorldBuilder {
         val size = catalog.buildings.firstOrNull { building -> building.id == buildingId } ?: return this
-        if (occupants.buildings.any { building -> building.id == buildingId && building.row == row && building.column == column }) return this
-        val others = occupants.copy(buildings = occupants.buildings.filterNot { building -> building.id == buildingId })
-        val building = PlacedBuilding(id = buildingId, row = row, column = column, rows = size.rows, columns = size.columns)
-        return place(building.id, row, column, building.tiles(), others, isOccupiable) { others.copy(buildings = others.buildings + building) }
+        if (occupants.buildings.any { building -> building.buildingId == buildingId && building.row == row && building.column == column }) return this
+        val takenIds = occupants.buildings.map(PlacedBuilding::id).toSet()
+        val id = generateSequence(1) { number -> number + 1 }.map { number -> "$buildingId-$number" }.first { id -> id !in takenIds }
+        val building = PlacedBuilding(id = id, buildingId = buildingId, row = row, column = column, rows = size.rows, columns = size.columns)
+        return place(building.id, row, column, building.tiles(), occupants, isOccupiable) { occupants.copy(buildings = occupants.buildings + building) }
     }
 
     fun placeBattleUnit(
@@ -382,7 +383,7 @@ data class WorldBuilder private constructor(
     ): Pair<Reason, String>? {
         val buildingIds = catalog.buildings.map(Dto.CatalogBuildingDto::id).toSet()
         val npcIds = catalog.npcs.map(Dto.CatalogNpcDto::id).toSet()
-        file.buildings.firstOrNull { building -> building.id !in buildingIds }?.let { building -> return Reason.UNKNOWN_OCCUPANT to building.id }
+        file.buildings.firstOrNull { building -> building.buildingId !in buildingIds }?.let { building -> return Reason.UNKNOWN_OCCUPANT to building.buildingId }
         file.battleUnits.firstOrNull { battleUnit -> battleUnit.unitId !in catalog.unitIds }?.let { battleUnit -> return Reason.UNKNOWN_OCCUPANT to battleUnit.unitId }
         file.battleUnits.firstOrNull { battleUnit -> battleUnit.playerId !in catalog.playerIds }?.let { battleUnit -> return Reason.UNKNOWN_OCCUPANT to battleUnit.playerId }
         file.npcs.firstOrNull { npc -> npc.id !in npcIds }?.let { npc -> return Reason.UNKNOWN_OCCUPANT to npc.id }
@@ -489,8 +490,8 @@ data class WorldBuilder private constructor(
                 buildings =
                     file.buildings.mapNotNull { building ->
                         catalog.buildings
-                            .firstOrNull { catalogBuilding -> catalogBuilding.id == building.id }
-                            ?.let { size -> PlacedBuilding(id = building.id, row = building.row, column = building.column, rows = size.rows, columns = size.columns) }
+                            .firstOrNull { catalogBuilding -> catalogBuilding.id == building.buildingId }
+                            ?.let { size -> PlacedBuilding(id = building.id, buildingId = building.buildingId, row = building.row, column = building.column, rows = size.rows, columns = size.columns) }
                     },
                 battleUnits =
                     file.battleUnits.map { battleUnit ->
@@ -550,6 +551,7 @@ data class WorldBuilder private constructor(
 
     private data class PlacedBuilding(
         val id: String,
+        val buildingId: String,
         val row: Int,
         val column: Int,
         val rows: Int,
@@ -557,7 +559,7 @@ data class WorldBuilder private constructor(
     ) {
         fun tiles(): List<Pair<Int, Int>> = (row until row + rows).flatMap { buildingRow -> (column until column + columns).map { buildingColumn -> buildingRow to buildingColumn } }
 
-        fun toDto() = Dto.BuildingDto(id = id, row = row, column = column)
+        fun toDto() = Dto.BuildingDto(id = id, buildingId = buildingId, row = row, column = column)
     }
 
     private data class PlacedBattleUnit(
@@ -755,6 +757,7 @@ data class WorldBuilder private constructor(
 
         data class BuildingDto(
             val id: String,
+            val buildingId: String,
             val row: Int,
             val column: Int,
         )

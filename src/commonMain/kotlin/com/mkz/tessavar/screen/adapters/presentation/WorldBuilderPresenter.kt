@@ -144,7 +144,7 @@ class WorldBuilderPresenter(
         infoView.displaySize(rows = world.rows, columns = world.columns)
         resizeView.displaySize(rows = world.rows, columns = world.columns, allowedSizes = WorldBuilder.MINIMUM_SIZE..WorldBuilder.MAXIMUM_SIZE)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
-        world.buildings.forEach { building -> battlefieldView.displayBuilding(row = building.row, column = building.column, buildingId = building.id) }
+        world.buildings.forEach { building -> battlefieldView.displayBuilding(row = building.row, column = building.column, buildingId = building.buildingId) }
         world.battleUnits.forEach { battleUnit -> battlefieldView.displayBattleUnit(row = battleUnit.row, column = battleUnit.column, unitId = battleUnit.unitId) }
         val catalogNpcs = worldBuilderApi.searchCatalog().npcs
         world.npcs.forEach { npc ->

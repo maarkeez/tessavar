@@ -1,5 +1,6 @@
 package com.mkz.tessavar.worldBuilder.adapters.storage
 
+import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.resources.WorldFileCodecMother
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.usecases.services.FakeCatalog
@@ -39,7 +40,7 @@ class NativeStorageWorldBuilderRepositoryTest {
         // When
         newRepository().save(worldBuilder)
         // Then
-        storage.getOrNull(NativeStorageWorldBuilderRepository.KEY) shouldBe codec.encode(worldBuilder.toWorldFile(currentVersion = 1))
+        storage.getOrNull(NativeStorageWorldBuilderRepository.KEY) shouldBe codec.encode(worldBuilder.toWorldFile(currentVersion = World.CURRENT_VERSION))
     }
 
     @Test

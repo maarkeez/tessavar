@@ -33,7 +33,7 @@ class TomlWorldFileCodec(
             try {
                 TomlService().deserializeSection<OccupantSections>(text)
             } catch (_: Exception) {
-                return null
+                return withOnlyItsVersion(version, header)
             }
         val quests =
             try {
@@ -46,7 +46,7 @@ class TomlWorldFileCodec(
             name = header.name,
             author = header.author,
             tiles = tiles,
-            buildings = occupants.buildings.map { building -> WorldBuilder.Dto.BuildingDto(id = building.id, row = building.row, column = building.column) },
+            buildings = occupants.buildings.map { building -> WorldBuilder.Dto.BuildingDto(id = building.id, buildingId = building.buildingId, row = building.row, column = building.column) },
             battleUnits =
                 occupants.battleUnits.map { battleUnit ->
                     WorldBuilder.Dto.BattleUnitDto(id = battleUnit.id, unitId = battleUnit.unitId, playerId = battleUnit.playerId, row = battleUnit.row, column = battleUnit.column)
@@ -60,7 +60,15 @@ class TomlWorldFileCodec(
     override fun encode(file: WorldBuilder.Dto.WorldFileDto): String {
         val header = "version = ${file.version}\nname = ${quoted(file.name)}\nauthor = ${quoted(file.author)}\n"
         val tables =
-            file.buildings.map { building -> table("[[buildings]]", "id" to quoted(building.id), "row" to "${building.row}", "column" to "${building.column}") } +
+            file.buildings.map { building ->
+                table(
+                    "[[buildings]]",
+                    "id" to quoted(building.id),
+                    "buildingId" to quoted(building.buildingId),
+                    "row" to "${building.row}",
+                    "column" to "${building.column}",
+                )
+            } +
                 file.battleUnits.map { battleUnit ->
                     table(
                         "[[battleUnits]]",
@@ -79,6 +87,21 @@ class TomlWorldFileCodec(
                 listOf(file.keptSections).filter(String::isNotBlank)
         return "$header\n${exportBattlefield(file.tiles)}" + tables.joinToString("") { table -> "\n$table\n" }
     }
+
+    private fun withOnlyItsVersion(
+        version: Int,
+        header: WorldHeader,
+    ) = WorldBuilder.Dto.WorldFileDto(
+        version = version,
+        name = header.name,
+        author = header.author,
+        tiles = emptyList(),
+        buildings = emptyList(),
+        battleUnits = emptyList(),
+        npcs = emptyList(),
+        quests = emptyList(),
+        keptSections = "",
+    )
 
     private fun questTables(quest: WorldBuilder.Dto.QuestDto): List<String> {
         val lines =
@@ -214,6 +237,7 @@ class TomlWorldFileCodec(
     @Serializable
     data class BuildingPlacement(
         val id: String,
+        val buildingId: String,
         val row: Int,
         val column: Int,
     )

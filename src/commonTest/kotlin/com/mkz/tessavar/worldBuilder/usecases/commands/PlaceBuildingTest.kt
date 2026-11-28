@@ -34,8 +34,8 @@ class PlaceBuildingTest {
         // When
         placeBuilding(buildingId = "fortress", row = 2, column = 3)
         // Then
-        worldBuilderRepository.search()!!.toDto().buildings shouldBe listOf(WorldBuilder.Dto.BuildingDto(id = "fortress", row = 2, column = 3))
-        eventBus.shouldHavePublishedEvents(OccupantPlaced(occupantId = "fortress", row = 2, column = 3))
+        worldBuilderRepository.search()!!.toDto().buildings shouldBe listOf(WorldBuilder.Dto.BuildingDto(id = "fortress-1", buildingId = "fortress", row = 2, column = 3))
+        eventBus.shouldHavePublishedEvents(OccupantPlaced(occupantId = "fortress-1", row = 2, column = 3))
     }
 
     @Test

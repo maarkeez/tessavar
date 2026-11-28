@@ -3,8 +3,10 @@ package com.mkz.tessavar.worldBuilder.adapters.resources
 import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
@@ -26,8 +28,8 @@ class TomlWorldFileCodecTest {
     fun `TomlWorldFileCodec should read the header, tiles, buildings, battle units, npcs and quests, and keep the other sections as they are written`() {
         // Given
         val text =
-            "version = 1\nname = \"The \\\"Sunken\\\" Keep\"\nauthor = \"maarkeez\"\n\n[[npcs]]\nid = \"elf\"\nrow = 0\ncolumn = 0\nstock = [\"hammer\"]\n\n" +
-                "[battlefield]\ntiles = [\n    [\"sand\"],\n]\n\n[[notes]]\ntext = \"a\"\n\n[[buildings]]\nid = \"fortress\"\nrow = 1\ncolumn = 2\n\n" +
+            "version = 2\nname = \"The \\\"Sunken\\\" Keep\"\nauthor = \"maarkeez\"\n\n[[npcs]]\nid = \"elf\"\nrow = 0\ncolumn = 0\nstock = [\"hammer\"]\n\n" +
+                "[battlefield]\ntiles = [\n    [\"sand\"],\n]\n\n[[notes]]\ntext = \"a\"\n\n[[buildings]]\nid = \"fortress-1\"\nbuildingId = \"fortress\"\nrow = 1\ncolumn = 2\n\n" +
                 "[[battleUnits]]\nid = \"rat-1\"\nunitId = \"rat\"\nplayerId = \"player-two\"\nrow = 3\ncolumn = 4\n"
         // When
         val file = codec.decode(text)
@@ -38,7 +40,7 @@ class TomlWorldFileCodecTest {
                 name = "The \"Sunken\" Keep",
                 author = "maarkeez",
                 keptSections = "[[notes]]\ntext = \"a\"",
-                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "fortress", row = 1, column = 2)),
+                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "fortress-1", buildingId = "fortress", row = 1, column = 2)),
                 battleUnits = listOf(WorldBuilder.Dto.BattleUnitDto(id = "rat-1", unitId = "rat", playerId = "player-two", row = 3, column = 4)),
                 npcs = listOf(WorldBuilder.Dto.NpcDto(id = "elf", row = 0, column = 0, stock = listOf("hammer"))),
             )
@@ -52,7 +54,7 @@ class TomlWorldFileCodecTest {
                 tiles = listOf(listOf("sand")),
                 name = "Keep",
                 author = "maarkeez",
-                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "fortress", row = 1, column = 2)),
+                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "fortress-1", buildingId = "fortress", row = 1, column = 2)),
                 battleUnits = listOf(WorldBuilder.Dto.BattleUnitDto(id = "rat-1", unitId = "rat", playerId = "player-two", row = 3, column = 4)),
                 npcs =
                     listOf(
@@ -64,12 +66,40 @@ class TomlWorldFileCodecTest {
         val text = codec.encode(file)
         // Then
         text shouldBe
-            "version = 1\nname = \"Keep\"\nauthor = \"maarkeez\"\n\n[battlefield]\ntiles = [\n    [\"sand\"],\n]\n\n" +
-            "[[buildings]]\nid = \"fortress\"\nrow = 1\ncolumn = 2\n\n" +
+            "version = 2\nname = \"Keep\"\nauthor = \"maarkeez\"\n\n[battlefield]\ntiles = [\n    [\"sand\"],\n]\n\n" +
+            "[[buildings]]\nid = \"fortress-1\"\nbuildingId = \"fortress\"\nrow = 1\ncolumn = 2\n\n" +
             "[[battleUnits]]\nid = \"rat-1\"\nunitId = \"rat\"\nplayerId = \"player-two\"\nrow = 3\ncolumn = 4\n\n" +
             "[[npcs]]\nid = \"elf\"\nrow = 0\ncolumn = 0\n\n" +
             "[[npcs]]\nid = \"alchemist\"\nrow = 5\ncolumn = 6\nstock = [\"hammer\", \"mana-potion\"]\n"
         codec.decode(text) shouldBe file
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should write and read back the buildingId of every building`() {
+        // Given
+        val file =
+            WorldBuilderMother.file(
+                tiles = listOf(listOf("sand", "sand")),
+                buildings =
+                    listOf(
+                        WorldBuilder.Dto.BuildingDto(id = "campfire-1", buildingId = "campfire", row = 0, column = 0),
+                        WorldBuilder.Dto.BuildingDto(id = "campfire-2", buildingId = "campfire", row = 0, column = 1),
+                    ),
+            )
+        // When
+        val text = codec.encode(file)
+        // Then
+        text.shouldContain("[[buildings]]\nid = \"campfire-2\"\nbuildingId = \"campfire\"\nrow = 0\ncolumn = 1\n")
+        codec.decode(text) shouldBe file
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should keep only the world version when a building names no buildingId, as in world version 1`() {
+        // When
+        val file = codec.decode("version = 1\n\n[battlefield]\ntiles = [[\"sand\"]]\n\n[[buildings]]\nid = \"fortress\"\nrow = 0\ncolumn = 0\n")
+        // Then
+        file!!.version shouldBe 1
+        file.tiles.shouldBeEmpty()
     }
 
     @Test

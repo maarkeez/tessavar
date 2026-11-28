@@ -1,12 +1,14 @@
 package com.mkz.tessavar.worldBuilder.domain
 
+import com.mkz.tessavar.world.domain.World
+
 object WorldBuilderMother {
     fun file(
         tiles: List<List<String>>,
         name: String = "",
         author: String = "",
         keptSections: String = "",
-        version: Int = 1,
+        version: Int = World.CURRENT_VERSION,
         buildings: List<WorldBuilder.Dto.BuildingDto> = emptyList(),
         battleUnits: List<WorldBuilder.Dto.BattleUnitDto> = emptyList(),
         npcs: List<WorldBuilder.Dto.NpcDto> = emptyList(),
