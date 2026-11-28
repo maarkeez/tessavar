@@ -268,6 +268,23 @@ class InventoryPresenterTest {
     }
 
     @Test
+    fun `RefreshInventory should display the stored items again when the battle unit's stored items are replaced while its inventory is displayed`() {
+        // Given
+        openKnightInventory()
+        loot("knight-1", "bat-wing")
+        loot("knight-1", "bat-wing")
+        // When
+        apis.inventoryApi.replaceStoredItems(battleUnitId = "knight-1", lootableItemIdsToUseUp = listOf("bat-wing", "bat-wing"), lootableItemIdsToStore = listOf("health-potion"))
+        eventBus.dispatch()
+        // Then
+        inventoryView.displayedStorageSpaces.last().last() shouldBe StorageSpace("health-potion", isEquipped = false)
+        inventoryView.displayedStorageSpaces
+            .last()
+            .none { storageSpace -> storageSpace.lootableItemId == "bat-wing" }
+            .shouldBeTrue()
+    }
+
+    @Test
     fun `SelectItem should frame the item and display its sell price and actions when a consumable is selected`() {
         // Given
         loot("knight-1", "health-potion")

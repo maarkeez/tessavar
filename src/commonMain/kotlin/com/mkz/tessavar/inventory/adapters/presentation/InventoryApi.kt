@@ -6,6 +6,7 @@ import com.mkz.tessavar.inventory.adapters.events.OnDroppedItemsFound
 import com.mkz.tessavar.inventory.adapters.events.OnExplorationStarted
 import com.mkz.tessavar.inventory.adapters.events.OnPartyJoined
 import com.mkz.tessavar.inventory.adapters.events.OnRequestGrantReward
+import com.mkz.tessavar.inventory.adapters.events.OnRequestReplaceStoredItems
 import com.mkz.tessavar.inventory.adapters.save.InventorySnapshottable
 import com.mkz.tessavar.inventory.adapters.storage.InMemoryInventoryRepository
 import com.mkz.tessavar.inventory.domain.InventoryRepository
@@ -18,10 +19,12 @@ import com.mkz.tessavar.inventory.usecases.commands.GiveGold
 import com.mkz.tessavar.inventory.usecases.commands.GiveItem
 import com.mkz.tessavar.inventory.usecases.commands.GrantReward
 import com.mkz.tessavar.inventory.usecases.commands.LoadInventoriesSnapshot
+import com.mkz.tessavar.inventory.usecases.commands.ReplaceStoredItems
 import com.mkz.tessavar.inventory.usecases.commands.SellItem
 import com.mkz.tessavar.inventory.usecases.commands.StoreLootedItem
 import com.mkz.tessavar.inventory.usecases.commands.UnequipItem
 import com.mkz.tessavar.inventory.usecases.queries.CanConsumeItem
+import com.mkz.tessavar.inventory.usecases.queries.CanReplaceStoredItems
 import com.mkz.tessavar.inventory.usecases.queries.CanStoreItem
 import com.mkz.tessavar.inventory.usecases.queries.SearchBuyRefusal
 import com.mkz.tessavar.inventory.usecases.queries.SearchGiveGoldRefusal
@@ -73,10 +76,12 @@ class InventoryApi(
     val sellItem = SellItem(inventoryRepository, lootableItemApi.searchSellPrice, tradeRule, eventBus)
     val giveItem = GiveItem(inventoryRepository, giveRule, eventBus)
     val giveGold = GiveGold(inventoryRepository, giveRule, eventBus)
+    val replaceStoredItems = ReplaceStoredItems(inventoryRepository, lootableItemApi.searchLootableItemById, eventBus)
 
     val searchInventoryByBattleUnitId = SearchInventoryByBattleUnitId(inventoryRepository)
     val canStoreItem = CanStoreItem(inventoryRepository)
     val canConsumeItem = CanConsumeItem(inventoryRepository, lootableItemApi.searchLootableItemById, consumptionRule)
+    val canReplaceStoredItems = CanReplaceStoredItems(inventoryRepository)
     val searchBuyRefusal = SearchBuyRefusal(inventoryRepository, lootableItemApi.searchLootableItemById, tradeRule)
     val searchSellRefusal = SearchSellRefusal(inventoryRepository, lootableItemApi.searchSellPrice, tradeRule)
     val searchItemReceivers = SearchItemReceivers(inventoryRepository, giveRule)
@@ -88,4 +93,5 @@ class InventoryApi(
     private val onExplorationStarted = OnExplorationStarted(createInventory, eventBus)
     private val onPartyJoined = OnPartyJoined(createInventory, eventBus)
     private val onRequestGrantReward = OnRequestGrantReward(grantReward, eventBus)
+    private val onRequestReplaceStoredItems = OnRequestReplaceStoredItems(replaceStoredItems, eventBus)
 }
