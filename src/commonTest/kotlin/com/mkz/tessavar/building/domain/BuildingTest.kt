@@ -8,7 +8,7 @@ import io.kotest.matchers.types.shouldBeTypeOf
 import kotlin.test.Test
 
 class BuildingTest {
-    private val fortress = Building.Dto(id = "fortress", row = 17, column = 13, rows = 4, columns = 4)
+    private val fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 17, column = 13, rows = 4, columns = 4)
 
     @Test
     fun `Place should place the building on its tiles`() {
@@ -24,8 +24,8 @@ class BuildingTest {
         val (events, _) = Building.place(fortress).pullEvents()
         // Then
         events.shouldContainExactly(
-            BuildingEvent.BuildingPlaced(buildingId = "fortress", row = 17, column = 13),
-            BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress", row = 17, column = 13, rows = 4, columns = 4),
+            BuildingEvent.BuildingPlaced(id = "fortress-1", buildingId = "fortress", row = 17, column = 13),
+            BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress-1", row = 17, column = 13, rows = 4, columns = 4),
         )
     }
 

@@ -252,7 +252,7 @@ class BattlefieldPresenterTest {
     fun `DisplayBuilding should display the placed building once the previous steps have been played`() {
         // Given
         val previousStep = timeline.playLongStep()
-        publish(BuildingPlaced(buildingId = "fortress", row = 2, column = 2))
+        publish(BuildingPlaced(id = "fortress-1", buildingId = "fortress", row = 2, column = 2))
         battlefieldView.displayedBuildings.shouldBeEmpty()
         // When
         previousStep.complete(Unit)

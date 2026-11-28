@@ -16,7 +16,7 @@ class BuildingImageResourcesTest {
             // When
             val mismatches =
                 buildings.mapNotNull { building ->
-                    val imageFile = ResourcesBundle.root["building/${building.id}.png"]
+                    val imageFile = ResourcesBundle.root["building/${building.buildingId}.png"]
                     if (!imageFile.exists()) return@mapNotNull "${building.id}: no image"
                     val image = imageFile.readBitmap()
                     val expectedWidth = building.columns * TILE_PIXEL_SIZE

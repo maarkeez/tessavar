@@ -20,7 +20,7 @@ class ResourcesBuildingLoader(
         buildings =
             worldFile.readTomlSection<BuildingsSection>().buildings.map { placement ->
                 fromResource(worldFile.path) {
-                    val definition = requireNotNull(catalog[placement.id]) { "'buildings.id' must be a building of the game, but was '${placement.id}'" }
+                    val definition = requireNotNull(catalog[placement.buildingId]) { "'buildings.buildingId' must be a building of the game, but was '${placement.buildingId}'" }
                     placement.toDto(definition)
                 }
             }
@@ -36,12 +36,14 @@ class ResourcesBuildingLoader(
     @Serializable
     data class BuildingPlacement(
         val id: String,
+        val buildingId: String,
         val row: Int,
         val column: Int,
     ) {
         fun toDto(definition: BuildingDefinition): Building.Dto =
             Building.Dto(
                 id = id,
+                buildingId = buildingId,
                 row = row,
                 column = column,
                 rows = definition.rows,

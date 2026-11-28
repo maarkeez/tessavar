@@ -9,6 +9,7 @@ import kotlin.jvm.JvmInline
 @ConsistentCopyVisibility
 data class Building private constructor(
     private val id: Id,
+    private val buildingId: String,
     private val area: Area,
     private val events: Set<DomainEvent>,
 ) {
@@ -16,10 +17,11 @@ data class Building private constructor(
         fun place(dto: Dto): Building =
             Building(
                 id = Id(dto.id),
+                buildingId = dto.buildingId,
                 area = Area(row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns),
                 events =
                     setOf(
-                        BuildingPlaced(buildingId = dto.id, row = dto.row, column = dto.column),
+                        BuildingPlaced(id = dto.id, buildingId = dto.buildingId, row = dto.row, column = dto.column),
                         RequestOccupyTiles(occupantId = dto.id, row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns),
                     ),
             )
@@ -30,6 +32,7 @@ data class Building private constructor(
     fun toDto() =
         Dto(
             id = id.value,
+            buildingId = buildingId,
             row = area.row,
             column = area.column,
             rows = area.rows,
@@ -53,6 +56,7 @@ data class Building private constructor(
 
     data class Dto(
         val id: String,
+        val buildingId: String,
         val row: Int,
         val column: Int,
         val rows: Int,

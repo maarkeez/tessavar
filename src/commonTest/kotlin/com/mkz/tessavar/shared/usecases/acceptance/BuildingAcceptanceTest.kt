@@ -40,7 +40,7 @@ class BuildingAcceptanceTest {
     private val battleUnitApi = BattleUnitApi(effectApi, abilityApi, unitApi, playerApi, battlefieldApi, eventBus, ResourcesBattleUnitLoader())
     private val partyApi = PartyApi(playerApi, battleUnitApi, battlefieldApi, eventBus)
 
-    private var fortress = Building.Dto(id = "fortress", row = 0, column = 2, rows = 2, columns = 2)
+    private var fortress = Building.Dto(id = "fortress-1", buildingId = "fortress", row = 0, column = 2, rows = 2, columns = 2)
     private val buildingApi by lazy { BuildingApi(battlefieldApi, eventBus, FakeBuildingLoader(listOf(fortress))) }
 
     private suspend fun setUp() {
@@ -72,10 +72,10 @@ class BuildingAcceptanceTest {
     fun `should occupy every tile of the building`() =
         scenarioTest({ setUp() }) {
             // Then
-            battlefieldApi.searchOccupant(row = 0, column = 2) shouldBe "fortress"
-            battlefieldApi.searchOccupant(row = 0, column = 3) shouldBe "fortress"
-            battlefieldApi.searchOccupant(row = 1, column = 2) shouldBe "fortress"
-            battlefieldApi.searchOccupant(row = 1, column = 3) shouldBe "fortress"
+            battlefieldApi.searchOccupant(row = 0, column = 2) shouldBe "fortress-1"
+            battlefieldApi.searchOccupant(row = 0, column = 3) shouldBe "fortress-1"
+            battlefieldApi.searchOccupant(row = 1, column = 2) shouldBe "fortress-1"
+            battlefieldApi.searchOccupant(row = 1, column = 3) shouldBe "fortress-1"
             battlefieldApi.isTileVacant(row = 1, column = 3).shouldBeFalse()
         }
 

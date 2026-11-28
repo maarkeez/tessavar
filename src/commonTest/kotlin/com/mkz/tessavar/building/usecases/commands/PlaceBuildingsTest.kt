@@ -12,6 +12,7 @@ import com.mkz.tessavar.shared.domain.FakeEventBus
 import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
 import com.mkz.tessavar.shared.domain.shouldNotHavePublishedEvents
 import com.mkz.tessavar.shared.usecases.InMemoryQueries
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeTypeOf
@@ -28,18 +29,18 @@ class PlaceBuildingsTest {
     fun `should place every loaded building on its tiles, requesting the battlefield to occupy them, when the buildings are placed`() {
         // Given
         queries.battlefieldRepository.create(battlefield(". . .\n. . .\n. . ."))
-        val fortress = building(id = "fortress", row = 0, column = 0, rows = 2, columns = 2).toDto()
-        val tower = building(id = "tower", row = 2, column = 2).toDto()
+        val fortress = building(id = "fortress-1", buildingId = "fortress", row = 0, column = 0, rows = 2, columns = 2).toDto()
+        val tower = building(id = "tower-1", buildingId = "tower", row = 2, column = 2).toDto()
         // When
         placeBuildings(fortress, tower)
         // Then
-        buildingRepository.searchById("fortress")?.toDto() shouldBe fortress
-        buildingRepository.searchById("tower")?.toDto() shouldBe tower
+        buildingRepository.searchById("fortress-1")?.toDto() shouldBe fortress
+        buildingRepository.searchById("tower-1")?.toDto() shouldBe tower
         eventBus.shouldHavePublishedEvents(
-            BuildingPlaced(buildingId = "fortress", row = 0, column = 0),
-            RequestOccupyTiles(occupantId = "fortress", row = 0, column = 0, rows = 2, columns = 2),
-            BuildingPlaced(buildingId = "tower", row = 2, column = 2),
-            RequestOccupyTiles(occupantId = "tower", row = 2, column = 2, rows = 1, columns = 1),
+            BuildingPlaced(id = "fortress-1", buildingId = "fortress", row = 0, column = 0),
+            RequestOccupyTiles(occupantId = "fortress-1", row = 0, column = 0, rows = 2, columns = 2),
+            BuildingPlaced(id = "tower-1", buildingId = "tower", row = 2, column = 2),
+            RequestOccupyTiles(occupantId = "tower-1", row = 2, column = 2, rows = 1, columns = 1),
         )
     }
 
@@ -76,5 +77,17 @@ class PlaceBuildingsTest {
         // Then
         result.exceptionOrNull().shouldBeTypeOf<BuildingError.BuildingTileNotVacant>()
         buildingRepository.searchById("fortress").shouldBeNull()
+    }
+
+    @Test
+    fun `should place two buildings of the same definition when their ids differ`() {
+        // Given
+        queries.battlefieldRepository.create(battlefield(". . ."))
+        val campfire1 = building(id = "campfire-1", buildingId = "campfire", row = 0, column = 0).toDto()
+        val campfire2 = building(id = "campfire-2", buildingId = "campfire", row = 0, column = 2).toDto()
+        // When
+        placeBuildings(campfire1, campfire2)
+        // Then
+        buildingRepository.searchAll().map(Building::toDto).shouldContainExactlyInAnyOrder(campfire1, campfire2)
     }
 }

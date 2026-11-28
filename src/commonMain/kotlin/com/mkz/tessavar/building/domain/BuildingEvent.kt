@@ -4,6 +4,7 @@ import com.mkz.tessavar.shared.domain.DomainEvent
 
 sealed interface BuildingEvent : DomainEvent {
     data class BuildingPlaced(
+        val id: String,
         val buildingId: String,
         val row: Int,
         val column: Int,
