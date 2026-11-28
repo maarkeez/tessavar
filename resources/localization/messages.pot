@@ -1351,6 +1351,14 @@ msgctxt "lootableItem.hammer.name"
 msgid "Hammer"
 msgstr ""
 
+msgctxt "lootableItem.bat-wing.name"
+msgid "Bat Wing"
+msgstr ""
+
+msgctxt "lootableItem.rat-meat.name"
+msgid "Rat Meat"
+msgstr ""
+
 msgctxt "lootableItem.health-elixir.name"
 msgid "Health Elixir"
 msgstr ""

@@ -1357,6 +1357,14 @@ msgctxt "lootableItem.hammer.name"
 msgid "Hammer"
 msgstr "Martillo"
 
+msgctxt "lootableItem.bat-wing.name"
+msgid "Bat Wing"
+msgstr "Ala de murciélago"
+
+msgctxt "lootableItem.rat-meat.name"
+msgid "Rat Meat"
+msgstr "Carne de rata"
+
 msgctxt "lootableItem.health-elixir.name"
 msgid "Health Elixir"
 msgstr "Elixir de salud"
