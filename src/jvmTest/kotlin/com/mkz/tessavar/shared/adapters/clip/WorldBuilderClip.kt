@@ -40,7 +40,7 @@ class WorldBuilderClip : OpenGlViewsForTesting() {
 
     private val emptyWorld =
         """
-        |version = 1
+        |version = 2
         |name = "The Island"
         |author = "maarkeez"
         |

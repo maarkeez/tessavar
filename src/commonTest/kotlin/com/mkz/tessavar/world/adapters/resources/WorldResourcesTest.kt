@@ -85,7 +85,7 @@ class WorldResourcesTest {
     }
 
     @Test
-    fun `Every world file should be of world version 1`() =
+    fun `Every world file should be of world version 2`() =
         runTest {
             // When
             val otherVersions = worlds().filter { world -> world.version != World.CURRENT_VERSION }.map { world -> "${world.id}: ${world.version}" }

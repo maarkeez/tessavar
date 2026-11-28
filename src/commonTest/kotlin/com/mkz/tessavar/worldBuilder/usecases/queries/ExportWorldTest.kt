@@ -14,7 +14,7 @@ class ExportWorldTest {
     private val exportWorld = ExportWorld(worldBuilderRepository, WorldFileCodecMother.codec())
 
     @Test
-    fun `should write the world file of version 1 with its tiles when the world is exported`() {
+    fun `should write the world file of version 2 with its tiles when the world is exported`() {
         // Given
         val worldBuilder =
             WorldBuilder
@@ -26,7 +26,7 @@ class ExportWorldTest {
         // When
         val exported = exportWorld()
         // Then
-        exported shouldBe "version = 1\nname = \"\"\nauthor = \"\"\n\n" + TomlBattlefieldEncoder().encode(listOf(listOf("sand", "lava")))
+        exported shouldBe "version = 2\nname = \"\"\nauthor = \"\"\n\n" + TomlBattlefieldEncoder().encode(listOf(listOf("sand", "lava")))
     }
 
     @Test

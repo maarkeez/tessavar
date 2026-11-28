@@ -13,7 +13,7 @@ data class World private constructor(
     companion object {
         const val CAMPAIGN_ID = "tessavar"
         const val PLAYTEST_ID = "playtest"
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
 
         private val ID = Regex("[a-z0-9]+(-[a-z0-9]+)*")
 

@@ -22,7 +22,7 @@ campaign's.
 
 | Key       | Type     | Default | Required | Description                                                                                  |
 |-----------|----------|---------|----------|----------------------------------------------------------------------------------------------|
-| `version` | `int`    | none    | Yes      | The world version. Only `1` is accepted.                                                     |
+| `version` | `int`    | none    | Yes      | The world version. Only `2` is accepted.                                                     |
 | `name`    | `string` | none    | Yes      | The world's name, listed under *Community worlds*, e.g.: `"The Sunken Keep"`.                |
 | `author`  | `string` | none    | Yes      | Who built the world, listed with its name, e.g.: `"maarkeez"`.                               |
 
@@ -47,13 +47,14 @@ Two tiles side by side hold the same terrain, or two terrains with a transition 
 
 ## `[[buildings]]`
 
-One table per building. A building stands at most once in a world.
+One table per building. A building of the catalog can stand any number of times in a world, each under its own id.
 
-| Key      | Type     | Default | Required | Description                                                                   |
-|----------|----------|---------|----------|-------------------------------------------------------------------------------|
-| `id`     | `string` | none    | Yes      | The building, from `resources/building/`. Accepted values: `fortress`.        |
-| `row`    | `int`    | none    | Yes      | The row of its top left tile.                                                 |
-| `column` | `int`    | none    | Yes      | The column of its top left tile.                                              |
+| Key          | Type     | Default | Required | Description                                                                   |
+|--------------|----------|---------|----------|-------------------------------------------------------------------------------|
+| `id`         | `string` | none    | Yes      | The placed building's id, unique in the world, e.g.: `fortress-1`.            |
+| `buildingId` | `string` | none    | Yes      | Its building, from `resources/building/`. Accepted values: `fortress`.        |
+| `row`        | `int`    | none    | Yes      | The row of its top left tile.                                                 |
+| `column`     | `int`    | none    | Yes      | The column of its top left tile.                                              |
 
 A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles.
 
@@ -147,7 +148,7 @@ is not playable.
 ## Example
 
 ```toml
-version = 1
+version = 2
 name = "The Sunken Keep"
 author = "maarkeez"
 

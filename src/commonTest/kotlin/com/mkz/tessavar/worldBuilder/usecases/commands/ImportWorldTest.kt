@@ -8,6 +8,7 @@ import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanBeOccupied
 import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanNotBeOccupied
 import com.mkz.tessavar.terrain.usecases.queries.HasTerrainTransition
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
+import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.resources.ResourcesCatalog
 import com.mkz.tessavar.worldBuilder.adapters.resources.WorldFileCodecMother
 import com.mkz.tessavar.worldBuilder.adapters.storage.InMemoryWorldBuilderRepository
@@ -49,7 +50,7 @@ class ImportWorldTest {
 
     private fun exported(
         tiles: List<List<String>>,
-        version: Int = 1,
+        version: Int = World.CURRENT_VERSION,
     ) = codec.encode(WorldBuilderMother.file(tiles, version = version))
 
     @Test
@@ -96,11 +97,11 @@ class ImportWorldTest {
     }
 
     @Test
-    fun `ImportWorld should reject a world file when its world version is not 1`() {
+    fun `ImportWorld should reject a world file when its world version is not 2`() {
         // Given
         givenWorldCreated()
         // When
-        importWorld(exported(listOf(listOf("sand")), version = 2))
+        importWorld(exported(listOf(listOf("sand")), version = 1))
         // Then
         eventBus.shouldHavePublishedEvents(WorldImportRejected(reason = Reason.OTHER_WORLD_VERSION))
     }

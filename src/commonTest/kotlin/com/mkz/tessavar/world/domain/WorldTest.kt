@@ -9,11 +9,11 @@ import kotlin.test.Test
 class WorldTest {
     private fun dto(
         id: String = "the-sunken-keep",
-        version: Int = 1,
+        version: Int = World.CURRENT_VERSION,
     ) = World.Dto(id = id, name = "The Sunken Keep", author = "maarkeez", version = version)
 
     @Test
-    fun `World should hold its id, name and author when it is of world version 1`() {
+    fun `World should hold its id, name and author when it is of the current world version`() {
         // When
         val world = World.create(dto())
         // Then
@@ -23,7 +23,7 @@ class WorldTest {
     @Test
     fun `World should fail when it is of another world version`() {
         // When
-        val creation = { World.create(dto(version = 2)) }
+        val creation = { World.create(dto(version = 1)) }
         // Then
         shouldThrow<OtherWorldVersion> { creation() }
     }

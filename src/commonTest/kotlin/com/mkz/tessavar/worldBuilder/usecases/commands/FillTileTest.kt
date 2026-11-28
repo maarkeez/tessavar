@@ -36,13 +36,14 @@ class FillTileTest {
     ) = worldBuilderRepository.save(
         WorldBuilder
             .create()
-            .import(WorldBuilderMother.file(tiles), currentVersion = World.CURRENT_VERSION, catalog = WorldBuilderMother.catalog(), isKnownTerrain = { true }, canBeAdjacent = {
-                _,
-                _,
-                ->
-                true
-            }, isOccupiable = { true })
-            .selectTerrain(selectedTerrainId)
+            .import(
+                WorldBuilderMother.file(tiles),
+                currentVersion = World.CURRENT_VERSION,
+                catalog = WorldBuilderMother.catalog(),
+                isKnownTerrain = { true },
+                canBeAdjacent = { _, _ -> true },
+                isOccupiable = { true },
+            ).selectTerrain(selectedTerrainId)
             .pullEvents()
             .second,
     )

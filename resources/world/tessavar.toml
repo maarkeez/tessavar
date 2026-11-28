@@ -1,4 +1,4 @@
-version = 1
+version = 2
 name = "Tessavar"
 author = "maarkeez"
 
@@ -47,7 +47,8 @@ tiles = [
 ]
 
 [[buildings]]
-id = "fortress"
+id = "fortress-1"
+buildingId = "fortress"
 row = 17
 column = 13
 

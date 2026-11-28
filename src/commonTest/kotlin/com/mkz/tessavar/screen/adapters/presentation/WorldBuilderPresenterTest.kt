@@ -577,9 +577,9 @@ class WorldBuilderPresenterTest {
         // Given
         givenWorldCreated()
         // When
-        importFile(WorldFileCodecMother.codec().encode(WorldBuilderMother.file(listOf(listOf("sand")), version = 2)))
+        importFile(WorldFileCodecMother.codec().encode(WorldBuilderMother.file(listOf(listOf("sand")), version = 1)))
         // Then
-        infoView.errors.shouldContainExactly("The world in the file is not of world version 1")
+        infoView.errors.shouldContainExactly("The world in the file is not of world version 2")
     }
 
     @Test
