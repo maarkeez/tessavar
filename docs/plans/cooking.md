@@ -1,6 +1,6 @@
 # Plan: cooking dishes from bat wings and rat meat at a campfire
 
-> **Status:** in progress: built on `main` up to M4, the screenshots of M2 and M3 still to be approved.
+> **Status:** built on `main`, the screenshots of M2, M3 and M5 still to be approved.
 >
 > **Summary:** Today a defeated bat or rat only drops potions or a hammer, and the only way to heal while exploring is
 > to buy or loot a potion. E.g.: the hero, at 40/100 health after a fight with three bats, has to walk back to the
@@ -55,13 +55,13 @@ For example, the hero at 40/100 health, with the leader next to a campfire:
 
 Each milestone is a few commits straight on `main`, green on CI.
 
-| #  | Milestone        | Done when                                                                                                                                          | Status | Done in |
-|----|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
+| #  | Milestone        | Done when                                                                                                                                             | Status | Done in  |
+|----|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|--------|----------|
 | M1 | Placed buildings | Every world file is version 2 with a `buildingId` per building, and the world builder places a second fortress beside the first instead of moving it. | ✅      | 3427f2bb |
-| M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                            | ✅      | c79d9b0c |
-| M3 | Ingredients      | Bats drop bat wings and rats drop rat meat, which can be given, sold and discarded but never consumed or equipped.                                 | ✅      | 2013c2d1 |
-| M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                         | ✅      | 3f3ceb69 |
-| M5 | Recipes          | `CookAcceptanceTest` cooks both dishes, the product event is recorded, and the architecture test guards `recipe`.                                   | ⬜      |         |
+| M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                               | ✅      | c79d9b0c |
+| M3 | Ingredients      | Bats drop bat wings and rats drop rat meat, which can be given, sold and discarded but never consumed or equipped.                                    | ✅      | 2013c2d1 |
+| M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                            | ✅      | 3f3ceb69 |
+| M5 | Recipes          | `CookAcceptanceTest` cooks both dishes, the product event is recorded, and the architecture test guards `recipe`.                                     | ✅      | db7cc3bb |
 
 ### M1 commits
 
@@ -346,3 +346,11 @@ Each milestone is a few commits straight on `main`, green on CI.
 - M4: `ReplaceStoredItems` fails with `ItemNotStored` when the battle unit has no inventory, as `DiscardItem` does,
   which the plan left open. `InventoryPresenterTest` gains `RefreshInventory should display the stored items again
   when the battle unit's stored items are replaced while its inventory is displayed`.
+- M5: the telemetry commit comes before the use cases, as `CookDish` publishes `RequestRecordDishCooked`.
+  `SetUpGame` requests the recipes right after the loot tables. `SearchCookRefusal` fails with `RecipeDoesNotExist`
+  when no recipe cooks the dish. `DomainArchitectureTest` now counts 25 aggregate roots, and
+  `SnapshotCoverageArchitectureTest` lists `recipe` as read from the resources. `SubdomainApis` takes `recipes`, with
+  a `FakeRecipeLoader`, and the use case tests share a `CookMother`. `CookAcceptanceTest` plays the campaign with a
+  campfire placed by a `FakeBuildingLoader` next to the hero, as no world has one yet. `TelemetryAcceptanceTest`
+  records a `DISH_COOKED`, and the collector's test keeps 14 rows. The dishes cost 12 and 30 gold, which the plan
+  left open.
