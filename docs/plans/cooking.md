@@ -57,7 +57,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 
 | #  | Milestone        | Done when                                                                                                                                          | Status | Done in |
 |----|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | Placed buildings | Every world file is version 2 with a `buildingId` per building, and the world builder places a second fortress beside the first instead of moving it. | ⬜      |         |
+| M1 | Placed buildings | Every world file is version 2 with a `buildingId` per building, and the world builder places a second fortress beside the first instead of moving it. | ✅      | 3427f2bb |
 | M2 | Campfire         | `building/campfire.toml` loads with `campfire = true`, and `IsAdjacentToCampfire` answers for a battle unit next to it.                            | ⬜      |         |
 | M3 | Ingredients      | Bats drop bat wings and rats drop rat meat, which can be given, sold and discarded but never consumed or equipped.                                 | ⬜      |         |
 | M4 | Replace          | `RequestReplaceStoredItems` uses up and stores items in one inventory, or changes nothing.                                                         | ⬜      |         |
@@ -330,3 +330,11 @@ Each milestone is a few commits straight on `main`, green on CI.
 - The names, the art, the counts, the prices, the heals and the loot weights are provisional. The elemental bats drop
   a wing on every defeat, and a 50 heal is more than the health elixir's 30.
 - Every world builder draft and exported world file of version 1 is refused once M1 lands.
+
+## Changes while building
+
+- M1: a world file of version 1 that holds a building can't be read, as its `[[buildings]]` table has no `buildingId`.
+  `TomlWorldFileCodec.decode` then keeps only the file's version, so the import still refuses it with
+  `OTHER_WORLD_VERSION` instead of calling it no world. A world builder draft is restored without checking its
+  version, as before: a version 1 draft with no building carries over and is saved as version 2. One with a building
+  can't be read, so the world builder starts a new world.
