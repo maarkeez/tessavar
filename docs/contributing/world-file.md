@@ -49,14 +49,14 @@ Two tiles side by side hold the same terrain, or two terrains with a transition 
 
 One table per building. A building of the catalog can stand any number of times in a world, each under its own id.
 
-| Key          | Type     | Default | Required | Description                                                                   |
-|--------------|----------|---------|----------|-------------------------------------------------------------------------------|
-| `id`         | `string` | none    | Yes      | The placed building's id, unique in the world, e.g.: `fortress-1`.            |
-| `buildingId` | `string` | none    | Yes      | Its building, from `resources/building/`. Accepted values: `fortress`.        |
-| `row`        | `int`    | none    | Yes      | The row of its top left tile.                                                 |
-| `column`     | `int`    | none    | Yes      | The column of its top left tile.                                              |
+| Key          | Type     | Default | Required | Description                                                                        |
+|--------------|----------|---------|----------|------------------------------------------------------------------------------------|
+| `id`         | `string` | none    | Yes      | The placed building's id, unique in the world, e.g.: `fortress-1`.                 |
+| `buildingId` | `string` | none    | Yes      | Its building, from `resources/building/`. Accepted values: `campfire`, `fortress`. |
+| `row`        | `int`    | none    | Yes      | The row of its top left tile.                                                      |
+| `column`     | `int`    | none    | Yes      | The column of its top left tile.                                                   |
 
-A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles.
+A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles, `campfire` 1 × 1.
 
 ## `[[battleUnits]]`
 

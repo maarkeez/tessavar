@@ -16,7 +16,10 @@ class ResourcesCatalogTest {
             catalog.initResources()
             // Then
             val loaded = catalog.loadCatalog()
-            loaded.buildings.shouldContainExactly(WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 4, columns = 4))
+            loaded.buildings.shouldContainExactly(
+                WorldBuilder.Dto.CatalogBuildingDto(id = "campfire", rows = 1, columns = 1),
+                WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 4, columns = 4),
+            )
             loaded.unitIds shouldContain "hero"
             loaded.npcs shouldContain WorldBuilder.Dto.CatalogNpcDto(id = "viking", unitId = "viking-warrior")
             loaded.npcs shouldContain WorldBuilder.Dto.CatalogNpcDto(id = "alchemist", unitId = null)

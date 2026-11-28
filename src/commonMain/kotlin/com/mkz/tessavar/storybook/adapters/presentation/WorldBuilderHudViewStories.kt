@@ -90,6 +90,7 @@ object WorldBuilderHudViewStories : StoryBinding {
         )
 
     private const val FORTRESS = "fortress"
+    private const val CAMPFIRE = "campfire"
 
     private fun paletteOptions(
         context: StoryContext,
@@ -131,7 +132,7 @@ object WorldBuilderHudViewStories : StoryBinding {
             displayTab(WorldBuilderHudView.Tab.valueOf(args.text(TAB)))
             selectTool(WorldBuilderHudView.Tool.valueOf(args.text(TOOL)))
             displayTerrains(terrains, selectedTerrainId = args.text(SELECTED_TERRAIN))
-            val buildings = paletteOptions(context, listOf(FORTRESS)) { buildingId -> "building/$buildingId.png" }
+            val buildings = paletteOptions(context, listOf(FORTRESS, CAMPFIRE)) { buildingId -> "building/$buildingId.png" }
             displayBuildings(buildings)
             buildings.firstOrNull()?.let { building -> selectBuilding(building.id) }
             val units = paletteOptions(context, context.unitIds()) { unitId -> "unit/$unitId.png" }
