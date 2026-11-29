@@ -11,6 +11,7 @@ import com.mkz.tessavar.battlefield.adapters.resources.TomlBattlefieldDecoder
 import com.mkz.tessavar.battlefield.adapters.resources.TomlBattlefieldEncoder
 import com.mkz.tessavar.building.adapters.presentation.BuildingApi
 import com.mkz.tessavar.building.adapters.resources.ResourcesBuildingLoader
+import com.mkz.tessavar.building.domain.Building
 import com.mkz.tessavar.cpuBattleBrain.adapters.presentation.CpuBattleBrainApi
 import com.mkz.tessavar.cpuWanderBrain.adapters.presentation.CpuWanderBrainApi
 import com.mkz.tessavar.effect.adapters.presentation.EffectApi
@@ -138,6 +139,18 @@ class WorldResourcesTest {
             val unplayable = worldFiles().mapValues { (_, worldFile) -> import(worldFile).unplayableReasons }.filterValues { reasons -> reasons.isNotEmpty() }
             // Then
             withClue("World files that are not playable: $unplayable") { unplayable.shouldBeEmpty() }
+        }
+
+    @Test
+    fun `Tessavar should place a campfire in the meadow nest`() =
+        runTest {
+            // Given
+            val buildingLoader = ResourcesBuildingLoader(ResourcesBundle.root["${ResourcesWorldLoader.WORLD_FOLDER}/tessavar.toml"])
+            // When
+            buildingLoader.initResources()
+            // Then
+            buildingLoader.loadBuildings().filter(Building.Dto::campfire) shouldBe
+                listOf(Building.Dto(id = "campfire-1", buildingId = "campfire", row = 10, column = 4, rows = 1, columns = 1, campfire = true))
         }
 
     @Test

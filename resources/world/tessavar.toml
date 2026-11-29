@@ -52,6 +52,12 @@ buildingId = "fortress"
 row = 17
 column = 13
 
+[[buildings]]
+id = "campfire-1"
+buildingId = "campfire"
+row = 10
+column = 4
+
 [[battleUnits]]
 id = "field-bat-1"
 unitId = "bat"
