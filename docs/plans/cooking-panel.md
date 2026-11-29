@@ -1,6 +1,6 @@
 # Plan: cook a dish from the screen, in a cooking panel picked from a prototype of three ways in
 
-> **Status:** to do.
+> **Status:** in progress: M1 done.
 >
 > **Summary:** Since the [cooking plan](cooking.md), a party member can cook a dish from its own ingredients while
 > the party is at a campfire, but only the tests can do it: no view cooks, and no world places a campfire. E.g.: the
@@ -54,7 +54,7 @@ Each milestone is a few commits straight on `main`, green on CI, but M2, which s
 
 | #  | Milestone      | Done when                                                                                                                                                  | Status | Done in |
 |----|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | Video          | `screenshot.cjs --video` records a story's steps as a webm, and the storybook skill documents it.                                                          | ⬜      |         |
+| M1 | Video          | `screenshot.cjs --video` records a story's steps as a webm, and the storybook skill documents it.                                                          | ✅      | a0bdb770|
 | M2 | Prototype      | The three ways in are stories on `prototype/cooking`, their videos are on an Artifact page, and the user has picked the ways in to build.                   | ⬜      |         |
 | M3 | Cooking panel  | **Screen / Cooking panel** shows its four stories, and `CookingPresenter` cooks one dish per tap of Cook and blinks the cook.                               | ⬜      |         |
 | M4 | Ways in        | The ways in picked in M2 open the cooking panel, the campfire stands in the meadow nest, and the videos of the stories are approved.                       | ⬜      |         |
@@ -199,3 +199,14 @@ Each milestone is a few commits straight on `main`, green on CI, but M2, which s
 - Only Tessavar has a campfire, and the art, the names and the numbers are still the cooking plan's placeholders.
 - Nothing tells the player that A cooks next to the campfire, or that the meadow's campfire is one.
 - The videos are recorded in the Storybook's software renderer, so the text shows small dots around some letters.
+
+## Changes while building
+
+- **M1, how the video is recorded.** Recording the game's canvas with `captureStream` makes KorGE miss every tap, so
+  the video is Chrome's screencast, as Playwright's own videos are, replayed on a blank page into Chrome's webm encoder:
+  no ffmpeg is needed. The screencast is at most the screen's size in points, e.g.: 390x844, so on a touch screen the
+  page is drawn at one pixel a point while recording, where the game renders 17 frames a second in software, not 5 at
+  three.
+- **M1, `--record`.** A `--record` step starts the video, e.g.: after `--zoom phone`, so the zoom is left out of it.
+- **M1, waits.** The Storybook misses a tap for about a second after the story renders and after a zoom, so the script
+  waits 1.5 seconds then, and `--zoom phone` straight after the story renders now works.
