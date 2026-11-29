@@ -1,6 +1,6 @@
 # Plan: cook a dish from the screen, in a cooking panel picked from a prototype of three ways in
 
-> **Status:** in progress: M1 done.
+> **Status:** in progress: M1 and M2 done.
 >
 > **Summary:** Since the [cooking plan](cooking.md), a party member can cook a dish from its own ingredients while
 > the party is at a campfire, but only the tests can do it: no view cooks, and no world places a campfire. E.g.: the
@@ -53,7 +53,7 @@ Each milestone is a few commits straight on `main`, green on CI, but M2, which s
 | #  | Milestone      | Done when                                                                                                                                                  | Status | Done in |
 |----|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
 | M1 | Video          | `screenshot.cjs --video` records a story's steps as a webm, and the storybook skill documents it.                                                          | ✅      | a0bdb770|
-| M2 | Prototype      | The three ways in are stories on `prototype/cooking`, their videos are on an Artifact page, and the user has picked the ways in to build.                   | ⬜      |         |
+| M2 | Prototype      | The three ways in are stories on `prototype/cooking`, their videos are on an Artifact page, and the user has picked the ways in to build.                   | ✅      | a6cd364f|
 | M3 | Cooking panel  | **Screen / Cooking panel** shows its three stories, and `CookingPresenter` cooks one dish per tap of Cook and blinks the cook.                              | ⬜      |         |
 | M4 | Way in         | A next to the campfire opens the cooking panel, the campfire stands in the meadow nest, and the videos of the stories are approved.                        | ⬜      |         |
 
