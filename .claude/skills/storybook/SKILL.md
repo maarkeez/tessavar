@@ -128,12 +128,12 @@ node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 -
 
 ## 6. Record a video
 
-To show motion, e.g.: a panel opening or a unit blinking, `--video <webm>` records the steps and saves a webm, besides
-the screenshot:
+To show motion, e.g.: a panel opening or a unit blinking, `--video <file>` records the steps and saves a video, besides
+the screenshot: a `.webm`, or an `.mp4`, which also plays in Safari on an iPhone, so prefer it for an Artifact page:
 
 ```shell
 node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 --touch \
-  --video build/storybook/shop.webm --zoom phone --record --click 50,392 --wait 800 --click 120,392 --wait 1200
+  --video build/storybook/shop.mp4 --zoom phone --record --click 50,392 --wait 800 --click 120,392 --wait 1200
 ```
 
 - The video starts once the story has rendered, or at `--record`, e.g.: after zooming, so the zoom is left out. It ends
@@ -157,3 +157,6 @@ node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 -
 - **A click does nothing**: check the coordinates on a screenshot, and that the view is not still animating
   (`--wait 500` first). The script already waits 1.5 seconds after the story renders and after a zoom, when the
   Storybook misses taps.
+- **A tap does nothing on a story that draws the battlefield**: with `--touch`, the headless taps are missed wherever
+  the battlefield is on the screen, even on the zoom bar, while the mouse works. Leave out `--touch`: on a 390x844
+  screen the layout is the same, and a video shows no pointer either way.

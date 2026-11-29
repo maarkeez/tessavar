@@ -9,7 +9,8 @@
 //   --port <port>    Where the Storybook is served. Default: 8765.
 //   --screen <w>x<h> The size of the screen, e.g.: 390x844, a portrait phone. Default: 1280x900, the Storybook window.
 //   --touch          A touch screen, as a phone's: three pixels a point (one with --video), and the clicks are taps.
-//   --video <webm>   Records the game from the story rendered, or from --record, to the last step, and saves it as a webm.
+//   --video <file>   Records the game from the story rendered, or from --record, to the last step, and saves it as a .webm,
+//                    or as an .mp4, which also plays on an iPhone.
 // Steps, run in order, each one followed by a short wait for the story to render again:
 //   --click <x>,<y>  Clicks the screen, or taps it with --touch, e.g.: a story in the sidebar, a control button.
 //   --zoom <button>  Taps a button of the zoom bar: out, in, fit or phone.
@@ -48,7 +49,11 @@ const MAXIMUM_INPUT_LENGTH = 64;
 const VIDEO_TOUCH_SCALE_FACTOR = 1;
 const VIDEO_JPEG_QUALITY = 90;
 const VIDEO_BITS_PER_SECOND = 8_000_000;
-const VIDEO_TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+// The encodings tried for each kind of file, the first Chrome supports.
+const VIDEO_TYPES = {
+  '.webm': ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'],
+  '.mp4': ['video/mp4;codecs=avc1', 'video/mp4'],
+};
 // Chrome draws WebGL in software when there is no GPU, e.g.: headless or in a cloud session.
 const CHROME_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
@@ -66,7 +71,7 @@ function parseArguments(argv) {
     else if (argument === '--port') options.port = Number(value());
     else if (argument === '--screen') options.screen = parseScreen(value());
     else if (argument === '--touch') options.touch = true;
-    else if (argument === '--video') options.video = path.resolve(value());
+    else if (argument === '--video') options.video = videoFile(value());
     else if (argument === '--zoom') options.steps.push({ kind: 'zoom', value: zoomButton(value()) });
     else if (['--click', '--type', '--replace', '--press', '--wait', '--shot'].includes(argument)) options.steps.push({ kind: argument.slice(2), value: value() });
     else if (argument === '--record') options.steps.push({ kind: 'record', value: '' });
@@ -83,6 +88,11 @@ function parseScreen(value) {
   const [width, height] = value.split('x').map(Number);
   if (!(width > 0) || !(height > 0)) fail(`--screen needs <width>x<height>, e.g.: 390x844, not ${value}`);
   return { width, height };
+}
+
+function videoFile(value) {
+  if (!(path.extname(value) in VIDEO_TYPES)) fail(`--video needs a ${Object.keys(VIDEO_TYPES).join(' or ')} file, not ${value}`);
+  return path.resolve(value);
 }
 
 function zoomButton(value) {
@@ -191,7 +201,9 @@ async function stopRecording(page, options) {
         const context = canvas.getContext('2d');
         const stream = canvas.captureStream(0);
         const [track] = stream.getVideoTracks();
-        const recorder = new MediaRecorder(stream, { mimeType: types.find((type) => MediaRecorder.isTypeSupported(type)), videoBitsPerSecond: bitsPerSecond });
+        const type = types.find((candidate) => MediaRecorder.isTypeSupported(candidate));
+        if (!type) return null;
+        const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bitsPerSecond });
         const chunks = [];
         recorder.ondataavailable = (event) => {
           if (event.data.size > 0) chunks.push(event.data);
@@ -221,10 +233,11 @@ async function stopRecording(page, options) {
       {
         frames: frames.map((frame) => ({ data: frame.data, seconds: Math.max(0, frame.seconds - startedSeconds) })),
         lengthSeconds: stoppedSeconds - startedSeconds,
-        types: VIDEO_TYPES,
+        types: VIDEO_TYPES[path.extname(options.video)],
         bitsPerSecond: VIDEO_BITS_PER_SECOND,
       },
     );
+    if (base64 === null) fail(`Chrome can not encode ${options.video}: try a .webm file.`);
     fs.mkdirSync(path.dirname(options.video), { recursive: true });
     fs.writeFileSync(options.video, Buffer.from(base64, 'base64'));
     console.log(`Video: ${options.video}, ${frames.length} frames in ${(stoppedSeconds - startedSeconds).toFixed(1)} seconds`);
