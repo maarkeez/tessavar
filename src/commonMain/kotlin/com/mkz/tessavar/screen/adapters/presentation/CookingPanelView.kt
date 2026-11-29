@@ -22,11 +22,6 @@ import korlibs.korge.view.xy
 import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
-/**
- * The cooking panel, in the HUD in place of the battle unit info: the owner stepper, as in the inventory, with the
- * campfire where the inventory's Close is, then a row per dish with its icon, name and heal, and each ingredient's icon
- * with what the party member stores of what the recipe needs, red while missing. A dish that can not be cooked is faded.
- */
 open class CookingPanelView(
     private val resourcesLoader: GameSceneResourcesLoader,
     private val messages: Messages,
@@ -194,7 +189,6 @@ open class CookingPanelView(
             }
         }
 
-    // A missing image leaves its place empty, so the texts keep theirs.
     private fun Container.item(
         lootableItemId: String,
         viewName: String,

@@ -22,7 +22,6 @@ object CookingPanelViewStories : StoryBinding {
     private const val PARTY_INDEX = 1
     private const val PARTY_SIZE = 2
 
-    // The call to action sits under the HUD, as in the game.
     private const val CALL_TO_ACTION_Y = 315.0
 
     private class Recipe(

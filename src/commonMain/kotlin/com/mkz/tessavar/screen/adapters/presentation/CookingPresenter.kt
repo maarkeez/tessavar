@@ -16,11 +16,6 @@ import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.shared.domain.Subscription
 import com.mkz.tessavar.shared.domain.subscribe
 
-/**
- * The cooking panel, opened on a party member next to a campfire: it lists every recipe with what the party member
- * stores of each ingredient. A dish tapped shows Back and Cook, Cook makes one dish and blinks the cook, and the panel
- * stays open until Back, or a battle, closes it.
- */
 class CookingPresenter(
     private val cookingPanelView: CookingPanelView,
     private val battlefieldView: BattlefieldView,
@@ -110,7 +105,6 @@ class CookingPresenter(
         if (selected == null) clearSelection() else selectDish(selected)
     }
 
-    // What the dish heals at once, as the healing of its immediate heal effect.
     private fun healOf(dishId: String): Int? =
         lootableItemApi
             .searchLootableItemById(dishId)
