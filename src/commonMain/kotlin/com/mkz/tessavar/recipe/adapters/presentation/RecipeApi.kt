@@ -12,6 +12,7 @@ import com.mkz.tessavar.recipe.usecases.commands.InitialiseRecipes
 import com.mkz.tessavar.recipe.usecases.queries.SearchCookRefusal
 import com.mkz.tessavar.recipe.usecases.queries.SearchCookableRecipes
 import com.mkz.tessavar.recipe.usecases.queries.SearchRecipeByDishId
+import com.mkz.tessavar.recipe.usecases.queries.SearchRecipes
 import com.mkz.tessavar.recipe.usecases.services.CookRule
 import com.mkz.tessavar.recipe.usecases.services.RecipeLoader
 import com.mkz.tessavar.shared.domain.EventBus
@@ -31,6 +32,7 @@ class RecipeApi(
     val initialiseRecipes = InitialiseRecipes(recipeLoader, recipeRepository, lootableItemApi.searchLootableItemById, eventBus)
     val cookDish = CookDish(recipeRepository, partyApi.searchParty, cookRule, eventBus)
 
+    val searchRecipes = SearchRecipes(recipeRepository)
     val searchRecipeByDishId = SearchRecipeByDishId(recipeRepository)
     val searchCookableRecipes = SearchCookableRecipes(recipeRepository, cookRule)
     val searchCookRefusal = SearchCookRefusal(recipeRepository, cookRule)
