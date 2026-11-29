@@ -72,6 +72,7 @@ enum class UiMessage(
     SHOP_EQUIPPED("ui.shop.equipped"),
     SHOP_GOLD_FULL("ui.shop.goldFull"),
     COOKING_TITLE("ui.cooking.title"),
+    COOKING_BACK("ui.cooking.back"),
     COOKING_COOK("ui.cooking.cook"),
     COOKING_MISSING("ui.cooking.missing"),
     COOKING_HEALS("ui.cooking.heals"),

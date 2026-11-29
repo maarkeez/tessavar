@@ -98,6 +98,7 @@ class StorybookApi(
                 WorldBuilderFormViewStories,
                 WorldBuilderMenuViewStories,
                 ShopViewStories,
+                CookingPanelViewStories,
             )
 
         const val LANGUAGE_GLOBAL = "language"

@@ -419,6 +419,10 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-shop--sell-equipped",
                     "screen-shop--sell-inventory-full",
                     "screen-shop--sell-nothing",
+                    "screen-cooking-panel",
+                    "screen-cooking-panel--can-cook",
+                    "screen-cooking-panel--missing",
+                    "screen-cooking-panel--dish-selected",
                 )
             }
         }

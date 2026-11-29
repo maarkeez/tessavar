@@ -226,9 +226,9 @@ const DATA = {
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 3, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 122, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 132, "importsOut": 443},
-    {"name": "shared", "files": 16, "fanIn": 26, "fanOut": 0, "instability": 0.0, "importsIn": 702, "importsOut": 0},
-    {"name": "storybook", "files": 114, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 155},
+    {"name": "screen", "files": 123, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 136, "importsOut": 447},
+    {"name": "shared", "files": 16, "fanIn": 26, "fanOut": 0, "instability": 0.0, "importsIn": 706, "importsOut": 0},
+    {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 159},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 13, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 21, "importsOut": 7},
     {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 17, "importsOut": 11},
@@ -1384,7 +1384,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/QuestPresenter.kt", "layer": "adapters", "name": "save.domain.SaveEvent.GameLoaded"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/SaveSlotsMapper.kt", "layer": "adapters", "name": "save.domain.Save"}
     ]},
-    {"from": "screen", "to": "shared", "weight": 196, "files": 81, "imports": [
+    {"from": "screen", "to": "shared", "weight": 200, "files": 82, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityButtonView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudFonts"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityButtonView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityButtonView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle.panel"},
@@ -1425,6 +1425,10 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ConsentView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ConsentView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle.panel"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ConsentView.kt", "layer": "adapters", "name": "shared.adapters.presentation.gameButton"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPanelView.kt", "layer": "adapters", "name": "shared.adapters.presentation.GameButton"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPanelView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudFonts"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPanelView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPanelView.kt", "layer": "adapters", "name": "shared.adapters.presentation.gameButton"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/DiscardQuestionView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/EffectInfoView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudFonts"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/EffectInfoView.kt", "layer": "adapters", "name": "shared.adapters.presentation.HudStyle"},
@@ -1639,7 +1643,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StorybookScene.kt", "layer": "adapters", "name": "localization.adapters.presentation.LocalizationApi"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ToolbarView.kt", "layer": "adapters", "name": "localization.domain.Localization.Dto.LanguageDto"}
     ]},
-    {"from": "storybook", "to": "screen", "weight": 132, "files": 72, "imports": [
+    {"from": "storybook", "to": "screen", "weight": 136, "files": 73, "imports": [
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityButtonViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityButtonView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityInfoView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityInfoView.AbilityInfo"},
@@ -1674,6 +1678,10 @@ const DATA = {
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ConfirmDialogViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.ConfirmDialogView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ConfirmDialogViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.UiMessage"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ConsentViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.ConsentView"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/CookingPanelViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.ButtonRowView"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/CookingPanelViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.CookingPanelView"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/CookingPanelViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.PrimaryButton"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/CookingPanelViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.UiMessage"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/DiscardQuestionViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.DiscardQuestionView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/EffectInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityInfoView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/EffectInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.EffectInfoView"},

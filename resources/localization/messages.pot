@@ -341,6 +341,11 @@ msgctxt "ui.cooking.title"
 msgid "Campfire"
 msgstr ""
 
+#. The button of the cooking panel that closes it and shows the virtual pad again.
+msgctxt "ui.cooking.back"
+msgid "Back"
+msgstr ""
+
 #. The button of the cooking panel that cooks the dish selected, using up its ingredients.
 msgctxt "ui.cooking.cook"
 msgid "Cook"
