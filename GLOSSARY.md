@@ -1193,6 +1193,11 @@ _Avoid_: Dialog, npc dialog
 The panel where a party member buys from the stock of the merchant the party talks to, or sells its stored items.
 _Avoid_: Store, market
 
+**Cooking panel**:
+The panel where a party member cooks a dish from its own ingredients, while the party is at a campfire, listing every
+recipe with what it is missing.
+_Avoid_: Kitchen, recipe book, cookbook, crafting menu
+
 **Tracker**:
 The capsule naming the current task of the pinned quest while exploring.
 
