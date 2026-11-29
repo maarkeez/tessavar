@@ -342,6 +342,26 @@ msgctxt "ui.shop.goldFull"
 msgid "Gold full"
 msgstr "Oro al máximo"
 
+#. The title of the cooking panel, where a party member cooks a dish from its own ingredients next to a campfire.
+msgctxt "ui.cooking.title"
+msgid "Campfire"
+msgstr "Hoguera"
+
+#. The button of the cooking panel that cooks the dish selected, using up its ingredients.
+msgctxt "ui.cooking.cook"
+msgid "Cook"
+msgstr "Cocinar"
+
+#. The faded button of the cooking panel when the party member misses an ingredient of the dish selected.
+msgctxt "ui.cooking.missing"
+msgid "Missing"
+msgstr "Faltan"
+
+#. What a dish of the cooking panel heals once consumed. {heal}: the health points, e.g.: 20.
+msgctxt "ui.cooking.heals"
+msgid "Heals {heal} HP."
+msgstr "Cura {heal} PV."
+
 #. The hint of the party formation, where the player reorders two party members to set the party order.
 msgctxt "ui.formation.tapToSelect"
 msgid "Tap two members to reorder them"
