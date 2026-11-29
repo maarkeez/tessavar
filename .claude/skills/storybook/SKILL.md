@@ -1,6 +1,6 @@
 ---
 name: storybook
-description: Opens a story of the game's Storybook (the views of the game shown in isolation, e.g. the shop or the health bar, in each of their states) in a headless browser with Playwright, optionally clicks and types on it, and saves a screenshot to look at. Use it to see a view after changing it, to check a story added or changed, to reproduce what a Storybook link shows, or whenever a screenshot of a view of the game is wanted without playing up to it.
+description: Opens a story of the game's Storybook (the views of the game shown in isolation, e.g. the shop or the health bar, in each of their states) in a headless browser with Playwright, optionally clicks and types on it, and saves a screenshot to look at, or records a video of the steps. Use it to see a view after changing it, to check a story added or changed, to reproduce what a Storybook link shows, or whenever a screenshot of a view of the game is wanted without playing up to it.
 ---
 
 # Storybook
@@ -126,6 +126,26 @@ node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 -
   --shot build/storybook/shop-phone-fit.png --zoom phone --out build/storybook/shop-phone.png
 ```
 
+## 6. Record a video
+
+To show motion, e.g.: a panel opening or a unit blinking, `--video <webm>` records the steps and saves a webm, besides
+the screenshot:
+
+```shell
+node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 --touch \
+  --video build/storybook/shop.webm --zoom phone --record --click 50,392 --wait 800 --click 120,392 --wait 1200
+```
+
+- The video starts once the story has rendered, or at `--record`, e.g.: after zooming, so the zoom is left out. It ends
+  after the last step: end with a `--wait` to show its result.
+- It is recorded from Chrome's screencast, and encoded by Chrome on a blank page: no ffmpeg is needed. Encoding replays
+  the frames at their own times, so it takes as long again as the video.
+- The video is at the screen's size in points, e.g.: 390x844. On a touch screen, the page is then drawn at one pixel a
+  point, not three, as the game renders about 17 frames a second so in software, and 5 at three: the screenshot of the
+  same run is at one pixel a point too.
+- To look at it, play it in Chrome, e.g.: in a `<video>` of an Artifact page. A frame can be saved by pausing it there
+  and taking a screenshot.
+
 ## When it does not work
 
 - **`No story rendered in 60 seconds`**: the page is not the Storybook (check the server serves `build/www`, and that
@@ -135,4 +155,5 @@ node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x844 -
 - **A black or empty phone**: WebGL did not start. Check the `Console error:` lines; the SwiftShader flags are needed
   on a machine without a GPU.
 - **A click does nothing**: check the coordinates on a screenshot, and that the view is not still animating
-  (`--wait 500` first).
+  (`--wait 500` first). The script already waits 1.5 seconds after the story renders and after a zoom, when the
+  Storybook misses taps.

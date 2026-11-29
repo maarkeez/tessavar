@@ -1,13 +1,15 @@
 // Opens a story of the Storybook in Chrome, waits until it has rendered, optionally clicks and types on it, and saves a
-// screenshot. The Storybook must be served first, e.g.: python3 -m http.server 8765 -d build/www.
+// screenshot, and optionally a video of the steps. The Storybook must be served first, e.g.: python3 -m http.server 8765
+// -d build/www.
 // See .claude/skills/storybook/SKILL.md.
 //
-// Usage: node tools/storybook/screenshot.cjs '<query>' [--out <png>] [--port <port>] [--screen <w>x<h>] [--touch] [steps...]
+// Usage: node tools/storybook/screenshot.cjs '<query>' [--out <png>] [--port <port>] [--screen <w>x<h>] [--touch] [--video <webm>] [steps...]
 //   <query>          What to open, as in a link: 'story=screen-shop--buy&args=gold:0&globals=language:es'.
 //   --out <png>      Where to save the last screenshot. Default: build/storybook/<story id>.png.
 //   --port <port>    Where the Storybook is served. Default: 8765.
 //   --screen <w>x<h> The size of the screen, e.g.: 390x844, a portrait phone. Default: 1280x900, the Storybook window.
-//   --touch          A touch screen, as a phone's: three pixels a point, and the clicks are taps.
+//   --touch          A touch screen, as a phone's: three pixels a point (one with --video), and the clicks are taps.
+//   --video <webm>   Records the game from the story rendered, or from --record, to the last step, and saves it as a webm.
 // Steps, run in order, each one followed by a short wait for the story to render again:
 //   --click <x>,<y>  Clicks the screen, or taps it with --touch, e.g.: a story in the sidebar, a control button.
 //   --zoom <button>  Taps a button of the zoom bar: out, in, fit or phone.
@@ -16,6 +18,7 @@
 //   --press <key>    Presses a key, e.g.: Backspace, or Meta+A (Control+A on Linux) to select the text of an input.
 //   --wait <ms>      Waits, e.g.: for an animation.
 //   --shot <png>     Saves a screenshot now, besides the last one.
+//   --record         Starts the video now, e.g.: after zooming, instead of when the story rendered.
 const fs = require('node:fs');
 const path = require('node:path');
 const { execSync } = require('node:child_process');
@@ -34,15 +37,25 @@ const RENDERED_TIMEOUT_MS = 60_000;
 // After a step, how long to wait for the story to render again. A step that only logs an action renders nothing.
 const STEP_RENDER_TIMEOUT_MS = 1_500;
 const SETTLE_MS = 300;
+// After the story first renders, and after a zoom, the Storybook misses a tap for about a second, so the next step waits.
+const RENDERED_SETTLE_MS = 1_500;
 // KorGE's text inputs do not select all their text with a shortcut, so it is deleted a character at a time.
 const MAXIMUM_INPUT_LENGTH = 64;
+// The video is recorded from Chrome's screencast, as Playwright's own videos are: recording the game's canvas instead
+// makes KorGE miss the taps. The frames are then replayed on a blank page into Chrome's webm encoder, so no ffmpeg is
+// needed. The screencast's frames are at most the screen's size in points, and the game renders about 5 frames a second
+// at three pixels a point in software, but 17 at one, so a video on a touch screen is recorded at one pixel a point.
+const VIDEO_TOUCH_SCALE_FACTOR = 1;
+const VIDEO_JPEG_QUALITY = 90;
+const VIDEO_BITS_PER_SECOND = 8_000_000;
+const VIDEO_TYPES = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
 // Chrome draws WebGL in software when there is no GPU, e.g.: headless or in a cloud session.
 const CHROME_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 const repository = path.resolve(__dirname, '../..');
 
 function parseArguments(argv) {
-  const options = { query: null, out: null, port: 8765, screen: WINDOW, touch: false, steps: [] };
+  const options = { query: null, out: null, port: 8765, screen: WINDOW, touch: false, video: null, recording: null, steps: [] };
   for (let i = 0; i < argv.length; i++) {
     const argument = argv[i];
     const value = () => {
@@ -53,13 +66,16 @@ function parseArguments(argv) {
     else if (argument === '--port') options.port = Number(value());
     else if (argument === '--screen') options.screen = parseScreen(value());
     else if (argument === '--touch') options.touch = true;
+    else if (argument === '--video') options.video = path.resolve(value());
     else if (argument === '--zoom') options.steps.push({ kind: 'zoom', value: zoomButton(value()) });
     else if (['--click', '--type', '--replace', '--press', '--wait', '--shot'].includes(argument)) options.steps.push({ kind: argument.slice(2), value: value() });
+    else if (argument === '--record') options.steps.push({ kind: 'record', value: '' });
     else if (argument.startsWith('--')) fail(`Unknown option ${argument}`);
     else if (options.query === null) options.query = argument.replace(/^\?/, '');
     else fail(`Unexpected argument ${argument}`);
   }
   if (options.query === null) fail("Missing the query, e.g.: 'story=screen-shop--buy'");
+  if (options.steps.some((step) => step.kind === 'record') && !options.video) fail('--record needs --video <webm>');
   return options;
 }
 
@@ -144,6 +160,79 @@ async function screenshot(page, file) {
   console.log(`Screenshot: ${file}`);
 }
 
+// Collects the screencast's frames, from now until stopRecording.
+async function startRecording(page, options) {
+  const session = await page.context().newCDPSession(page);
+  const frames = [];
+  session.on('Page.screencastFrame', (frame) => {
+    frames.push({ data: frame.data, seconds: frame.metadata.timestamp });
+    session.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => {});
+  });
+  await session.send('Page.startScreencast', { format: 'jpeg', quality: VIDEO_JPEG_QUALITY, maxWidth: options.screen.width, maxHeight: options.screen.height });
+  options.recording = { session, frames, startedSeconds: Date.now() / 1000 };
+  console.log('Recording');
+}
+
+// Stops the screencast, and replays its frames at their own times on a blank page, into a webm.
+async function stopRecording(page, options) {
+  const { session, frames, startedSeconds } = options.recording;
+  const stoppedSeconds = Date.now() / 1000;
+  await session.send('Page.stopScreencast');
+  if (frames.length === 0) fail('The video has no frames: the page did not render while recording.');
+  const encoder = await page.context().browser().newPage();
+  try {
+    await encoder.bringToFront();
+    const base64 = await encoder.evaluate(
+      async ({ frames, lengthSeconds, types, bitsPerSecond }) => {
+        const images = await Promise.all(frames.map((frame) => fetch(`data:image/jpeg;base64,${frame.data}`).then((response) => response.blob()).then(createImageBitmap)));
+        const canvas = document.body.appendChild(document.createElement('canvas'));
+        canvas.width = images[0].width;
+        canvas.height = images[0].height;
+        const context = canvas.getContext('2d');
+        const stream = canvas.captureStream(0);
+        const [track] = stream.getVideoTracks();
+        const recorder = new MediaRecorder(stream, { mimeType: types.find((type) => MediaRecorder.isTypeSupported(type)), videoBitsPerSecond: bitsPerSecond });
+        const chunks = [];
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) chunks.push(event.data);
+        };
+        const stopped = new Promise((resolve) => (recorder.onstop = resolve));
+        const draw = (image) => {
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          track.requestFrame();
+        };
+        draw(images[0]);
+        recorder.start();
+        const begin = performance.now();
+        const at = (seconds) => new Promise((resolve) => setTimeout(resolve, Math.max(0, begin + seconds * 1000 - performance.now())));
+        for (let i = 1; i < images.length; i++) {
+          await at(frames[i].seconds);
+          draw(images[i]);
+        }
+        await at(lengthSeconds);
+        draw(images[images.length - 1]);
+        recorder.stop();
+        await stopped;
+        const bytes = new Uint8Array(await new Blob(chunks, { type: recorder.mimeType }).arrayBuffer());
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(binary);
+      },
+      {
+        frames: frames.map((frame) => ({ data: frame.data, seconds: Math.max(0, frame.seconds - startedSeconds) })),
+        lengthSeconds: stoppedSeconds - startedSeconds,
+        types: VIDEO_TYPES,
+        bitsPerSecond: VIDEO_BITS_PER_SECOND,
+      },
+    );
+    fs.mkdirSync(path.dirname(options.video), { recursive: true });
+    fs.writeFileSync(options.video, Buffer.from(base64, 'base64'));
+    console.log(`Video: ${options.video}, ${frames.length} frames in ${(stoppedSeconds - startedSeconds).toFixed(1)} seconds`);
+  } finally {
+    await encoder.close();
+  }
+}
+
 // KorGE reads a click from the mouse moving over the view, then a press, so the mouse is moved first and held briefly.
 // On a touch screen KorGE ignores the mouse, so it is a tap of a finger, also held briefly.
 async function click(page, value, touch) {
@@ -164,6 +253,7 @@ async function click(page, value, touch) {
 }
 
 async function runStep(page, step, options) {
+  if (step.kind === 'record') return startRecording(page, options);
   if (step.kind === 'shot') return screenshot(page, path.resolve(step.value));
   if (step.kind === 'wait') return page.waitForTimeout(Number(step.value));
   // The title is cleared, so it shows whether the step rendered the story again.
@@ -185,7 +275,7 @@ async function runStep(page, step, options) {
     .waitForFunction((prefix) => document.title.startsWith(prefix), RENDERED_TITLE_PREFIX, { timeout: STEP_RENDER_TIMEOUT_MS })
     .then(() => true, () => false);
   if (!rendered) await page.evaluate((previous) => (document.title = previous), title);
-  await page.waitForTimeout(SETTLE_MS);
+  await page.waitForTimeout(step.kind === 'zoom' ? RENDERED_SETTLE_MS : SETTLE_MS);
   console.log(`--${step.kind} ${step.value}: ${rendered ? 'rendered again' : 'nothing rendered again'}, ${page.url()}`);
 }
 
@@ -199,7 +289,7 @@ async function runStep(page, step, options) {
   try {
     const page = await browser.newPage(
       options.touch
-        ? { viewport: options.screen, deviceScaleFactor: TOUCH_SCALE_FACTOR, hasTouch: true, isMobile: true }
+        ? { viewport: options.screen, deviceScaleFactor: options.video ? VIDEO_TOUCH_SCALE_FACTOR : TOUCH_SCALE_FACTOR, hasTouch: true, isMobile: true }
         : { viewport: options.screen },
     );
     page.on('console', (message) => {
@@ -217,13 +307,15 @@ async function runStep(page, step, options) {
       await screenshot(page, out);
       fail(`No story rendered in ${RENDERED_TIMEOUT_MS / 1000} seconds. Is ${url} the Storybook, built with its readiness signal?`);
     }
-    await page.waitForTimeout(SETTLE_MS);
+    await page.waitForTimeout(RENDERED_SETTLE_MS);
     const storyId = await renderedStoryId(page);
     console.log(`Rendered: ${storyId}`);
     if (requestedStoryId && storyId !== requestedStoryId) {
       console.log(`Warning: ${requestedStoryId} is not a story, so the first story is shown. List them in StorySmokeTest.`);
     }
+    if (options.video && !options.steps.some((step) => step.kind === 'record')) await startRecording(page, options);
     for (const step of options.steps) await runStep(page, step, options);
+    if (options.video) await stopRecording(page, options);
     await screenshot(page, out);
     console.log(`URL: ${page.url()}`);
   } finally {
