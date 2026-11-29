@@ -1,6 +1,6 @@
 # Plan: cook a dish from the screen, in a cooking panel picked from a prototype of three ways in
 
-> **Status:** in progress: M1 and M2 done, M3 built on `main`, the screenshots of M3 still to be approved.
+> **Status:** built on `main`, the screenshots of M3 and the videos of M4 still to be approved.
 >
 > **Summary:** Since the [cooking plan](cooking.md), a party member can cook a dish from its own ingredients while
 > the party is at a campfire, but only the tests can do it: no view cooks, and no world places a campfire. E.g.: the
@@ -55,7 +55,7 @@ Each milestone is a few commits straight on `main`, green on CI, but M2, which s
 | M1 | Video          | `screenshot.cjs --video` records a story's steps as a webm, and the storybook skill documents it.                                                          | ✅      | a0bdb770|
 | M2 | Prototype      | The three ways in are stories on `prototype/cooking`, their videos are on an Artifact page, and the user has picked the ways in to build.                   | ✅      | a6cd364f|
 | M3 | Cooking panel  | **Screen / Cooking panel** shows its three stories, and `CookingPresenter` cooks one dish per tap of Cook and blinks the cook.                              | ✅      | 5d675707|
-| M4 | Way in         | A next to the campfire opens the cooking panel, the campfire stands in the meadow nest, and the videos of the stories are approved.                        | ⬜      |         |
+| M4 | Way in         | A next to the campfire opens the cooking panel, the campfire stands in the meadow nest, and the videos of the stories are approved.                        | ✅      | 90a976a7|
 
 ### M1 commits
 
@@ -197,4 +197,9 @@ Each milestone is a few commits straight on `main`, green on CI, but M2, which s
 - **M3, CookingPanelView.** It takes the resources loader and the messages, as `ShopView` does, for its title and heal
   lines, and its HUD size is fixed. A **Dish selected** story's `selectedDish` control picks the dish tapped, and the
   call to action is drawn under the panel, where the game puts it.
+- **M4, the test world.** `ExplorationPresenterTest`'s world grows from 3x3 to 3x4 tiles, with a campfire at row 1,
+  column 3, so the leader can stand next to the campfire alone, next to the merchant and the campfire, or next to
+  neither.
+- **M4, videos.** A next to the campfire can not be played in the Storybook, so the videos are of the **Screen / Cooking
+  panel** stories, and the prototype's video of A shows the way in.
 
