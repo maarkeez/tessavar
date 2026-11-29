@@ -96,6 +96,7 @@ class GameScene(
     val virtualPadView = VirtualPadView(VirtualPadView.SIZE)
     val talkView = TalkView(Size(390, 300), resourcesLoader)
     val shopView = ShopView(resourcesLoader, messages)
+    val cookingPanelView = CookingPanelView(resourcesLoader, messages)
     val formationView = FormationView(resourcesLoader)
     val pauseView = PauseView(messages)
     val saveSlotsView = SaveSlotsView(messages)
@@ -268,6 +269,7 @@ class GameScene(
                     addChild(virtualPadView)
                     addChild(talkView)
                     addChild(shopView)
+                    addChild(cookingPanelView)
                     addChild(formationView)
                     addChild(pauseView)
                     addChild(saveSlotsView)
@@ -290,6 +292,22 @@ class GameScene(
                         lootableItemApi,
                         battleUnitApi,
                         battlefieldApi,
+                        messages,
+                        timeline,
+                        eventBus,
+                    )
+                val cookingPresenter =
+                    CookingPresenter(
+                        cookingPanelView,
+                        battlefieldView,
+                        callToActionView,
+                        partyApi,
+                        inventoryApi,
+                        lootableItemApi,
+                        recipeApi,
+                        battleUnitApi,
+                        battlefieldApi,
+                        effectApi,
                         messages,
                         timeline,
                         eventBus,
