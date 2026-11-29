@@ -4,6 +4,7 @@ import com.mkz.tessavar.battle.domain.BattleEvent.BattleStarted
 import com.mkz.tessavar.battleUnit.usecases.services.BattleUnitLoader.Deployment
 import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
+import com.mkz.tessavar.building.domain.BuildingMother.building
 import com.mkz.tessavar.effect.domain.EffectMother.healEffect
 import com.mkz.tessavar.inventory.domain.InventoryEvent
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
@@ -55,8 +56,9 @@ class ExplorationPresenterTest {
                 ),
             units = listOf(unit(id = "hero").toDto()),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
-            tiles = List(3) { List(3) { "sand" } },
+            tiles = List(3) { List(4) { "sand" } },
             deployments = listOf(Deployment(battleUnitId = "knight-1", unitId = "hero", playerId = "human", row = 1, column = 1)),
+            buildings = listOf(building(id = "campfire-1", buildingId = "campfire", row = 1, column = 3, campfire = true).toDto()),
             npcs =
                 listOf(
                     npc(id = "elder", row = 1, column = 0).toDto(),
@@ -86,6 +88,24 @@ class ExplorationPresenterTest {
             apis.lootableItemApi,
             apis.battleUnitApi,
             apis.battlefieldApi,
+            MessagesMother.messages(),
+            timeline,
+            eventBus,
+        )
+
+    private val cookingPanelView = CookingPanelView(GameSceneResourcesLoader(), MessagesMother.messages())
+    private val cookingPresenter =
+        CookingPresenter(
+            cookingPanelView,
+            battlefieldView,
+            callToActionView,
+            apis.partyApi,
+            apis.inventoryApi,
+            apis.lootableItemApi,
+            apis.recipeApi,
+            apis.battleUnitApi,
+            apis.battlefieldApi,
+            apis.effectApi,
             MessagesMother.messages(),
             timeline,
             eventBus,
@@ -140,8 +160,11 @@ class ExplorationPresenterTest {
             callToActionView,
             apis.partyApi,
             apis.npcApi,
+            apis.battlefieldApi,
+            apis.buildingApi,
             apis.questApi,
             shopPresenter,
+            cookingPresenter,
             formationPresenter,
             pausePresenter,
             questPresenter,
@@ -419,8 +442,11 @@ class ExplorationPresenterTest {
             callToActionView,
             apis.partyApi,
             apis.npcApi,
+            apis.battlefieldApi,
+            apis.buildingApi,
             apis.questApi,
             shopPresenter,
+            cookingPresenter,
             formationPresenter,
             pausePresenter,
             QuestPresenter(
@@ -558,6 +584,46 @@ class ExplorationPresenterTest {
     private fun talk() {
         virtualPadView.pressAButton()
         eventBus.dispatch()
+    }
+
+    @Test
+    fun `PressA should open the cooking panel on the leader when the leader is next to a campfire`() {
+        // Given
+        createPresenter()
+        startExploring()
+        listOf(Direction.EAST, Direction.NORTH, Direction.EAST).forEach { direction ->
+            tapArrow(direction)
+            eventBus.dispatch()
+        }
+        // When
+        talk()
+        // Then
+        cookingPresenter.isOpen.shouldBeTrue()
+        cookingPanelView.visible.shouldBeTrue()
+        talkView.visible.shouldBeFalse()
+        virtualPadView.visible.shouldBeFalse()
+        callToActionView.actionLabels().shouldContainExactly("Back")
+        // When
+        callToActionView.chooseAction("Back")
+        // Then
+        cookingPresenter.isOpen.shouldBeFalse()
+        virtualPadView.visible.shouldBeTrue()
+        callToActionView.visible.shouldBeFalse()
+    }
+
+    @Test
+    fun `PressA should talk to the npc when the leader is next to both an npc and a campfire`() {
+        // Given
+        createPresenter()
+        startExploring()
+        tapArrow(Direction.EAST)
+        eventBus.dispatch()
+        // When
+        talk()
+        // Then
+        talkView.visible.shouldBeTrue()
+        talkView.displayedName() shouldBe MessagesMother.messages().npcName("merchant")
+        cookingPresenter.isOpen.shouldBeFalse()
     }
 
     @Test

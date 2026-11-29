@@ -210,8 +210,8 @@ const DATA = {
     {"name": "ability", "files": 14, "fanIn": 4, "fanOut": 2, "instability": 0.33, "importsIn": 29, "importsOut": 15},
     {"name": "battle", "files": 21, "fanIn": 8, "fanOut": 1, "instability": 0.11, "importsIn": 40, "importsOut": 22},
     {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 71, "importsOut": 176},
-    {"name": "battlefield", "files": 44, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 112, "importsOut": 40},
-    {"name": "building", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 6, "importsOut": 15},
+    {"name": "battlefield", "files": 44, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 113, "importsOut": 40},
+    {"name": "building", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 15},
     {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 107},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 82, "importsOut": 13},
@@ -226,7 +226,7 @@ const DATA = {
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 124, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 136, "importsOut": 462},
+    {"name": "screen", "files": 124, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 136, "importsOut": 464},
     {"name": "shared", "files": 16, "fanIn": 26, "fanOut": 0, "instability": 0.0, "importsIn": 709, "importsOut": 0},
     {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 159},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
@@ -1194,13 +1194,14 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/selection/usecases/services/WalkingRangeService.kt", "layer": "adapters", "name": "battleUnit.usecases.queries.CanWalkTo"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/selection/usecases/services/WalkingRangeService.kt", "layer": "adapters", "name": "battleUnit.usecases.queries.SearchBattleUnitById"}
     ]},
-    {"from": "screen", "to": "battlefield", "weight": 25, "files": 15, "imports": [
+    {"from": "screen", "to": "battlefield", "weight": 26, "files": 16, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldMapper.kt", "layer": "adapters", "name": "battlefield.domain.Battlefield"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "battlefield.domain.Battlefield.Dto.PositionDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "battlefield.domain.BattlefieldEvent"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "battlefield.domain.BattlefieldEvent.BattlefieldCreated"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPresenter.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/ExplorationPresenter.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/FormationPresenter.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "battlefield.adapters.resources.ResourcesBattlefieldLoader"},
@@ -1221,8 +1222,9 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/selection/usecases/commands/SelectBattleUnit.kt", "layer": "adapters", "name": "battlefield.usecases.queries.SearchPosition"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/selection/usecases/services/WalkingRangeService.kt", "layer": "adapters", "name": "battlefield.usecases.queries.SearchVacantTiles"}
     ]},
-    {"from": "screen", "to": "building", "weight": 3, "files": 2, "imports": [
+    {"from": "screen", "to": "building", "weight": 4, "files": 3, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "building.domain.BuildingEvent"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/ExplorationPresenter.kt", "layer": "adapters", "name": "building.adapters.presentation.BuildingApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "building.adapters.presentation.BuildingApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "building.adapters.resources.ResourcesBuildingLoader"}
     ]},

@@ -1,6 +1,8 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.battle.domain.BattleEvent.BattleStarted
+import com.mkz.tessavar.battlefield.adapters.presentation.BattlefieldApi
+import com.mkz.tessavar.building.adapters.presentation.BuildingApi
 import com.mkz.tessavar.inventory.domain.InventoryEvent.InventoryFull
 import com.mkz.tessavar.npc.adapters.presentation.NpcApi
 import com.mkz.tessavar.npc.domain.Npc
@@ -36,8 +38,11 @@ class ExplorationPresenter(
     private val callToActionView: CallToActionView,
     private val partyApi: PartyApi,
     private val npcApi: NpcApi,
+    private val battlefieldApi: BattlefieldApi,
+    private val buildingApi: BuildingApi,
     private val questApi: QuestApi,
     private val shopPresenter: ShopPresenter,
+    private val cookingPresenter: CookingPresenter,
     private val formationPresenter: FormationPresenter,
     private val pausePresenter: PausePresenter,
     private val questPresenter: QuestPresenter,
@@ -141,7 +146,7 @@ class ExplorationPresenter(
         virtualPadView.setOnDirectionHeld { direction -> stepParty(direction) }
         virtualPadView.setOnAPressed {
             pendingPress = Press.A
-            talkToAdjacentNpc()
+            pressA()
         }
         virtualPadView.setOnBPressed {
             pendingPress = Press.B
@@ -174,7 +179,7 @@ class ExplorationPresenter(
         if (!virtualPadView.visible) pendingPress = null
         when (val press = pendingPress) {
             is Press.Arrow -> stepParty(press.direction)
-            Press.A -> talkToAdjacentNpc()
+            Press.A -> pressA()
             Press.B -> openFormation()
             Press.Start -> openPause()
             null -> Unit
@@ -195,10 +200,23 @@ class ExplorationPresenter(
             VirtualPadView.Direction.WEST -> DirectionDto.WEST
         }
 
-    private fun talkToAdjacentNpc() {
+    private fun pressA() {
         if (timeline.isPlaying || !virtualPadView.visible) return
         if (pendingPress == Press.A) pendingPress = null
-        npcApi.talkToAdjacentNpc()
+        val leaderId = partyApi.searchParty()?.leaderBattleUnitId
+        if (leaderId != null && !hasAdjacentNpc(leaderId) && buildingApi.isAdjacentToCampfire(leaderId)) openCooking(leaderId) else npcApi.talkToAdjacentNpc()
+    }
+
+    private fun hasAdjacentNpc(leaderId: String): Boolean {
+        val position = battlefieldApi.searchPosition(leaderId) ?: return false
+        return npcApi.searchAdjacentNpc(row = position.row, column = position.column) != null
+    }
+
+    private fun openCooking(leaderId: String) {
+        timeline.play {
+            virtualPadView.visible = false
+            cookingPresenter.open(leaderId) { displayVirtualPad(isDisplayed = true) }
+        }
     }
 
     private fun openFormation() {
@@ -252,6 +270,7 @@ class ExplorationPresenter(
     private fun displayVirtualPad(isDisplayed: Boolean) {
         talkView.visible = false
         shopPresenter.close()
+        cookingPresenter.close()
         formationPresenter.close()
         pausePresenter.close()
         questPresenter.closeQuest()
