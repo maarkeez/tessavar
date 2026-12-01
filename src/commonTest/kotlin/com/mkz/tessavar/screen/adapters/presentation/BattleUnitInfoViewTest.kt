@@ -115,7 +115,7 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `Display should display the steps in white and the casts in gold when is displayed`() =
+    fun `Display should display the steps in dark ink and the casts in orange outlined in brown when is displayed`() =
         sharedViewsTest {
             // Given
             val battleUnitInfoView = BattleUnitInfoView(loadedResourcesLoader(), MessagesMother.messages())
@@ -123,7 +123,7 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
             battleUnitInfoView.display()
             // Then
             battleUnitInfoView.movementPointColors().shouldContainExactly(BattleUnitInfoView.MOVEMENT_POINTS_COLOR)
-            battleUnitInfoView.castPointColors().shouldContainExactly(BattleUnitInfoView.CAST_POINTS_COLOR)
+            battleUnitInfoView.castPointColors().shouldContainExactly(BattleUnitInfoView.CAST_POINTS_COLOR, BattleUnitInfoView.CAST_POINTS_OUTLINE)
         }
 
     @Test

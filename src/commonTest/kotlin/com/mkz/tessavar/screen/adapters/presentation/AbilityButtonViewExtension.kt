@@ -1,8 +1,10 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
+import korlibs.image.paint.Paint
 import korlibs.korge.tests.ViewsForTesting
 import korlibs.korge.view.Container
+import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.filter.ColorMatrixFilter
 import korlibs.korge.view.filter.filter
@@ -38,3 +40,6 @@ fun AbilityButtonView.isSelected(): Boolean = selectionIconCount() > 0
 fun AbilityButtonView.selectionIconCount(): Int = children.count { child -> child.name == AbilityButtonView.ABILITY_SELECTION }
 
 suspend fun ViewsForTesting.clickAbilityButton(abilityButtonView: AbilityButtonView) = clickOn(abilityButtonView)
+
+fun AbilityButtonView.selectionFills(): List<Paint> =
+    (findViewByName(AbilityButtonView.ABILITY_SELECTION) as? Container)?.children?.filterIsInstance<RoundRect>()?.map { frame -> frame.fill } ?: emptyList()

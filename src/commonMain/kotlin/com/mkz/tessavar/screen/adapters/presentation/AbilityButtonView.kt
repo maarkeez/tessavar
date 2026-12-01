@@ -76,8 +76,9 @@ class AbilityButtonView(
         private val COOLDOWN_OVERLAY_COLOR = RGBA(0, 0, 0, 0x70)
 
         private const val SELECTION_THICKNESS = 2.0
-        private const val GLOW_THICKNESS = 3.0
-        private const val GLOW_ALPHA = 0.3
+        private const val BAND_THICKNESS = 3.0
+        private val SELECTION_BAND = HudStyle.BUTTON_BORDER
+        private val SELECTION_RING = HudStyle.PANEL_RAISED
 
         private const val COST_TEXT_SIZE = HudStyle.CAPTION
         private const val COST_MARGIN = 2.0
@@ -170,11 +171,11 @@ class AbilityButtonView(
             Container().apply {
                 name = ABILITY_SELECTION
                 roundRect(
-                    Size(abilityButton.width + 2 * GLOW_THICKNESS, abilityButton.height + 2 * GLOW_THICKNESS),
-                    RectCorners(HudStyle.SLOT_RADIUS + GLOW_THICKNESS),
-                    fill = HudStyle.SELECTION.withAd(GLOW_ALPHA),
-                ) { xy(-GLOW_THICKNESS, -GLOW_THICKNESS) }
-                roundRect(abilityButton.size, RectCorners(HudStyle.SLOT_RADIUS), fill = HudStyle.SELECTION)
+                    Size(abilityButton.width + 2 * BAND_THICKNESS, abilityButton.height + 2 * BAND_THICKNESS),
+                    RectCorners(HudStyle.SLOT_RADIUS + BAND_THICKNESS),
+                    fill = SELECTION_BAND,
+                ) { xy(-BAND_THICKNESS, -BAND_THICKNESS) }
+                roundRect(abilityButton.size, RectCorners(HudStyle.SLOT_RADIUS), fill = SELECTION_RING)
                 roundRect(
                     Size(abilityButton.width - 2 * SELECTION_THICKNESS, abilityButton.height - 2 * SELECTION_THICKNESS),
                     RectCorners(HudStyle.SLOT_RADIUS - SELECTION_THICKNESS),

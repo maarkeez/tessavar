@@ -17,7 +17,7 @@ object PillViewStories : StoryBinding {
     private const val SOLID = "solid"
 
     private const val MANA_COLOR = "0091FF"
-    private const val COOLDOWN_COLOR = "FFBB31"
+    private const val COOLDOWN_COLOR = "F7A440"
     private const val DEFEATED_COLOR = "FF375F"
     private const val GOLD_COLOR = "8A5300"
 

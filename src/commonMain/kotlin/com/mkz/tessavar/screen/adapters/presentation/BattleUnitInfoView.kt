@@ -3,7 +3,6 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
-import korlibs.image.color.RGBA
 import korlibs.korge.animate.Animator
 import korlibs.korge.animate.animator
 import korlibs.korge.animate.moveTo
@@ -23,7 +22,8 @@ open class BattleUnitInfoView(
 ) : Container() {
     companion object {
         val MOVEMENT_POINTS_COLOR = HudStyle.TEXT
-        val CAST_POINTS_COLOR = RGBA(0xFF, 0xBB, 0x31)
+        val CAST_POINTS_COLOR = HudStyle.DESTRUCTIVE
+        val CAST_POINTS_OUTLINE = HudStyle.BUTTON_BORDER
 
         const val WIDTH = 390.0
         private const val MARGIN = 4.0
@@ -81,7 +81,7 @@ open class BattleUnitInfoView(
     private val moveCaption: Text = header.caption(UiMessage.HUD_MOVE, CONTENT_X, 39.0)
     internal val movementPointsView = PointsView(MOVEMENT_POINTS_COLOR).addTo(header, 0.0, 41.0)
     private val castCaption: Text = header.caption(UiMessage.HUD_CAST, 0.0, 39.0)
-    internal val castPointsView = PointsView(CAST_POINTS_COLOR).addTo(header, 0.0, 41.0)
+    internal val castPointsView = PointsView(CAST_POINTS_COLOR, CAST_POINTS_OUTLINE).addTo(header, 0.0, 41.0)
     private val healthBarView = HealthBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 56.0)
     private val manaBarView = ManaBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 74.0)
     internal val effectsView = EffectsView(resourcesLoader).addTo(header, CONTENT_X, 94.0)
@@ -92,7 +92,7 @@ open class BattleUnitInfoView(
     private val stripHealthBarView = HealthBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 9.0)
     private val stripManaBarView = ManaBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 27.0)
     internal val stripMovementPointsView = PointsView(MOVEMENT_POINTS_COLOR).addTo(strip, STRIP_POINTS_X, 13.0)
-    internal val stripCastPointsView = PointsView(CAST_POINTS_COLOR).addTo(strip, STRIP_POINTS_X, 31.0)
+    internal val stripCastPointsView = PointsView(CAST_POINTS_COLOR, CAST_POINTS_OUTLINE).addTo(strip, STRIP_POINTS_X, 31.0)
 
     internal val body: Container = container { y = ABILITIES_Y }
     internal val abilityButtonsRow: Container = body.container()

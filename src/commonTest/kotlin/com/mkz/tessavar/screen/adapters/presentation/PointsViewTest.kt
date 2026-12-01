@@ -56,6 +56,30 @@ class PointsViewTest : ViewsForTesting() {
         }
 
     @Test
+    fun `Display should outline every point when it has an outline`() =
+        sharedViewsTest {
+            // Given
+            val pointsView = PointsView(BattleUnitInfoView.CAST_POINTS_COLOR, BattleUnitInfoView.CAST_POINTS_OUTLINE)
+            // When
+            pointsView.display(remaining = 2, maximum = 2)
+            // Then
+            pointsView.pointStrokes().shouldContainExactly(BattleUnitInfoView.CAST_POINTS_OUTLINE)
+            pointsView.points.map { point -> point.strokeThickness }.shouldContainExactly(1.0, 1.0)
+        }
+
+    @Test
+    fun `Display should outline the spent points when it has an outline and some have been spent`() =
+        sharedViewsTest {
+            // Given
+            val pointsView = PointsView(BattleUnitInfoView.CAST_POINTS_COLOR, BattleUnitInfoView.CAST_POINTS_OUTLINE)
+            // When
+            pointsView.display(remaining = 0, maximum = 1)
+            // Then
+            pointsView.pointStrokes().shouldContainExactly(BattleUnitInfoView.CAST_POINTS_OUTLINE)
+            pointsView.spentPointFills().shouldContainExactly(BattleUnitInfoView.CAST_POINTS_COLOR.withAd(PointsView.SPENT_POINT_ALPHA))
+        }
+
+    @Test
     fun `Display should display the spent points as tinted pips when some have been spent`() =
         sharedViewsTest {
             // Given

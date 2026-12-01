@@ -10,6 +10,7 @@ import korlibs.math.geom.Size
 
 class PointsView(
     private val color: RGBA,
+    private val outline: RGBA? = null,
 ) : Container() {
     companion object {
         const val FILLED = "FILLED"
@@ -20,6 +21,7 @@ class PointsView(
         const val POINT_SPACING = 3.0
         const val SPENT_POINT_ALPHA = 0.14
         private const val SPENT_POINT_STROKE_THICKNESS = 1.5
+        private const val FILLED_POINT_OUTLINE_THICKNESS = 1.0
     }
 
     internal val points: List<RoundRect>
@@ -37,8 +39,13 @@ class PointsView(
                 Size(POINT_WIDTH - inset * 2, POINT_HEIGHT - inset * 2),
                 RectCorners(POINT_HEIGHT / 2 - inset),
                 fill = if (isFilled) color else color.withAd(SPENT_POINT_ALPHA),
-                stroke = color,
-                strokeThickness = if (isFilled) 0.0 else SPENT_POINT_STROKE_THICKNESS,
+                stroke = outline ?: color,
+                strokeThickness =
+                    when {
+                        !isFilled -> SPENT_POINT_STROKE_THICKNESS
+                        outline != null -> FILLED_POINT_OUTLINE_THICKNESS
+                        else -> 0.0
+                    },
             ) {
                 name = if (isFilled) FILLED else HOLLOW
                 xy(index * (POINT_WIDTH + POINT_SPACING) + inset, inset)

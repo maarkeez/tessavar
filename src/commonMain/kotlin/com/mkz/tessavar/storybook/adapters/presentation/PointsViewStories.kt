@@ -1,5 +1,6 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.BattleUnitInfoView
 import com.mkz.tessavar.screen.adapters.presentation.PointsView
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ComponentDto
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ControlDto
@@ -14,9 +15,10 @@ object PointsViewStories : StoryBinding {
     private const val REMAINING = "remaining"
     private const val MAXIMUM = "maximum"
     private const val COLOR = "color"
+    private const val OUTLINED = "outlined"
 
     private const val MOVEMENT_COLOR = "FFFFFF"
-    private const val CAST_COLOR = "FFBB31"
+    private const val CAST_COLOR = "F7A440"
 
     private val full = StoryDto(id = "screen-points--full", name = "Full", description = "A battle unit that has spent no step: every point is filled.", args = emptyMap())
     private val partlySpent =
@@ -34,10 +36,11 @@ object PointsViewStories : StoryBinding {
         StoryDto(
             id = "screen-points--casts",
             name = "Casts",
-            description = "The casts a battle unit has left, in the color of the casts.",
+            description = "The casts a battle unit has left, in orange outlined in dark brown.",
             args =
                 mapOf(
                     COLOR to ValueDto.text(CAST_COLOR),
+                    OUTLINED to ValueDto.boolean(true),
                     MAXIMUM to ValueDto.int(1),
                     REMAINING to ValueDto.int(1),
                 ),
@@ -49,13 +52,19 @@ object PointsViewStories : StoryBinding {
             group = "Screen",
             title = "Points",
             description = "An amount out of a maximum without text, a rounded pip per point: filled while it remains, tinted once spent. The battle unit info shows its steps and its casts with it.",
-            controls = listOf(ControlDto.int(REMAINING, minimum = 0, maximum = POINTS_LIMIT), ControlDto.int(MAXIMUM, minimum = 0, maximum = POINTS_LIMIT), ControlDto.color(COLOR)),
-            args = mapOf(REMAINING to ValueDto.int(MAXIMUM_POINTS), MAXIMUM to ValueDto.int(MAXIMUM_POINTS), COLOR to ValueDto.text(MOVEMENT_COLOR)),
+            controls =
+                listOf(
+                    ControlDto.int(REMAINING, minimum = 0, maximum = POINTS_LIMIT),
+                    ControlDto.int(MAXIMUM, minimum = 0, maximum = POINTS_LIMIT),
+                    ControlDto.color(COLOR),
+                    ControlDto.boolean(OUTLINED),
+                ),
+            args = mapOf(REMAINING to ValueDto.int(MAXIMUM_POINTS), MAXIMUM to ValueDto.int(MAXIMUM_POINTS), COLOR to ValueDto.text(MOVEMENT_COLOR), OUTLINED to ValueDto.boolean(false)),
             stories = listOf(full, partlySpent, spent, casts),
         )
 
     override fun render(
         args: Args,
         context: StoryContext,
-    ): View = PointsView(args.color(COLOR)).apply { display(remaining = args.int(REMAINING), maximum = args.int(MAXIMUM)) }
+    ): View = PointsView(args.color(COLOR), BattleUnitInfoView.CAST_POINTS_OUTLINE.takeIf { args.boolean(OUTLINED) }).apply { display(remaining = args.int(REMAINING), maximum = args.int(MAXIMUM)) }
 }

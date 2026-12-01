@@ -22,7 +22,7 @@ object AbilityButtonViewStories : StoryBinding {
 
     private val ready = StoryDto(id = "screen-ability-button--ready", name = "Ready", description = "An ability the battle unit can cast.", args = emptyMap())
     private val selected =
-        StoryDto(id = "screen-ability-button--selected", name = "Selected", description = "The ability tapped last, ringed in gold.", args = mapOf(SELECTED to ValueDto.boolean(true)))
+        StoryDto(id = "screen-ability-button--selected", name = "Selected", description = "The ability tapped last, framed in a dark band.", args = mapOf(SELECTED to ValueDto.boolean(true)))
     private val inCooldown =
         StoryDto(
             id = "screen-ability-button--in-cooldown",

@@ -9,3 +9,5 @@ fun PointsView.hollowPoints(): Int = points.count { point -> point.name == Point
 fun PointsView.pointColors(): Set<Paint> = points.flatMap { point -> if (point.name == PointsView.FILLED) listOf(point.fill, point.stroke) else listOf(point.stroke) }.toSet()
 
 fun PointsView.spentPointFills(): Set<Paint> = points.filter { point -> point.name == PointsView.HOLLOW }.map { point -> point.fill }.toSet()
+
+fun PointsView.pointStrokes(): Set<Paint> = points.map { point -> point.stroke }.toSet()

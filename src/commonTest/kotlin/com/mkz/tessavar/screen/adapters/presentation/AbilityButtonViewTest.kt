@@ -1,6 +1,7 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
+import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -138,6 +139,17 @@ class AbilityButtonViewTest : ViewsForTesting() {
             abilityButtonView.select()
             // Then
             abilityButtonView.isSelected().shouldBeTrue()
+        }
+
+    @Test
+    fun `Select should frame the ability in a dark band around a cream ring when it is selected`() =
+        sharedViewsTest {
+            // Given
+            val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
+            // When
+            abilityButtonView.select()
+            // Then
+            abilityButtonView.selectionFills().shouldContainExactly(HudStyle.BUTTON_BORDER, HudStyle.PANEL_RAISED, HudStyle.PANEL_RAISED)
         }
 
     @Test
