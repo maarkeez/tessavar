@@ -1,6 +1,6 @@
 # Plan: Cast pips, the cooldown pill and the selected ability frame readable on parchment
 
-> **Status:** to do.
+> **Status:** done, in c730be8b.
 >
 > **Summary:** Since the [parchment HUD](../adr/0024-parchment-hud-with-alegreya.md), the Cast pips of the battle unit
 > info are still the yellow `#FFBB31` picked for the old dark navy panels. On the parchment panel `#F3E7C9` they have a
