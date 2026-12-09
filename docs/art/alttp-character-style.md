@@ -37,7 +37,8 @@ wider, not taller: shoulders and weapons stick out.
 The game draws them 1:1 in a 32x32 canvas, shown at 2x on 64 px tiles:
 
 - The hero is 16x24 (x 8–23, rows 4–27). The alchemist, the blacksmith and the princess are 16x22 (rows 7–28). The
-  viking-warrior is 22x27, as the soldier #33.
+  farmer is 16x24 (rows 5–28), its brimmed hat 16 wide over a 14-wide body. The viking-warrior is 22x27, as the
+  soldier #33.
 - A new character is 14–16 wide and 21–24 tall without a ground shadow, centred on x 15.5, its bottom outline on row 27
   or 28. A soldier's build fits up to 22x27. The big sprites do not fit.
 
@@ -65,16 +66,30 @@ biggest surface, and its body is foreshortened.
 - **Arms hang at the sides**, the hands 2x2 (light over shade) at belt height.
 - **Facing the camera and symmetric**: draw the left half and mirror it. A held prop (a sword, a shield, a staff, a pot)
   breaks the symmetry on one side, and may reach out of the figure's width.
+- **The lower body may swing**: the head and the chest stay mirrored, but below the belt a hem may hang lower on one
+  side, one foot may step forward with the other half hidden, or a single fold may run off-centre (#17, #18, #22, #23,
+  #24, #28, #29, #31). The farmer steps forward on the viewer's left, its hem swinging right over the back foot as #23
+  and #31.
 
 ## Face
 
 - **6 px wide inside the outline**, with the hair or the ears on each side: white, pupil, two of nose, pupil, white.
 - **Pupils**: 1 wide and 2 tall, `W`, 2 px apart, on rows 6–9 of the head.
 - **The white of the eye is an L**, above and outside its pupil (#35), not a column beside it, which leaves the face
-  blank at 2x. Shy or old faces have the pupils alone (#18, #23).
+  blank at 2x. Shy or old faces have the pupils alone (#18, #23). Over a white beard, keep a row of skin between the
+  eyes and the moustache, or the whites merge with the beard at 2x (the farmer).
+- **Eyes under headwear**: the row under a cap or a brim is in its shadow. *A Link to the Past* shades only the skin
+  there and keeps the whites white (#17 row 6, #35 row 13, #36 row 8). Right under a brim that shadow shows on 2 pixels
+  only, so the farmer tints the tops of its L in `s` and keeps the side pixel white.
 - **Nose**: the 2 light skin pixels between the pupils. **No mouth**: a white beard or moustache takes its place on old
   men (#18, #24).
-- **Ears**: 1x2 or 1x3 skin pixels on the sides of the head at eye level, outside the hair (#17, #24, #36).
+- **Beards** are flat white, unshaded, the one white that takes no tint (#18, #24): wide with tips (#18) or a V down the
+  chest (#24, the farmer). The shoulders start beside the beard, outlined from it, and it casts a 1-px shade on the
+  clothes along its lower edge and under its tip, the light further out (#32 rows 15–19, #18 row 14). #24 is lit beside
+  its beard, where a white sash runs down its chest.
+- **Ears**: 1x2 or 1x3 skin pixels on the sides of the head at eye level, outside the hair (#17, #36). Big ears grow
+  taller: #24's are 1x4–5, above its eyes; the farmer's are 2x3 beside them. Under headwear, their top row is in its
+  shadow.
 - **Chin**: 1–2 px of skin shade.
 - **No forehead**: a brim, a fringe, a tiara or the front band of a crown sits right above the eyes.
 
@@ -87,32 +102,49 @@ biggest surface, and its body is foreshortened.
   strands by `W` lines. A shade column down beside the face joined to a shade row under it reads as an "L": avoid it.
 - **Headwear is seen from above.** Hats, hoods and helmets cover the top 4–5 rows (#17, #25, #27, #33). A crown is a ring
   seen from above whose front band sits right above the eyes (#32).
+- **A brimmed hat takes 7–9 rows** (#31: 9 of its 22; the farmer: 8, and a 3-row face below it). The brim is the widest
+  row of the figure. Its back shows only beside the dome, its front is a lit row over the brim's edge, right above the
+  eyes, and its shade thickens towards its sides and bottom: 1, 2, then 3 px on the farmer.
+- **Headwear has no shine dot.** Cloth caps, hoods and hats are two tones lit from the top (#17, #20, #21, #25, #31,
+  #36). A dot of shine is for bald heads and metal (#18 and #24 rows 3–4). A third, lightest tone covers the whole lit
+  top (#27, #30; `z` on the farmer's straw) or follows folds (#28).
 
 ## Clothes
 
-- **An arm's shade falls downwards, not inwards.** The arm is shaded on its inner side and lit on its outer side; the
-  body right beside it stays light (#20, #27, #30); the shade on the clothes starts below the hands (#17, #18, #20,
-  #30). The sides of a torso may darken towards the bottom, as the rims of its form (#36).
+- **An arm's shade falls downwards, not inwards.** The arm is lit at the shoulder, then lit on its outer side and
+  shaded on its inner side, then in shade above the hand (#20 rows 12–16); the body right beside it stays light (#20,
+  #27, #30); the shade on the clothes starts below the hands (#17, #18, #20, #30). The sides of a torso may darken
+  towards the bottom, as the rims of its form (#36).
 - **Belts, collars and hems** are 1-row bands, each with an outline line.
+- **A coat or skirt below the belt is one form**: lit in the middle under the belt, shaded on the sides that turn away
+  and under the hands, its hem in shade. A fold is a pair, its shade beside its light, running from the belt to the
+  hem (#18, #24), not stripes that change from row to row: those read as legs under the cloth.
 - **Long garments fold.** Folds are 1-px stripes of light and shade (#7, #18); the garment narrows at the bottom; the hem
   of a gown is scalloped, each fold ending in a tip, with `W` notches between the tips (#7).
 - **The lowest row of cloth is mostly shade** (#7, #17, #18, #20, #24, #30).
+- **Shoes** are 1 px at the outer top over a 3-px toe row (#15, #19, #28, #29, #31, the herbalist), not a square. Under
+  a garment that ends above them, the hem's last row narrows with rounded corners and the shoes tuck in beside it,
+  within its width (#36 rows 17–19). Below a full outline row, they look detached from the body.
 
 ## Light and shading
 
 - **Light from above and in front, never from a side.** Across 35 sprites, the light pixels of each colour sit 0.2 px to
   the side of its shade and half a pixel above it, on average. A mirrored character is lit the same on both halves.
-- **Each form is shaded on its own**: the light tone in its middle and top, the shade along its rim and under whatever
-  overhangs it: the brim over the forehead, the head over the shoulders, the hands over the skirt.
+- **Each form is shaded on its own**: the light tone in its middle and top, the shade along its lower rim and under
+  whatever overhangs it: the brim over the forehead and the ears, the head over the shoulders, a beard over the chest,
+  the hands over the skirt.
+- **The shade thickens towards the bottom**: #17's cap is shaded 1 px at its sides, then 2, then a full row. A uniform
+  1-px ring of shade around a form is pillow shading: the farmer's first draft had one around its brim and arms.
 - **Two tones per material**, one for small parts (shoes, belts, buttons), and a shine: white, or the material's
   lightest tone.
 - **A shade is a big step darker, more saturated, and often shifts hue**: violet to blue, yellow-green to green, orange
   to red. Never grey, white cloth included: shade it with a tint (#35 shades white with violet).
 - **Colours are shared**: every human has the same skin pair, and brown hair reuses it. A sprite has about 7 colours
   (3 to 14), outline included.
-- **Flat fills: no dithering, no anti-aliasing.** The closest thing is the 1-px alternation of light and shade in the
-  folds of lower skirts (#27, #30). On the princess, dithering read as lace at 4x and as noise at 2x, and
-  anti-aliasing could not be seen at 2x.
+- **Flat fills: no dithering, no anti-aliasing.** Across the 37 sprites, area dithering is only on the fairy's gown (#7)
+  and the knight's shield (#11); on people, the closest thing is the 1-px alternation of light and shade in the folds
+  of lower skirts (#27, #30 rows 19–21) and one light ridge on #31's brim. On the princess, dithering read as lace at
+  4x and as noise at 2x, and anti-aliasing could not be seen at 2x; on the farmer's brim and arms, it read as grain.
 - **In the layers of the `pixel-art` skill**: `base` holds the light tones, `shade` the shades, `highlight` the shine.
 
 ## Colours in FamiCube
@@ -125,13 +157,17 @@ the step between light and shade.
 | Skin, every human         | `#f0a068` / `#b06028` | `m` / `u`              | The hero, the alchemist, the princess.                 |
 | Brown hair                | `#b06028` / `#a85820` | `u` / `x`              | Shine with the skin light, `m`.                        |
 | Blonde hair               |                       | `A` / `B`              | Shine with `z`, not white (the princess).              |
+| Straw                     |                       | `A` / `B`              | `z` over the lit top, not a dot (the farmer's hat).    |
 | Violet to blue            | `#b090f8` / `#5070c8` | `c` / `7`              | The hero's clothes.                                    |
+| Sky blue                  |                       | `4` / `2`              | The farmer's coat; `2` may sit on the silhouette.      |
 | Yellow-green to green     | `#88d830` / `#009838` | `G` / `N`              |                                                        |
 | Pink                      | `#f07880` / `#b84048` | `n` / `j`              |                                                        |
 | Red cloth                 |                       | `r` / `i`              | The princess's bodice and hem.                         |
 | Orange to red             | `#f87800` / `#c01820` | `y` / `r`              |                                                        |
 | Yellow to olive           | `#f0d840` / `#988818` | `z` / `C`              | Turns blonde hair green: use `A` / `B` for hair.       |
 | White cloth               | `#f8f8f8` / tinted    | `=` / a tint           | `6` or `c` as #35, or a colour of the outfit: `n` on the princess. |
+| White beard               | `#f8f8f8`             | `=`                    | Flat, no shade (#18, #24, the farmer).                 |
+| Belt, shoes               |                       | `x`                    | One tone for small parts (the farmer).                 |
 | Shine                     | `#f8f8f8`             | `=`                    |                                                        |
 | Outline, ground shadow    | `#282828`             | `W`                    |                                                        |
 
@@ -152,11 +188,14 @@ be `W`. `i` (#871646) passes, just.
 
 1. A 32x32 canvas, the figure 14–16 wide and 21–24 tall, centred on x 15.5, the bottom outline on row 27 or 28, no
    ground shadow.
-2. An 11-row head (crown 5, face 6), a body of 7–10 rows, toes unless a gown covers them, the bottom outline.
+2. An 11-row head (crown 5, face 6; a brimmed hat 7–9 and the face below it), a body of 7–10 rows, shoes tucked under
+   the hem unless a gown covers them, the bottom outline.
 3. The silhouette first: an egg, its crown carrying the idea of the character.
-4. The left half, `mirror --from left`, then the prop on one side.
+4. The left half, `mirror --from left`, then the prop on one side and, if wanted, a swing of the lower body.
 5. `W` around and between every part.
-6. Skin `m` / `u`, two tones per material from the colours table, a shine; about 7–10 colours.
-7. A 6-px face: pupils 1x2, 2 apart, on rows 6–9 of the head, each with its white L; no mouth.
-8. Light in the middle and top of each form, shade on its rims, under overhangs and below the hands; hair lit on top.
+6. Skin `m` / `u`, two tones per material from the colours table, a shine (none on cloth headwear); about 7–12 colours.
+7. A 6-px face: pupils 1x2, 2 apart, on rows 6–9 of the head, each with its white L; no mouth; headwear shading the
+   row under it, the ears included.
+8. Light in the middle and top of each form, shade thickening towards its bottom, never a 1-px ring; shade under
+   overhangs (a brim, a beard) and below the hands; hair lit on top.
 9. A look at 1x and 2x on the grass, beside the hero, the alchemist and the reference sprites it follows.
