@@ -36,9 +36,9 @@ wider, not taller: shoulders and weapons stick out.
 
 The game draws them 1:1 in a 32x32 canvas, shown at 2x on 64 px tiles:
 
-- The hero is 16x24 (x 8–23, rows 4–27). The alchemist, the blacksmith and the princess are 16x22 (rows 7–28). The
-  farmer is 16x24 (rows 5–28), its brimmed hat 16 wide over a 14-wide body. The viking-warrior is 22x27, as the
-  soldier #33.
+- The hero is 16x24 (x 8–23, rows 4–27). The alchemist, the blacksmith, the elder and the princess are 16x22 (rows
+  7–28). The farmer is 16x24 (rows 5–28), its brimmed hat 16 wide over a 14-wide body. The viking-warrior is 22x27, as
+  the soldier #33.
 - A new character is 14–16 wide and 21–24 tall without a ground shadow, centred on x 15.5, its bottom outline on row 27
   or 28. A soldier's build fits up to 22x27. The big sprites do not fit.
 
@@ -60,10 +60,16 @@ biggest surface, and its body is foreshortened.
 | 1                   | The toes, 2–3 px per foot under the hem. None under a gown or a long robe (#7, #18, #35). |
 | 1                   | The bottom outline.                                                                    |
 
-- **The head is more than half the figure**, as wide as the shoulders: 14–16 px.
+- **The head is half the figure or more**, as wide as the shoulders: 14–16 px. Under an 11-row head, keep the body to
+  7–8 rows, 22 rows in all: the elder's first draft, 11 of 23, looked small-headed over a long chest. Shorten the
+  chest rather than add a row to the crown: on black or close hair, an extra row reads as a taller helmet.
 - **The silhouette is an egg**, its top the crown. Long straight hair or a straight hem turns it into a box.
 - **No neck**: the chin row sits on the shoulders, with an outline row or a collar between them.
-- **Arms hang at the sides**, the hands 2x2 (light over shade) at belt height.
+- **Arms hang at the sides**, the hands 2x2 (light over shade) at belt height, or **rest on the hips** (#19, the
+  elder): vary the pose between characters, as the farmer's arms hang and the elder's do not. On the hips, the
+  shoulder steps in a pixel, so the elbow is the widest point; the upper arm is lit outside and shaded inside; a 1-px
+  elbow stands off the body behind a 2-px gap of `W`; the forearm stays lit on its outer side, or a sleeve breaks into
+  two colours; the 2x2 hand rests on the belt one column in, and the torso narrows a column at the waist.
 - **Facing the camera and symmetric**: draw the left half and mirror it. A held prop (a sword, a shield, a staff, a pot)
   breaks the symmetry on one side, and may reach out of the figure's width.
 - **The lower body may swing**: the head and the chest stay mirrored, but below the belt a hem may hang lower on one
@@ -87,16 +93,25 @@ biggest surface, and its body is foreshortened.
   chest (#24, the farmer). The shoulders start beside the beard, outlined from it, and it casts a 1-px shade on the
   clothes along its lower edge and under its tip, the light further out (#32 rows 15–19, #18 row 14). #24 is lit beside
   its beard, where a white sash runs down its chest.
+- **A black moustache** (#26, the elder) is `W` under the nose, across the face: on the elder, peaked under the nose,
+  8 wide and drooping into the jaw. It merges with the pupils and the outline unless skin surrounds it: a row of skin
+  between it and the pupils, cheeks widening the face below the eyes up to 10 px (#19 row 8, #26 rows 10–11), and a
+  chin of 4 px under it. A 2-px chin reads as an open mouth in a black beard.
 - **Ears**: 1x2 or 1x3 skin pixels on the sides of the head at eye level, outside the hair (#17, #36). Big ears grow
   taller: #24's are 1x4–5, above its eyes; the farmer's are 2x3 beside them. Under headwear, their top row is in its
   shadow.
-- **Chin**: 1–2 px of skin shade.
+- **Chin**: 1–2 px of skin shade; 4 under a black moustache.
 - **No forehead**: a brim, a fringe, a tiara or the front band of a crown sits right above the eyes.
 
 ## Hair and headwear
 
 - **Hair is lit from above**: its top carries the light. Black hair shines white (#19); light hair shines in its own
   lightest tone, never white (#29); brown hair shines in skin light (#23, #35).
+- **Black hair is the outline colour**, `W` (#19, #25): the silhouette alone gives its shape, and the shine lights it.
+  On a head facing the camera, the shine is a 4-px arch on the front of the dome (the elder); #19's two strokes come
+  from a turned head and read as frowning eyebrows on a mirrored one.
+- **Grey temples** are 1x2 of `Z` in the lower edge of the hair, beside the eyes (the elder). A 1x3 column there reads
+  as the arms of glasses. No reference sprite has grey hair: #22 and #30 are white.
 - **Curls are lit on top** and shaded only underneath, where the hair turns out at the shoulders (#23, #35).
 - **Locks hang in the light or base tone**, shaded only along their edges and under the head (#7), and are split into
   strands by `W` lines. A shade column down beside the face joined to a shade row under it reads as an "L": avoid it.
@@ -116,6 +131,8 @@ biggest surface, and its body is foreshortened.
   #27, #30); the shade on the clothes starts below the hands (#17, #18, #20, #30). The sides of a torso may darken
   towards the bottom, as the rims of its form (#36).
 - **Belts, collars and hems** are 1-row bands, each with an outline line.
+- **Lacing** across an open vest crosses the shirt in a mid-dark tone, `x==x` over `=xx=` (#19 rows 16–19, the elder).
+  Cords in `W` make a skull on the chest; a single X reads as a badge.
 - **A coat or skirt below the belt is one form**: lit in the middle under the belt, shaded on the sides that turn away
   and under the hands, its hem in shade. A fold is a pair, its shade beside its light, running from the belt to the
   hem (#18, #24), not stripes that change from row to row: those read as legs under the cloth.
@@ -133,6 +150,12 @@ biggest surface, and its body is foreshortened.
 - **Each form is shaded on its own**: the light tone in its middle and top, the shade along its lower rim and under
   whatever overhangs it: the brim over the forehead and the ears, the head over the shoulders, a beard over the chest,
   the hands over the skirt.
+- **The head casts a shade on the body.** The first row under the chin is shade: skin shade at the neck (#19 rows
+  13–14, #27, #28, #30 row 13), cloth shade beside it (#20, #28, #31, #36; the inner corners of #19's vest), then light.
+  The shoulders are lit on the outer pixel and shaded on the inner one, beside the head (#18, #20, #30, #36). A white
+  collar stays white (#17).
+- **The upper body casts a shade on the legs.** The first row below the belt is shade, at least under the hands (#20,
+  #21, #28, #29, #31); trousers turn light lower down, on the thighs (the elder) or the shins (#19).
 - **The shade thickens towards the bottom**: #17's cap is shaded 1 px at its sides, then 2, then a full row. A uniform
   1-px ring of shade around a form is pillow shading: the farmer's first draft had one around its brim and arms.
 - **Two tones per material**, one for small parts (shoes, belts, buttons), and a shine: white, or the material's
@@ -156,6 +179,8 @@ the step between light and shade.
 |---------------------------|-----------------------|------------------------|--------------------------------------------------------|
 | Skin, every human         | `#f0a068` / `#b06028` | `m` / `u`              | The hero, the alchemist, the princess.                 |
 | Brown hair                | `#b06028` / `#a85820` | `u` / `x`              | Shine with the skin light, `m`.                        |
+| Black hair                |                       | `W`                    | Shine with `=`, an arch on the dome (the elder).       |
+| Grey hair                 |                       | `Z`                    | 1x2 at the temples, framed by `W` (the elder).         |
 | Blonde hair               |                       | `A` / `B`              | Shine with `z`, not white (the princess).              |
 | Straw                     |                       | `A` / `B`              | `z` over the lit top, not a dot (the farmer's hat).    |
 | Violet to blue            | `#b090f8` / `#5070c8` | `c` / `7`              | The hero's clothes.                                    |
@@ -167,6 +192,7 @@ the step between light and shade.
 | Yellow to olive           | `#f0d840` / `#988818` | `z` / `C`              | Turns blonde hair green: use `A` / `B` for hair.       |
 | White cloth               | `#f8f8f8` / tinted    | `=` / a tint           | `6` or `c` as #35, or a colour of the outfit: `n` on the princess. |
 | White beard               | `#f8f8f8`             | `=`                    | Flat, no shade (#18, #24, the farmer).                 |
+| Dark brown cloth          |                       | `v` / `q`              | The elder's trousers; `q` stays off the silhouette.    |
 | Belt, shoes               |                       | `x`                    | One tone for small parts (the farmer).                 |
 | Shine                     | `#f8f8f8`             | `=`                    |                                                        |
 | Outline, ground shadow    | `#282828`             | `W`                    |                                                        |
@@ -188,8 +214,8 @@ be `W`. `i` (#871646) passes, just.
 
 1. A 32x32 canvas, the figure 14–16 wide and 21–24 tall, centred on x 15.5, the bottom outline on row 27 or 28, no
    ground shadow.
-2. An 11-row head (crown 5, face 6; a brimmed hat 7–9 and the face below it), a body of 7–10 rows, shoes tucked under
-   the hem unless a gown covers them, the bottom outline.
+2. An 11-row head (crown 5, face 6; a brimmed hat 7–9 and the face below it), a body of 7–10 rows (7–8 under an
+   11-row head), shoes tucked under the hem unless a gown covers them, the bottom outline.
 3. The silhouette first: an egg, its crown carrying the idea of the character.
 4. The left half, `mirror --from left`, then the prop on one side and, if wanted, a swing of the lower body.
 5. `W` around and between every part.
@@ -197,5 +223,6 @@ be `W`. `i` (#871646) passes, just.
 7. A 6-px face: pupils 1x2, 2 apart, on rows 6–9 of the head, each with its white L; no mouth; headwear shading the
    row under it, the ears included.
 8. Light in the middle and top of each form, shade thickening towards its bottom, never a 1-px ring; shade under
-   overhangs (a brim, a beard) and below the hands; hair lit on top.
+   overhangs (a brim, a beard, the head over the shoulders, the upper body over the legs) and below the hands; hair lit
+   on top.
 9. A look at 1x and 2x on the grass, beside the hero, the alchemist and the reference sprites it follows.
