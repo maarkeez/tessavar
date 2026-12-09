@@ -1,0 +1,38 @@
+number,x,y,width,height,description
+0,6,8,23,32,"horned guard with a trident, violet armour"
+1,39,8,23,31,"horned guard with a trident, red armour"
+2,70,8,16,25,small skeleton
+3,94,4,24,37,tall skeleton with a spear and a red cape
+4,129,9,24,25,green round monster with one eye
+5,161,10,22,25,green lizard warrior
+6,194,10,16,25,mummy in teal wrappings
+7,220,8,32,48,fairy with long hair in a green gown
+8,9,49,22,33,blue soldier with a sword and a round shield
+9,43,48,27,30,red horned warrior with a green ball and chain
+10,81,52,22,26,red horned warrior with a trident
+11,115,50,25,30,knight in yellow behind a large blue shield
+12,153,52,21,25,blue robed figure with a flame on the head
+13,185,49,28,30,big brown ogre
+14,4,94,16,16,tiny flying figure
+15,29,90,16,23,woman in a green hood
+16,56,88,25,35,witch stirring a pot
+17,97,95,14,22,"boy in a violet cap, green shirt"
+18,123,94,16,21,"bald old man with a white beard, blue robe"
+19,155,89,16,29,"tall man with black hair, blue vest"
+20,185,91,16,24,"man in a blue cap, violet clothes"
+21,208,92,15,25,"man in a blue cap, orange belt"
+22,230,93,16,24,"old man in a white turban, violet clothes"
+23,3,126,14,23,"woman with long brown hair, orange dress"
+24,25,126,16,25,"bald man with big ears, olive robe"
+25,52,128,16,25,boy in a green hood
+26,83,129,20,26,guard with a blue shield and a spear
+27,120,127,16,25,woman in a pink hood
+28,149,130,16,25,"woman with an olive headscarf, red dress"
+29,178,131,16,26,"man with blonde hair, olive clothes"
+30,202,133,16,24,old woman in a white and violet hood
+31,226,133,16,25,"man in a red hat, orange robe"
+32,2,157,35,33,seated king in green with a gold crown
+33,44,162,22,27,blue soldier with a spear
+34,71,162,22,27,red soldier with a spear
+35,100,208,16,23,princess in a white and violet dress
+36,125,210,16,21,"boy in a green cap, pink hair, green tunic"

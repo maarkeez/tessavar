@@ -62,7 +62,9 @@ exported.
 ## Workflow
 
 1. **Read the [design brief](../../../docs/art/design-brief.md)**, and look at the assets the new one must match:
-   `pixel preview` them and read the PNG it prints.
+   `pixel preview` them and read the PNG it prints. For a character, the sprite of a humanoid npc or unit, also read the
+   [ALttP character style](../../../docs/art/alttp-character-style.md); the
+   [`draw-character` skill](../draw-character/SKILL.md) draws one with the user from idea to commit.
 2. **Start the source**: `pixel new art/unit/goblin.aseprite --size 16x16 --layer outline --layer shade --layer base`,
    or `pixel layer add` on an existing one. Its PNG is exported right away, so the game can display it.
 3. **Draw** layer by layer, most of it in one `pixel apply` script, which saves once and only when every line
