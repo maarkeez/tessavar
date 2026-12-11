@@ -50,7 +50,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 
 | #  | Milestone                     | Done when                                                                                                       | Status | Done in |
 |----|-------------------------------|-----------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | Draw order and terrain sheets | Every terrain has a unique draw order and a sheet of 16 pieces, checked by tests; nothing draws them yet.       | ⬜      |         |
+| M1 | Draw order and terrain sheets | Every terrain has a unique draw order and a sheet of 16 pieces, checked by tests; nothing draws them yet.       | ✅      | d9981015 |
 | M2 | The screen draws a dual grid  | The battlefield and the world builder draw the sheets on a dual grid, and the screenshots are approved.         | ⬜      |         |
 | M3 | Terrains alone                | The battlefield and the world builder have no transitions, pairs or corner rule, and each shipped world is playtested. | ⬜      |         |
 
@@ -167,3 +167,12 @@ Each milestone is a few commits straight on `main`, green on CI.
 - Every terrain draws the same border whatever it meets: sand meets water and lava with the same edge.
 - The sheets keep today's flat colours until the terrain art is redrawn.
 - Newly occupiable sand tiles in corners of void may change a CPU battle unit's territory or a path in a shipped world; only the playtest checks them.
+
+## Changes while building
+
+- M1: each terrain's 1 px dark edge is drawn on its own border, inside its own pieces, as a terrain can't know what lies
+  under it. Today the edge belongs to the terrain under the sand (dark red around lava, indigo around water); once the
+  screen draws the sheets, sand's brown edge lines lava, water and void instead, and the edges of water and lava show
+  only over void. Chosen over pair art, which the plan leaves out.
+- M1: the pixel-art skill's size rule names the terrain sheets, 512x32, next to the transition strips until M3 deletes
+  them.
