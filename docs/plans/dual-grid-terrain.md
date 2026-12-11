@@ -1,6 +1,6 @@
 # Plan: Terrain transitions drawn on a dual grid
 
-> **Status:** built on `main` up to M2, the screenshots of M2 still to be approved; M3 to do.
+> **Status:** built on `main` up to M2, its screenshots approved; M3 to do.
 >
 > **Summary:** Today the battlefield computes a Wang index for every tile, a 4-bit mask of the adjacent tiles of
 > another terrain, picks a strip from four `sand_to_<terrain>.png` files with it, and decides occupancy from it. In
