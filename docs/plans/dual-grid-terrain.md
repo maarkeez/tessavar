@@ -1,6 +1,6 @@
 # Plan: Terrain transitions drawn on a dual grid
 
-> **Status:** built on `main` up to M2, its screenshots approved; M3 to do.
+> **Status:** built on `main`, the playtest of the three shipped worlds in M3 still to do.
 >
 > **Summary:** Today the battlefield computes a Wang index for every tile, a 4-bit mask of the adjacent tiles of
 > another terrain, picks a strip from four `sand_to_<terrain>.png` files with it, and decides occupancy from it. In
@@ -52,7 +52,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 |----|-------------------------------|-----------------------------------------------------------------------------------------------------------------|--------|---------|
 | M1 | Draw order and terrain sheets | Every terrain has a unique draw order and a sheet of 16 pieces, checked by tests; nothing draws them yet.       | ✅      | d9981015 |
 | M2 | The screen draws a dual grid  | The battlefield and the world builder draw the sheets on a dual grid, and the screenshots are approved.         | ✅      | af849a9b |
-| M3 | Terrains alone                | The battlefield and the world builder have no transitions, pairs or corner rule, and each shipped world is playtested. | ⬜      |         |
+| M3 | Terrains alone                | The battlefield and the world builder have no transitions, pairs or corner rule, and each shipped world is playtested. | ✅      | 5a7d1297 |
 
 ### M1 commits
 
@@ -193,3 +193,16 @@ Each milestone is a few commits straight on `main`, green on CI.
   puts any other terrain last.
 - M2: `WorldBuilderEndToEndTest` checks the terrains drawn on a tile with `terrainIdsAt`. A lava tile painted among
   sand is now drawn with the sand around it, not as the whole lava piece.
+- M3: the battlefield, terrain and world builder changes are one commit, as they share the test mothers
+  (`BattlefieldMother`, `TerrainMother`) that lost the transitions.
+- M3: no `TerrainDrawOrderAcceptanceTest`. `ResourcesTerrainLoaderTest` already loads the default resources: its
+  test now checks that the terrains load in draw order, void, water, lava, sand, grass, instead of their transitions.
+- M3: `TerrainError.TerrainNotFound`, `WorldImportRejected.adjacentTerrainId` and the world builder's
+  `Tiles.adjacentTerrainIds` are deleted too: only the transitions and the pair check used them.
+- M3: the world builder tests that rejected a battle unit, a paint or an import because of a corner of void now
+  place, paint and import. The test of a battle unit between void above and below is deleted, as no rule is left for
+  it to check.
+- M3: `.claude/skills/draw-character/compare_sheet.py` takes its plain grass from piece 15 of
+  `resources/terrain/grass.png`, at the same place as in the old strip.
+- M3: the playtest is left to the user. The tiles that become occupiable, all sand next to void: 32 in the campaign,
+  19 in Ashen Pass (e.g. 1,1 and 1,5) and 4 in The Drowned Mill (1,1, 1,14, 18,1 and 18,14).
