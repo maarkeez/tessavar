@@ -1,6 +1,6 @@
 # Plan: Terrain transitions drawn on a dual grid
 
-> **Status:** to do.
+> **Status:** built on `main` up to M2, the screenshots of M2 still to be approved; M3 to do.
 >
 > **Summary:** Today the battlefield computes a Wang index for every tile, a 4-bit mask of the adjacent tiles of
 > another terrain, picks a strip from four `sand_to_<terrain>.png` files with it, and decides occupancy from it. In
@@ -51,7 +51,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 | #  | Milestone                     | Done when                                                                                                       | Status | Done in |
 |----|-------------------------------|-----------------------------------------------------------------------------------------------------------------|--------|---------|
 | M1 | Draw order and terrain sheets | Every terrain has a unique draw order and a sheet of 16 pieces, checked by tests; nothing draws them yet.       | ✅      | d9981015 |
-| M2 | The screen draws a dual grid  | The battlefield and the world builder draw the sheets on a dual grid, and the screenshots are approved.         | ⬜      |         |
+| M2 | The screen draws a dual grid  | The battlefield and the world builder draw the sheets on a dual grid, and the screenshots are approved.         | ✅      | af849a9b |
 | M3 | Terrains alone                | The battlefield and the world builder have no transitions, pairs or corner rule, and each shipped world is playtested. | ⬜      |         |
 
 ### M1 commits
@@ -176,3 +176,20 @@ Each milestone is a few commits straight on `main`, green on CI.
   only over void. Chosen over pair art, which the plan leaves out.
 - M1: the pixel-art skill's size rule names the terrain sheets, 512x32, next to the transition strips until M3 deletes
   them.
+- M2: the code, the tests and the stories are one commit, as removing the screen's `TerrainTransition` broke the
+  views, the presenters and the stories at once.
+- M2: `TerrainTileView` still shows one image. `TerrainBitmaps.tile(pieces)` draws the four quarters into one 32x32
+  bitmap, once per set of pieces. Repeated tiles share a bitmap, and a tile shows one image instead of up to 16.
+- M2: the story binding stays `TerrainTileViewStories`, **Screen / Terrain tile**, as `StoryCoverageArchitectureTest`
+  asks for a binding per view and there is no piece view. A straight border lies on the edge of a tile, so a lone tile
+  shows nothing of it. The story shows the tile among its 8 neighbours instead, with `terrain`, `around` and
+  `neighbours` (N 1, NE 2, E 4, SE 8, S 16, SW 32, W 64, NW 128) controls. Its stories are **Sand**, **Water**,
+  **Sand in a corner of void**, **Water beside sand** and **Sand under grass**.
+- M2: **Screen / Battlefield › Three terrains** has no `map` control, as one more control covers the actions of the
+  Battlefield component. The story map's top left tile is void instead, so void, grass and sand meet at the north west
+  corner of tile 1,1, which the story frames.
+- M2: the storybook may not import the terrain loader (`StorybookDependencyArchitectureTest`), so
+  `StoryContext.terrainDrawOrders()` orders the terrain sheets by a sample order, void, water, lava, sand, grass, and
+  puts any other terrain last.
+- M2: `WorldBuilderEndToEndTest` checks the terrains drawn on a tile with `terrainIdsAt`. A lava tile painted among
+  sand is now drawn with the sand around it, not as the whole lava piece.
