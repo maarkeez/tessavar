@@ -25,6 +25,7 @@ import com.mkz.tessavar.screen.adapters.presentation.subtitleText
 import com.mkz.tessavar.screen.adapters.presentation.tapPaletteSlot
 import com.mkz.tessavar.screen.adapters.presentation.tapWithFingersOn
 import com.mkz.tessavar.screen.adapters.presentation.terrainBitmapAt
+import com.mkz.tessavar.screen.adapters.presentation.terrainIdsAt
 import com.mkz.tessavar.screen.adapters.presentation.tileCount
 import com.mkz.tessavar.screen.adapters.presentation.worldBuilderHudView
 import com.mkz.tessavar.screen.adapters.presentation.worldBuilderInfoView
@@ -59,7 +60,7 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             clickTile(battlefieldView, row = 2, column = 2)
             // Then
             waitUntil { battlefieldView.terrainBitmapAt(row = 2, column = 2) != sandBitmap }
-            battlefieldView.terrainBitmapAt(row = 2, column = 2) shouldBe battlefieldView.terrainTileBitmap("lava", terrainTransition = null)
+            battlefieldView.terrainIdsAt(row = 2, column = 2) shouldBe setOf("lava", "sand")
         }
 
     @Test
@@ -69,14 +70,13 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             startWorldBuilder()
             val battlefieldView = battlefieldView()!!
             val hudView = worldBuilderHudView()!!
-            val lavaBitmap = battlefieldView.terrainTileBitmap("lava", terrainTransition = null)
             clickTool(hudView, WorldBuilderHudView.Tool.FILL)
             clickPaletteTerrain(hudView, "lava")
             // When
             clickTile(battlefieldView, row = 2, column = 2)
             // Then
-            waitUntil { battlefieldView()!!.terrainBitmapAt(row = 15, column = 15) == lavaBitmap }
-            battlefieldView()!!.terrainBitmapAt(row = 0, column = 0) shouldBe lavaBitmap
+            waitUntil { battlefieldView()!!.terrainIdsAt(row = 15, column = 15) == setOf("lava") }
+            battlefieldView()!!.terrainIdsAt(row = 0, column = 0) shouldBe setOf("lava")
         }
 
     @Test
@@ -171,10 +171,9 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
         sharedViewsTest {
             // Given
             startWorldBuilder()
-            val lavaBitmap = battlefieldView()!!.terrainTileBitmap("lava", terrainTransition = null)
             clickPaletteTerrain(worldBuilderHudView()!!, "lava")
             clickTile(battlefieldView()!!, row = 2, column = 2)
-            waitUntil { battlefieldView()!!.terrainBitmapAt(row = 2, column = 2) == lavaBitmap }
+            waitUntil { battlefieldView()!!.terrainIdsAt(row = 2, column = 2) == setOf("lava", "sand") }
             val builderMenuView = worldBuilderMenuView()!!
             clickMenuButton(builderMenuView)
             clickMenuOption(builderMenuView, "Back")
@@ -183,7 +182,7 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             clickBuildWorld(menuView()!!)
             // Then
             waitUntil { battlefieldView()?.isBattlefieldDisplayed() == true && worldBuilderHudView()?.paletteTerrainIds()?.isNotEmpty() == true }
-            battlefieldView()!!.terrainBitmapAt(row = 2, column = 2) shouldBe battlefieldView()!!.terrainTileBitmap("lava", terrainTransition = null)
+            battlefieldView()!!.terrainIdsAt(row = 2, column = 2) shouldBe setOf("lava", "sand")
         }
 
     @Test

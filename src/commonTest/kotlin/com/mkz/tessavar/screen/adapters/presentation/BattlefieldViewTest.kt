@@ -272,25 +272,27 @@ class BattlefieldViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `DisplayBattlefield should display terrain transition tile on tile adjacent to void when battlefield is displayed`() =
+    fun `DisplayBattlefield should draw the void pieces under the sand on a tile next to void when the battlefield is displayed`() =
         sharedViewsTest {
             // Given
             val battlefieldView = BattlefieldView(loadedResourcesLoader())
-            val tiles =
-                listOf(
-                    listOf("void", "sand"),
-                )
             val battlefield =
                 battlefield(
                     rows = 1,
                     columns = 2,
-                    tiles = tiles,
+                    tiles = listOf(listOf("void", "sand")),
                     terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
                 ).toTerrain()
             // When
             battlefieldView.displayBattlefield(battlefield)
             // Then
-            battlefieldView.hasTerrainAt(row = 0, column = 1).shouldBeTrue()
+            battlefieldView.terrainPiecesAt(row = 0, column = 1) shouldBe
+                mapOf(
+                    Corner.NORTH_WEST to listOf(TerrainPiece("void", 15), TerrainPiece("sand", 6)),
+                    Corner.NORTH_EAST to listOf(TerrainPiece("sand", 15)),
+                    Corner.SOUTH_EAST to listOf(TerrainPiece("sand", 15)),
+                    Corner.SOUTH_WEST to listOf(TerrainPiece("void", 15), TerrainPiece("sand", 6)),
+                )
         }
 
     @Test
@@ -796,7 +798,7 @@ class BattlefieldViewTest : ViewsForTesting() {
             // When
             dragBattlefield(battlefieldView, -1300.0 to -1300.0)
             // Then
-            battlefieldView.terrainBitmapAt(row = 30, column = 30) shouldBe battlefieldView.terrainTileBitmap("void", terrainTransition = null)
+            battlefieldView.terrainPiecesAt(row = 30, column = 30) shouldBe TerrainPieces.of(paintedBattlefield, TilePosition(30, 30))
         }
 
     @Test
@@ -816,23 +818,20 @@ class BattlefieldViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `UpdateTerrain should draw again the terrain and the transitions of the tiles when the terrain is updated`() =
+    fun `UpdateTerrain should draw again the pieces of the tiles when the terrain is updated`() =
         sharedViewsTest {
             // Given
             val battlefieldView = BattlefieldView(loadedResourcesLoader())
-            battlefieldView.displayBattlefield(battlefield(map = ". . .").toTerrain())
+            val battlefield = battlefield(map = ". . .").toTerrain()
+            battlefieldView.displayBattlefield(battlefield)
             val paintedTiles = listOf(listOf("sand", "void", "sand"))
             val paintedBattlefield = battlefield(1, 3, paintedTiles, setOf(BattlefieldMother.terrainTransitionRule("sand", "void"))).toTerrain()
             // When
             battlefieldView.updateTerrain(paintedBattlefield, listOf(TilePosition(0, 0), TilePosition(0, 1)))
             // Then
-            val tileBitmap = { column: Int ->
-                val tile = paintedBattlefield.tiles.getValue(TilePosition(0, column))
-                battlefieldView.terrainTileBitmap(tile.terrainId, tile.transition)
-            }
-            battlefieldView.terrainBitmapAt(row = 0, column = 0) shouldBe tileBitmap(0)
-            battlefieldView.terrainBitmapAt(row = 0, column = 1) shouldBe tileBitmap(1)
-            battlefieldView.terrainBitmapAt(row = 0, column = 2) shouldBe battlefieldView.terrainTileBitmap("sand", terrainTransition = null)
+            battlefieldView.terrainPiecesAt(row = 0, column = 0) shouldBe TerrainPieces.of(paintedBattlefield, TilePosition(0, 0))
+            battlefieldView.terrainPiecesAt(row = 0, column = 1) shouldBe TerrainPieces.of(paintedBattlefield, TilePosition(0, 1))
+            battlefieldView.terrainPiecesAt(row = 0, column = 2) shouldBe TerrainPieces.of(battlefield, TilePosition(0, 2))
         }
 
     @Test

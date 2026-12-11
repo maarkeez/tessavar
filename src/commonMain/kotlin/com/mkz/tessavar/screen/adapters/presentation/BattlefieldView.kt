@@ -275,11 +275,10 @@ open class BattlefieldView(
         tileButton.name = tileName(position.row, position.column)
         tileButton.x = position.column * TILE_SIZE.toDouble()
         tileButton.y = position.row * TILE_SIZE.toDouble()
-        val terrainTile = battlefield.tiles.getValue(position)
         tileButton.addChild(
             TerrainTileView(terrainBitmaps).apply {
                 name = TERRAIN
-                display(terrainTile.terrainId, terrainTile.transition)
+                display(TerrainPieces.of(battlefield, position))
             },
         )
         if (undimmedTiles?.contains(position) == false) tileButton.dim()
@@ -296,18 +295,15 @@ open class BattlefieldView(
     ) {
         this.battlefield = battlefield
         positions.forEach { position ->
-            val terrainTile = battlefield.tiles[position] ?: return@forEach
+            if (position !in battlefield.tiles) return@forEach
             val terrainTileView = createdTiles[position]?.findViewByName(TERRAIN) as? TerrainTileView ?: return@forEach
-            terrainTileView.display(terrainTile.terrainId, terrainTile.transition)
+            terrainTileView.display(TerrainPieces.of(battlefield, position))
         }
     }
 
     open fun occupantBitmap(path: String): Bitmap? = resourcesLoader.bitmapOrNull(path)
 
-    open fun terrainTileBitmap(
-        terrainId: String,
-        terrainTransition: TerrainTransition?,
-    ): Bitmap = terrainBitmaps.bitmap(terrainId, terrainTransition)
+    open fun terrainTileBitmap(terrainId: String): Bitmap = terrainBitmaps.bitmap(terrainId)
 
     internal val isDisplayed: Boolean
         get() = ::battlefieldGrid.isInitialized

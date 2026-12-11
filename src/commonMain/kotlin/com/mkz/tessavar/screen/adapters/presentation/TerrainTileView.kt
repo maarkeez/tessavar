@@ -14,12 +14,13 @@ class TerrainTileView(
             smoothing = false
         }
 
-    fun display(
-        terrainId: String,
-        transition: TerrainTransition?,
-    ) {
-        val bitmap = terrainBitmaps.bitmap(terrainId, transition)
+    internal var displayedPieces: Map<Corner, List<TerrainPiece>> = emptyMap()
+        private set
+
+    fun display(pieces: Map<Corner, List<TerrainPiece>>) {
+        val bitmap = terrainBitmaps.tile(pieces)
         terrainImage.bitmap = bitmap.slice()
         terrainImage.scale = BattlefieldView.tileFillingScale(bitmap)
+        displayedPieces = pieces
     }
 }

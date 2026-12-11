@@ -27,6 +27,7 @@ import com.mkz.tessavar.screen.adapters.presentation.selection.domain.SelectionE
 import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.shared.domain.Subscription
 import com.mkz.tessavar.shared.domain.subscribe
+import com.mkz.tessavar.terrain.adapters.presentation.TerrainApi
 import com.mkz.tessavar.unit.adapters.presentation.UnitApi
 
 class BattlefieldPresenter(
@@ -45,6 +46,7 @@ class BattlefieldPresenter(
     private val partyApi: PartyApi,
     private val npcApi: NpcApi,
     private val lootDropApi: LootDropApi,
+    private val terrainApi: TerrainApi,
     private val timeline: GameSceneTimeline,
     eventBus: EventBus,
 ) : BattlefieldView.Delegate,
@@ -170,7 +172,7 @@ class BattlefieldPresenter(
 
     fun displayBattlefield() {
         val battlefield = battlefieldApi.searchBattlefield()!!
-        timeline.play { battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefield)) }
+        timeline.play { battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefield, terrainApi.searchTerrains())) }
     }
 
     fun displayUnit(

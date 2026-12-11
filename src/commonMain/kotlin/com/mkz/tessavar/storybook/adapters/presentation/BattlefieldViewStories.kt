@@ -3,7 +3,6 @@ package com.mkz.tessavar.storybook.adapters.presentation
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldHealthBarPreviewView.PreviewOption
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldTerrain
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldView
-import com.mkz.tessavar.screen.adapters.presentation.TerrainTransition
 import com.mkz.tessavar.screen.adapters.presentation.TilePosition
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ComponentDto
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ControlDto
@@ -17,7 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 object BattlefieldViewStories : StoryBinding {
     private val MAP =
         listOf(
-            "GGSSSS",
+            "VGSSSS",
             "GSSSSS",
             "SSSSSS",
             "WSSSSS",
@@ -25,12 +24,7 @@ object BattlefieldViewStories : StoryBinding {
             "WWSSVL",
         )
     private val TERRAINS = mapOf('S' to "sand", 'G' to "grass", 'W' to "water", 'L' to "lava", 'V' to "void")
-    private const val TRANSITION_NAME_SEPARATOR = "_to_"
-
-    private const val NORTH_WEIGHT = 1
-    private const val EAST_WEIGHT = 2
-    private const val SOUTH_WEIGHT = 4
-    private const val WEST_WEIGHT = 8
+    private val THREE_TERRAINS_TILE = TilePosition(row = 1, column = 1)
 
     private val BUILDING_TILE = TilePosition(row = 0, column = 2)
     private val NPC_TILE = TilePosition(row = 2, column = 0)
@@ -71,6 +65,15 @@ object BattlefieldViewStories : StoryBinding {
 
     private val map =
         StoryDto(id = "screen-battlefield--map", name = "Map", description = "The tiny map as the battlefield draws it, with nothing selected.", args = emptyMap())
+    private val threeTerrains =
+        StoryDto(
+            id = "screen-battlefield--three-terrains",
+            name = "Three terrains",
+            description =
+                "The tile framed has void, grass and sand meeting at its north west corner: each terrain draws its border over the ones lower in the draw order, " +
+                    "void under sand under grass.",
+            args = mapOf(SELECTED_TILE to ValueDto.text("${THREE_TERRAINS_TILE.row},${THREE_TERRAINS_TILE.column}")),
+        )
     private val walkingRange =
         StoryDto(
             id = "screen-battlefield--walking-range",
@@ -146,7 +149,7 @@ object BattlefieldViewStories : StoryBinding {
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
                     REPLAY to ValueDto.int(0),
                 ),
-            stories = listOf(map, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink),
+            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink),
         )
 
     override fun render(
@@ -162,7 +165,7 @@ object BattlefieldViewStories : StoryBinding {
                     ) = context.action("tileSelected", row, column, setArg = SELECTED_TILE to ValueDto.text("$row,$column"))
                 },
             )
-            displayBattlefield(terrain(context))
+            displayBattlefield(terrain(MAP, context))
             displayBuilding(BUILDING_TILE.row, BUILDING_TILE.column, BUILDING)
             args.text(NPC).takeUnless { npcId -> npcId == NONE }?.let { npcId -> displayNpc(NPC_TILE.row, NPC_TILE.column, npcId, unitId = null) }
             displayBattleUnit(BATTLE_UNIT_TILE.row, BATTLE_UNIT_TILE.column, args.text(UNIT))
@@ -216,32 +219,17 @@ object BattlefieldViewStories : StoryBinding {
         return TilePosition(row, column)
     }
 
-    private fun terrain(context: StoryContext): BattlefieldTerrain {
-        val terrainIds = MAP.map { row -> row.map { letter -> TERRAINS.getValue(letter) } }
-        val strips = context.terrainTransitionIds().map { transitionId -> transitionId.split(TRANSITION_NAME_SEPARATOR).let { (from, to) -> from to to } }
-        val tiles =
-            terrainIds
-                .flatMapIndexed { row, rowTerrainIds ->
-                    rowTerrainIds.mapIndexed { column, terrainId ->
-                        fun neighbour(
-                            rowOffset: Int,
-                            columnOffset: Int,
-                        ) = terrainIds.getOrNull(row + rowOffset)?.getOrNull(column + columnOffset)
-
-                        val neighbours = listOfNotNull(neighbour(-1, 0), neighbour(0, 1), neighbour(1, 0), neighbour(0, -1)).filter { neighbourId -> neighbourId != terrainId }
-                        val targetTerrainId = strips.firstOrNull { (from, to) -> from == terrainId && to in neighbours }?.second
-                        val transition =
-                            targetTerrainId?.let {
-                                val wangIndex =
-                                    (if (neighbour(-1, 0) == targetTerrainId) NORTH_WEIGHT else 0) +
-                                        (if (neighbour(0, 1) == targetTerrainId) EAST_WEIGHT else 0) +
-                                        (if (neighbour(1, 0) == targetTerrainId) SOUTH_WEIGHT else 0) +
-                                        (if (neighbour(0, -1) == targetTerrainId) WEST_WEIGHT else 0)
-                                TerrainTransition(fromTerrainId = terrainId, toTerrainId = targetTerrainId, wangIndex = wangIndex)
-                            }
-                        TilePosition(row, column) to BattlefieldTerrain.Tile(terrainId, transition)
-                    }
-                }.toMap()
-        return BattlefieldTerrain(rows = MAP.size, columns = MAP.first().length, tiles = tiles)
-    }
+    private fun terrain(
+        map: List<String>,
+        context: StoryContext,
+    ): BattlefieldTerrain =
+        BattlefieldTerrain(
+            rows = map.size,
+            columns = map.first().length,
+            tiles =
+                map
+                    .flatMapIndexed { row, letters -> letters.mapIndexed { column, letter -> TilePosition(row, column) to BattlefieldTerrain.Tile(TERRAINS.getValue(letter)) } }
+                    .toMap(),
+            drawOrders = context.terrainDrawOrders(),
+        )
 }

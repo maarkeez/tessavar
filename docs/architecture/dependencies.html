@@ -226,11 +226,11 @@ const DATA = {
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 124, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 137, "importsOut": 464},
+    {"name": "screen", "files": 125, "fanIn": 1, "fanOut": 25, "instability": 0.96, "importsIn": 140, "importsOut": 466},
     {"name": "shared", "files": 16, "fanIn": 26, "fanOut": 0, "instability": 0.0, "importsIn": 709, "importsOut": 0},
-    {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 160},
+    {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 163},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
-    {"name": "terrain", "files": 13, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 21, "importsOut": 7},
+    {"name": "terrain", "files": 13, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 23, "importsOut": 7},
     {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 17, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 17, "instability": 0.89, "importsIn": 12, "importsOut": 21},
     {"name": "worldBuilder", "files": 31, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 18, "importsOut": 39}
@@ -1612,7 +1612,9 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/PausePresenter.kt", "layer": "adapters", "name": "telemetry.domain.TelemetryEvent"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderScene.kt", "layer": "adapters", "name": "telemetry.adapters.presentation.TelemetryApi"}
     ]},
-    {"from": "screen", "to": "terrain", "weight": 5, "files": 3, "imports": [
+    {"from": "screen", "to": "terrain", "weight": 7, "files": 5, "imports": [
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldMapper.kt", "layer": "adapters", "name": "terrain.domain.Terrain"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "terrain.adapters.presentation.TerrainApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "terrain.adapters.presentation.TerrainApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "terrain.adapters.resources.ResourcesTerrainLoader"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "terrain.adapters.presentation.TerrainApi"},
@@ -1660,7 +1662,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StorybookScene.kt", "layer": "adapters", "name": "localization.adapters.presentation.LocalizationApi"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ToolbarView.kt", "layer": "adapters", "name": "localization.domain.Localization.Dto.LanguageDto"}
     ]},
-    {"from": "storybook", "to": "screen", "weight": 137, "files": 73, "imports": [
+    {"from": "storybook", "to": "screen", "weight": 140, "files": 73, "imports": [
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityButtonViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityButtonView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityInfoView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/AbilityInfoViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.AbilityInfoView.AbilityInfo"},
@@ -1677,7 +1679,6 @@ const DATA = {
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/BattlefieldViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.BattlefieldHealthBarPreviewView.PreviewOption"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/BattlefieldViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.BattlefieldTerrain"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/BattlefieldViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.BattlefieldView"},
-      {"file": "com/mkz/tessavar/storybook/adapters/presentation/BattlefieldViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainTransition"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/BattlefieldViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TilePosition"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ButtonRowViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.ButtonRowView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/ButtonRowViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.PrimaryButton"},
@@ -1769,15 +1770,19 @@ const DATA = {
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryContext.kt", "layer": "adapters", "name": "screen.adapters.presentation.GameSceneResourcesLoader"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryContext.kt", "layer": "adapters", "name": "screen.adapters.presentation.Messages"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryTiles.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainBitmaps"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryTiles.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainPieces"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryTiles.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainTileView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StoryTiles.kt", "layer": "adapters", "name": "screen.adapters.presentation.UnitSpriteView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StorybookScene.kt", "layer": "adapters", "name": "screen.adapters.presentation.GameSceneResourcesLoader"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/StorybookScene.kt", "layer": "adapters", "name": "screen.adapters.presentation.Messages"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TalkViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TalkInfo"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TalkViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TalkView"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.BattlefieldTerrain"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.BattlefieldView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainBitmaps"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainPieces"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainTileView"},
-      {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TerrainTransition"},
+      {"file": "com/mkz/tessavar/storybook/adapters/presentation/TerrainTileViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TilePosition"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TileBlinkViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TileBlinkView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TileDimViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TileDimView"},
       {"file": "com/mkz/tessavar/storybook/adapters/presentation/TileHighlightViewStories.kt", "layer": "adapters", "name": "screen.adapters.presentation.TileHighlightView"},

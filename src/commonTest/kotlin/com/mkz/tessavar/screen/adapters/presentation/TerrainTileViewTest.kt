@@ -3,8 +3,10 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
+import korlibs.image.bitmap.Bitmap
+import korlibs.image.color.RGBA
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
 
@@ -12,42 +14,54 @@ class TerrainTileViewTest : ViewsForTesting() {
     private val tileSize = BattlefieldView.TILE_SIZE.toDouble()
 
     @Test
-    fun `Display should draw the pure terrain tile when the terrain has no transition`() =
+    fun `Display should draw a quarter of each piece at each corner when a tile is displayed`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
             val terrainTileView = TerrainTileView(terrainBitmaps)
+            val pieces =
+                mapOf(
+                    Corner.NORTH_WEST to listOf(TerrainPiece("sand", 4)),
+                    Corner.NORTH_EAST to listOf(TerrainPiece("water", 12)),
+                    Corner.SOUTH_EAST to listOf(TerrainPiece("lava", 15)),
+                    Corner.SOUTH_WEST to listOf(TerrainPiece("grass", 6)),
+                )
             // When
-            terrainTileView.display(terrainId = "sand", transition = null)
+            terrainTileView.display(pieces)
             // Then
-            terrainTileView.drawnBitmap() shouldBe terrainBitmaps.bitmap("sand", transition = null)
+            pieces.forEach { (corner, cornerPieces) ->
+                val piece = terrainBitmaps.piece(cornerPieces.single().terrainId, cornerPieces.single().corners)
+                quarterPixels(terrainTileView.drawnBitmap(), corner) shouldBe quarterPixels(piece, corner.opposite)
+            }
         }
 
     @Test
-    fun `Display should draw the transition tile when the terrain has a transition`() =
+    fun `Display should draw the lower piece under the higher one when two terrains meet at a corner`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
             val terrainTileView = TerrainTileView(terrainBitmaps)
-            val transition = TerrainTransition(fromTerrainId = "sand", toTerrainId = "grass", wangIndex = 6)
+            val voidPixels = quarterPixels(terrainBitmaps.piece("void", 15), Corner.SOUTH_EAST)
+            val sandPixels = quarterPixels(terrainBitmaps.piece("sand", 4), Corner.SOUTH_EAST)
             // When
-            terrainTileView.display(terrainId = "sand", transition = transition)
+            terrainTileView.display(TerrainPieces.whole("sand") + (Corner.NORTH_WEST to listOf(TerrainPiece("void", 15), TerrainPiece("sand", 4))))
             // Then
-            terrainTileView.drawnBitmap() shouldBe terrainBitmaps.bitmap("sand", transition)
-            terrainTileView.drawnBitmap() shouldNotBe terrainBitmaps.bitmap("sand", transition = null)
+            val drawnPixels = quarterPixels(terrainTileView.drawnBitmap(), Corner.NORTH_WEST)
+            drawnPixels shouldBe sandPixels.zip(voidPixels) { sand, void -> if (sand.a == 0) void else sand }
+            sandPixels.any { sand -> sand.a == 0 }.shouldBeTrue()
         }
 
     @Test
-    fun `Display should replace the terrain drawn when another terrain is displayed`() =
+    fun `Display should replace the pieces drawn when other pieces are displayed`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
             val terrainTileView = TerrainTileView(terrainBitmaps)
-            terrainTileView.display(terrainId = "sand", transition = null)
+            terrainTileView.display(TerrainPieces.whole("sand"))
             // When
-            terrainTileView.display(terrainId = "lava", transition = null)
+            terrainTileView.display(TerrainPieces.whole("lava"))
             // Then
-            terrainTileView.drawnBitmap() shouldBe terrainBitmaps.bitmap("lava", transition = null)
+            terrainTileView.drawnBitmap() shouldBe terrainBitmaps.tile(TerrainPieces.whole("lava"))
             terrainTileView.layerCount() shouldBe 1
         }
 
@@ -57,7 +71,7 @@ class TerrainTileViewTest : ViewsForTesting() {
             // Given
             val terrainTileView = TerrainTileView(TerrainBitmaps(loadedResourcesLoader()))
             // When
-            terrainTileView.display(terrainId = "grass", transition = null)
+            terrainTileView.display(TerrainPieces.whole("grass"))
             // Then
             terrainTileView.placement() shouldBe TilePlacement(x = 0.0, y = 0.0, width = tileSize, height = tileSize)
             (tileSize / terrainTileView.drawnBitmap().width) % 1.0 shouldBe 0.0
@@ -69,8 +83,18 @@ class TerrainTileViewTest : ViewsForTesting() {
             // Given
             val terrainTileView = TerrainTileView(TerrainBitmaps(loadedResourcesLoader()))
             // When
-            terrainTileView.display(terrainId = "water", transition = null)
+            terrainTileView.display(TerrainPieces.whole("water"))
             // Then
             terrainTileView.isSmoothed().shouldBeFalse()
         }
+
+    private fun quarterPixels(
+        bitmap: Bitmap,
+        corner: Corner,
+    ): List<RGBA> {
+        val quarterSize = bitmap.width / 2
+        return (0 until quarterSize).flatMap { y ->
+            (0 until quarterSize).map { x -> bitmap.getRgba(corner.columnOffset * quarterSize + x, corner.rowOffset * quarterSize + y) }
+        }
+    }
 }

@@ -174,6 +174,21 @@ fun BattlefieldView.isTileVisible(
         tileY + BattlefieldView.TILE_SIZE <= BattlefieldView.VIEWPORT_HEIGHT
 }
 
+fun BattlefieldView.terrainPiecesAt(
+    row: Int,
+    column: Int,
+): Map<Corner, List<TerrainPiece>>? = (tile(row, column).findViewByName(BattlefieldView.TERRAIN) as? TerrainTileView)?.displayedPieces
+
+fun BattlefieldView.terrainIdsAt(
+    row: Int,
+    column: Int,
+): Set<String>? =
+    terrainPiecesAt(row, column)
+        ?.values
+        ?.flatten()
+        ?.map(TerrainPiece::terrainId)
+        ?.toSet()
+
 fun BattlefieldView.terrainBitmapAt(
     row: Int,
     column: Int,

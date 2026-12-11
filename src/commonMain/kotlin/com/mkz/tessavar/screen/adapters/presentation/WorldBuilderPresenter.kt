@@ -140,7 +140,7 @@ class WorldBuilderPresenter(
 
     private fun displayWorld() {
         val world = worldBuilderApi.searchWorld() ?: return
-        battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles)))
+        battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles), terrainApi.searchTerrains()))
         infoView.displaySize(rows = world.rows, columns = world.columns)
         resizeView.displaySize(rows = world.rows, columns = world.columns, allowedSizes = WorldBuilder.MINIMUM_SIZE..WorldBuilder.MAXIMUM_SIZE)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
@@ -438,7 +438,7 @@ class WorldBuilderPresenter(
         val world = worldBuilderApi.searchWorld() ?: return
         val terrains =
             terrainApi.searchTerrains().map { terrain ->
-                WorldBuilderHudView.TerrainOption(terrainId = terrain.id, bitmap = battlefieldView.terrainTileBitmap(terrain.id, terrainTransition = null))
+                WorldBuilderHudView.TerrainOption(terrainId = terrain.id, bitmap = battlefieldView.terrainTileBitmap(terrain.id))
             }
         hudView.displayTerrains(terrains, selectedTerrainId = world.selectedTerrainId)
     }
@@ -449,10 +449,10 @@ class WorldBuilderPresenter(
     ) {
         val world = worldBuilderApi.searchWorld() ?: return
         val positions =
-            listOf(row to column, row - 1 to column, row to column + 1, row + 1 to column, row to column - 1)
-                .filter { (tileRow, tileColumn) -> tileRow in 0 until world.rows && tileColumn in 0 until world.columns }
-                .map { (tileRow, tileColumn) -> TilePosition(tileRow, tileColumn) }
-        battlefieldView.updateTerrain(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles)), positions)
+            (row - 1..row + 1)
+                .flatMap { tileRow -> (column - 1..column + 1).map { tileColumn -> TilePosition(tileRow, tileColumn) } }
+                .filter { position -> position.row in 0 until world.rows && position.column in 0 until world.columns }
+        battlefieldView.updateTerrain(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles), terrainApi.searchTerrains()), positions)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
     }
 

@@ -255,10 +255,7 @@ class FakeBattlefieldView : BattlefieldView(GameSceneResourcesLoader()) {
 
     override fun occupantBitmap(path: String): Bitmap = occupantBitmaps.getOrPut(path) { Bitmap32(1, 1) }
 
-    override fun terrainTileBitmap(
-        terrainId: String,
-        terrainTransition: TerrainTransition?,
-    ): Bitmap = terrainBitmaps.getOrPut(terrainId) { Bitmap32(1, 1) }
+    override fun terrainTileBitmap(terrainId: String): Bitmap = terrainBitmaps.getOrPut(terrainId) { Bitmap32(1, 1) }
 
     override suspend fun lootDroppedItem(
         row: Int,

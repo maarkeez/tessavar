@@ -6,6 +6,7 @@ import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import korlibs.image.bitmap.Bitmap
 import korlibs.image.format.readBitmap
 import korlibs.korge.tests.ViewsForTesting
@@ -13,88 +14,61 @@ import kotlin.test.Test
 
 class TerrainBitmapsTest : ViewsForTesting() {
     @Test
-    fun `Bitmap should return the pure terrain tile of the strip when the tile has no terrain transition`() =
+    fun `Piece should crop the piece of the corners from the terrain sheet`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
-            val transitionStrip = ResourcesBundle.root["terrain/transitions/sand_to_void.png"].readBitmap()
+            val sheet = ResourcesBundle.root["terrain/sand.png"].readBitmap()
             // When
-            val tileBitmap = terrainBitmaps.bitmap(terrainId = "sand", transition = null)
+            val piece = terrainBitmaps.piece(terrainId = "sand", corners = 9)
             // Then
-            tileBitmap.width shouldBe transitionStrip.height
-            tileBitmap.height shouldBe transitionStrip.height
-            matchesWangTile(tileBitmap, transitionStrip, stripIndex = 0).shouldBeTrue()
+            piece.width shouldBe sheet.height
+            piece.height shouldBe sheet.height
+            matchesPiece(piece, sheet, corners = 9).shouldBeTrue()
         }
 
     @Test
-    fun `Bitmap should return the pure target terrain tile of the strip when the target terrain tile has no terrain transition`() =
+    fun `Bitmap should return the full piece when a terrain is drawn alone`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
-            val transitionStrip = ResourcesBundle.root["terrain/transitions/sand_to_void.png"].readBitmap()
+            val sheet = ResourcesBundle.root["terrain/void.png"].readBitmap()
             // When
-            val tileBitmap = terrainBitmaps.bitmap(terrainId = "void", transition = null)
+            val bitmap = terrainBitmaps.bitmap(terrainId = "void")
             // Then
-            matchesWangTile(tileBitmap, transitionStrip, stripIndex = 15).shouldBeTrue()
+            matchesPiece(bitmap, sheet, corners = TerrainPieces.FULL).shouldBeTrue()
         }
 
     @Test
-    fun `Bitmap should return the transition tile of the strip when the tile has a terrain transition`() =
-        sharedViewsTest {
-            // Given
-            val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
-            val transitionStrip = ResourcesBundle.root["terrain/transitions/sand_to_void.png"].readBitmap()
-            // When
-            val tileBitmap =
-                terrainBitmaps.bitmap(
-                    terrainId = "sand",
-                    transition = TerrainTransition(fromTerrainId = "sand", toTerrainId = "void", wangIndex = 9),
-                )
-            // Then
-            tileBitmap.width shouldBe transitionStrip.height
-            tileBitmap.height shouldBe transitionStrip.height
-            matchesWangTile(tileBitmap, transitionStrip, stripIndex = 9).shouldBeTrue()
-        }
-
-    @Test
-    fun `Bitmap should return the last tile of the strip when the terrain transition has all target terrain edges`() =
-        sharedViewsTest {
-            // Given
-            val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
-            val transitionStrip = ResourcesBundle.root["terrain/transitions/sand_to_void.png"].readBitmap()
-            // When
-            val tileBitmap =
-                terrainBitmaps.bitmap(
-                    terrainId = "sand",
-                    transition = TerrainTransition(fromTerrainId = "sand", toTerrainId = "void", wangIndex = 15),
-                )
-            // Then
-            matchesWangTile(tileBitmap, transitionStrip, stripIndex = 15).shouldBeTrue()
-        }
-
-    @Test
-    fun `Bitmap should throw when the terrain bitmap is not found and the tile has no terrain transition`() =
+    fun `Bitmap should throw when the terrain has no sheet`() =
         sharedViewsTest {
             // Given
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
             // When
-            val result = runCatching { terrainBitmaps.bitmap(terrainId = "forest", transition = null) }
+            val result = runCatching { terrainBitmaps.bitmap(terrainId = "forest") }
             // Then
             result.exceptionOrNull().shouldBeInstanceOf<IllegalStateException>()
         }
 
-    private fun matchesWangTile(
-        tile: Bitmap,
-        transitionStrip: Bitmap,
-        stripIndex: Int,
-    ): Boolean {
-        val tileSize = transitionStrip.height
-        val stripOffset = stripIndex * tileSize
-        for (y in 0 until tileSize) {
-            for (x in 0 until tileSize) {
-                if (tile.getRgba(x, y) != transitionStrip.getRgba(stripOffset + x, y)) return false
-            }
+    @Test
+    fun `Tile should give the same bitmap when the same pieces are drawn again`() =
+        sharedViewsTest {
+            // Given
+            val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
+            val pieces = TerrainPieces.whole("grass") + (Corner.NORTH_WEST to listOf(TerrainPiece("sand", 15), TerrainPiece("grass", 4)))
+            val tile = terrainBitmaps.tile(pieces)
+            // When
+            val tileDrawnAgain = terrainBitmaps.tile(pieces.toMap())
+            // Then
+            tileDrawnAgain shouldBeSameInstanceAs tile
         }
-        return true
+
+    private fun matchesPiece(
+        piece: Bitmap,
+        sheet: Bitmap,
+        corners: Int,
+    ): Boolean {
+        val pieceSize = sheet.height
+        return (0 until pieceSize).all { y -> (0 until pieceSize).all { x -> piece.getRgba(x, y) == sheet.getRgba(corners * pieceSize + x, y) } }
     }
 }

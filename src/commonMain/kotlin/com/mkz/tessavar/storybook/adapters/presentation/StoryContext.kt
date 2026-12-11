@@ -24,8 +24,8 @@ class StoryContext(
         const val NPCS_DIRECTORY = "npc"
         const val EFFECTS_DIRECTORY = "effect"
         const val ABILITIES_DIRECTORY = "ability"
-        const val TERRAIN_TRANSITIONS_DIRECTORY = "terrain/transitions"
-        const val TRANSITION_NAME_SEPARATOR = "_to_"
+        const val TERRAIN_DIRECTORY = "terrain"
+        val SAMPLE_DRAW_ORDER = listOf("void", "water", "lava", "sand", "grass")
         const val PORTRAIT_SUFFIX = "_portrait"
         const val IMAGE_EXTENSION = ".png"
         const val ON_DEFEATED_EFFECT_ID = "venom-on-defeat"
@@ -96,13 +96,13 @@ class StoryContext(
 
     fun abilityIds(): List<String> = imageIds(ABILITIES_DIRECTORY)
 
-    fun terrainIds(): List<String> =
-        terrainTransitionIds()
-            .flatMap { transition -> transition.split(TRANSITION_NAME_SEPARATOR) }
-            .distinct()
-            .sorted()
+    fun terrainIds(): List<String> = imageIds(TERRAIN_DIRECTORY)
 
-    fun terrainTransitionIds(): List<String> = imageIds(TERRAIN_TRANSITIONS_DIRECTORY)
+    fun terrainDrawOrders(): Map<String, Int> =
+        terrainIds()
+            .sortedBy { terrainId -> SAMPLE_DRAW_ORDER.indexOf(terrainId).takeIf { index -> index >= 0 } ?: SAMPLE_DRAW_ORDER.size }
+            .withIndex()
+            .associate { (drawOrder, terrainId) -> terrainId to drawOrder }
 
     private fun imageIds(directory: String): List<String> =
         resourcesLoader

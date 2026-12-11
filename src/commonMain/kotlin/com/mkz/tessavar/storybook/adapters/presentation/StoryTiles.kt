@@ -1,6 +1,7 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
 import com.mkz.tessavar.screen.adapters.presentation.TerrainBitmaps
+import com.mkz.tessavar.screen.adapters.presentation.TerrainPieces
 import com.mkz.tessavar.screen.adapters.presentation.TerrainTileView
 import com.mkz.tessavar.screen.adapters.presentation.UnitSpriteView
 import korlibs.korge.view.Container
@@ -26,7 +27,7 @@ internal object StoryTiles {
         context: StoryContext,
     ): TerrainTileView =
         TerrainTileView(TerrainBitmaps(context.resourcesLoader)).apply {
-            display(terrainId, transition = null)
+            display(TerrainPieces.whole(terrainId))
         }
 
     fun unitSprite(

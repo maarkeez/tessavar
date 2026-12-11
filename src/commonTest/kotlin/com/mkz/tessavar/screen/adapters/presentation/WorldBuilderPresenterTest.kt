@@ -99,7 +99,9 @@ class WorldBuilderPresenterTest {
         // When
         givenWorldCreated()
         // Then
-        battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } })))
+        battlefieldView.displayedBattlefields.shouldContainExactly(
+            BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } }), apis.terrainApi.searchTerrains()),
+        )
         infoView.displayedSize shouldBe (16 to 16)
         resizeView.displayedSize shouldBe (16 to 16)
         resizeView.displayedAllowedSizes shouldBe (1..128)
@@ -111,7 +113,7 @@ class WorldBuilderPresenterTest {
         givenWorldCreated()
         // Then
         hudView.displayedTerrains shouldBe
-            listOf("lava", "sand", "water").map { terrainId -> WorldBuilderHudView.TerrainOption(terrainId, battlefieldView.terrainTileBitmap(terrainId, null)) }
+            listOf("lava", "sand", "water").map { terrainId -> WorldBuilderHudView.TerrainOption(terrainId, battlefieldView.terrainTileBitmap(terrainId)) }
         hudView.selectedTerrainId shouldBe "sand"
     }
 
@@ -126,7 +128,7 @@ class WorldBuilderPresenterTest {
     }
 
     @Test
-    fun `TilePainted should draw again the painted tile and its adjacent tiles when a tile is selected`() {
+    fun `TilePainted should draw again the painted tile and the 8 tiles around it when a tile is selected`() {
         // Given
         givenWorldCreated()
         selectTerrain("lava")
@@ -137,18 +139,18 @@ class WorldBuilderPresenterTest {
         updatedTerrain.battlefield.tiles
             .getValue(TilePosition(2, 3))
             .terrainId shouldBe "lava"
-        updatedTerrain.positions shouldBe setOf(TilePosition(2, 3), TilePosition(1, 3), TilePosition(2, 4), TilePosition(3, 3), TilePosition(2, 2))
+        updatedTerrain.positions shouldBe (1..3).flatMap { row -> (2..4).map { column -> TilePosition(row, column) } }.toSet()
     }
 
     @Test
-    fun `TilePainted should only draw again the adjacent tiles inside the world when a corner tile is selected`() {
+    fun `TilePainted should draw again the painted tile and the tiles around it inside the world when a corner tile is painted`() {
         // Given
         givenWorldCreated()
         selectTerrain("lava")
         // When
         selectTile(row = 0, column = 0)
         // Then
-        battlefieldView.updatedTerrains.single().positions shouldBe setOf(TilePosition(0, 0), TilePosition(0, 1), TilePosition(1, 0))
+        battlefieldView.updatedTerrains.single().positions shouldBe setOf(TilePosition(0, 0), TilePosition(0, 1), TilePosition(1, 0), TilePosition(1, 1))
     }
 
     @Test
@@ -176,7 +178,7 @@ class WorldBuilderPresenterTest {
         // When
         selectTile(row = 4, column = 5)
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "water" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "water" } }), apis.terrainApi.searchTerrains())
         battlefieldView.updatedTerrains.shouldBeEmpty()
     }
 
@@ -224,7 +226,7 @@ class WorldBuilderPresenterTest {
         menuView.delegate!!.undoSelected()
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } }), apis.terrainApi.searchTerrains())
         menuView.displayedHistory shouldBe (false to true)
     }
 
@@ -239,7 +241,7 @@ class WorldBuilderPresenterTest {
         menuView.delegate!!.redoSelected()
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(4) { List(2) { "sand" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(4) { List(2) { "sand" } }), apis.terrainApi.searchTerrains())
         resizeView.displayedSize shouldBe (4 to 2)
         menuView.displayedHistory shouldBe (true to false)
     }
@@ -267,7 +269,7 @@ class WorldBuilderPresenterTest {
         battlefieldView.delegate!!.fingersTapped(2)
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(16) { List(16) { "sand" } }), apis.terrainApi.searchTerrains())
         menuView.displayedHistory shouldBe (false to true)
         infoView.infos.shouldContainExactly("Undo")
     }
@@ -283,7 +285,7 @@ class WorldBuilderPresenterTest {
         battlefieldView.delegate!!.fingersTapped(3)
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(4) { List(2) { "sand" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(4) { List(2) { "sand" } }), apis.terrainApi.searchTerrains())
         menuView.displayedHistory shouldBe (true to false)
         infoView.infos.shouldContainExactly("Undo", "Redo")
     }
@@ -350,7 +352,7 @@ class WorldBuilderPresenterTest {
         resizeView.delegate!!.sizeChanged(rows = 24, columns = 8)
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(24) { List(8) { "sand" } }))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(List(24) { List(8) { "sand" } }), apis.terrainApi.searchTerrains())
         infoView.displayedSize shouldBe (24 to 8)
         resizeView.displayedSize shouldBe (24 to 8)
     }
@@ -492,7 +494,7 @@ class WorldBuilderPresenterTest {
         // When
         importFile(worldFile(tiles))
         // Then
-        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(tiles))
+        battlefieldView.displayedBattlefields.last() shouldBe BattlefieldMapper.terrain(apis.battlefieldApi.previewBattlefield(tiles), apis.terrainApi.searchTerrains())
         infoView.displayedSize shouldBe (2 to 3)
         resizeView.displayedSize shouldBe (2 to 3)
         infoView.infos.shouldContainExactly("World imported")

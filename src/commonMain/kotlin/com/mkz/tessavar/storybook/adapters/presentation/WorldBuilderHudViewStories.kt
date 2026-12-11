@@ -105,7 +105,7 @@ object WorldBuilderHudViewStories : StoryBinding {
         val battlefieldView = BattlefieldView(context.resourcesLoader)
         val terrains =
             context.terrainIds().map { terrainId ->
-                WorldBuilderHudView.TerrainOption(terrainId = terrainId, bitmap = battlefieldView.terrainTileBitmap(terrainId, terrainTransition = null))
+                WorldBuilderHudView.TerrainOption(terrainId = terrainId, bitmap = battlefieldView.terrainTileBitmap(terrainId))
             }
         return WorldBuilderHudView(context.messages).apply {
             displayToolIcons(WorldBuilderHudView.toolIcons(context.resourcesLoader))

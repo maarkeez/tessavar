@@ -202,6 +202,7 @@ class GameScene(
                 partyApi,
                 npcApi,
                 lootDropApi,
+                terrainApi,
                 timeline,
                 eventBus,
             )

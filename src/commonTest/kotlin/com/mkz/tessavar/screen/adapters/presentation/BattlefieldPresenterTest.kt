@@ -148,6 +148,7 @@ class BattlefieldPresenterTest {
             partyApi = apis.partyApi,
             npcApi = apis.npcApi,
             lootDropApi = apis.lootDropApi,
+            terrainApi = apis.terrainApi,
             timeline = timeline,
             eventBus = eventBus,
         )
@@ -175,7 +176,7 @@ class BattlefieldPresenterTest {
         // When
         battlefieldPresenter.displayBattlefield()
         // Then
-        battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.searchBattlefield()!!))
+        battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.searchBattlefield()!!, apis.terrainApi.searchTerrains()))
     }
 
     @Test
@@ -185,7 +186,7 @@ class BattlefieldPresenterTest {
         // When
         eventBus.dispatch()
         // Then
-        battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.searchBattlefield()!!))
+        battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.searchBattlefield()!!, apis.terrainApi.searchTerrains()))
     }
 
     @Test
@@ -352,6 +353,7 @@ class BattlefieldPresenterTest {
         partyApi = apis.partyApi,
         npcApi = apis.npcApi,
         lootDropApi = apis.lootDropApi,
+        terrainApi = apis.terrainApi,
         timeline = timeline,
         eventBus = apis.eventBus,
     )
