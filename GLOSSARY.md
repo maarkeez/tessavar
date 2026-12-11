@@ -298,10 +298,6 @@ _Avoid_: Coordinates
 Said of two tiles sharing a side: north, east, south or west, never diagonally.
 _Avoid_: Next to, neighbour, nearby
 
-**Terrain transition**:
-The border drawn on a tile where its terrain meets a different terrain on an adjacent tile.
-_Avoid_: Border, edge
-
 **Terrain effect**:
 The effects a terrain has on the occupant standing on it.
 
@@ -318,7 +314,7 @@ _Avoid_: Update occupancy
 Said of a tile with an occupant.
 
 **Occupiable**:
-Said of a tile an occupant can stand on, given its terrain and the terrains around it.
+Said of a tile whose terrain can be occupied.
 _Avoid_: Walkable
 
 **Vacant**:
@@ -1111,6 +1107,13 @@ Where and at what size the game screen draws what the camera shows.
 **Building piece**:
 The part of a building's image drawn on one of its tiles.
 
+**Terrain piece**:
+The part of a terrain's image drawn where four tiles meet.
+
+**Terrain transition**:
+The border drawn between two adjacent tiles of different terrains, by the terrain with the higher draw order.
+_Avoid_: Border, edge
+
 **Banner**:
 The line at the top of the game screen telling whether the party is exploring, or the round and player turn of a battle,
 and announcing a battle, its end and the game over.
@@ -1383,6 +1386,10 @@ _Avoid_: Ground, tile type, floor
 **Can be occupied**:
 Said of a terrain an occupant can stand on, unlike void.
 _Avoid_: Occupiable, walkable
+
+**Draw order**:
+Where two terrains meet, which one draws the terrain transition over the other: the one with the higher draw order.
+_Avoid_: Layer, priority, z-index
 
 #### Terrain effects
 
