@@ -1,2 +1,3 @@
 canBeOccupied = true
+drawOrder = 2
 effectIds = ["lava-damage", "burn"]

@@ -7,6 +7,7 @@ import kotlin.jvm.JvmInline
 data class Terrain private constructor(
     private val id: Id,
     private val canBeOccupied: CanBeOccupied,
+    private val drawOrder: DrawOrder,
     private val transitionsTo: TransitionsTo,
     private val effectIds: EffectIds,
     private val events: Set<TerrainEvent>,
@@ -16,6 +17,7 @@ data class Terrain private constructor(
             Terrain(
                 Id(terrain.id),
                 CanBeOccupied(terrain.canBeOccupied),
+                DrawOrder(terrain.drawOrder),
                 TransitionsTo(terrain.transitionsTo),
                 EffectIds(terrain.effectIds),
                 setOf(TerrainCreated(terrainId = terrain.id)),
@@ -28,6 +30,7 @@ data class Terrain private constructor(
         Dto(
             id = id.value,
             canBeOccupied = canBeOccupied.value,
+            drawOrder = drawOrder.value,
             transitionsTo = transitionsTo.value,
             effectIds = effectIds.value,
         )
@@ -42,6 +45,10 @@ data class Terrain private constructor(
         val value: Boolean,
     )
 
+    @JvmInline private value class DrawOrder(
+        val value: Int,
+    )
+
     @JvmInline private value class TransitionsTo(
         val value: Set<String>,
     )
@@ -53,6 +60,7 @@ data class Terrain private constructor(
     data class Dto(
         val id: String,
         val canBeOccupied: Boolean,
+        val drawOrder: Int,
         val transitionsTo: Set<String>,
         val effectIds: List<String>,
     )

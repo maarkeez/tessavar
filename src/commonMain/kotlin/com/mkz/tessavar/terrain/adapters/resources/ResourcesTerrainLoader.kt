@@ -3,6 +3,7 @@ package com.mkz.tessavar.terrain.adapters.resources
 import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import com.mkz.tessavar.shared.adapters.toml.readTomlFiles
 import com.mkz.tessavar.terrain.domain.Terrain
+import com.mkz.tessavar.terrain.domain.TerrainError.TerrainDrawOrderNotUnique
 import com.mkz.tessavar.terrain.domain.TerrainError.TerrainNotFound
 import com.mkz.tessavar.terrain.usecases.services.TerrainLoader
 import korlibs.io.file.VfsFile
@@ -24,6 +25,11 @@ class ResourcesTerrainLoader(
         referencedTerrainIds.forEach { terrainId ->
             if (!terrainDefinitions.containsKey(terrainId)) throw TerrainNotFound(terrainId)
         }
+        terrainDefinitions.entries
+            .groupBy({ (_, definition) -> definition.drawOrder }, { (terrainId, _) -> terrainId })
+            .entries
+            .firstOrNull { (_, terrainIds) -> terrainIds.size > 1 }
+            ?.let { (drawOrder, terrainIds) -> throw TerrainDrawOrderNotUnique(drawOrder, terrainIds.sorted()) }
         return terrainDefinitions
             .entries
             .sortedBy { it.key }
@@ -31,6 +37,7 @@ class ResourcesTerrainLoader(
                 Terrain.Dto(
                     id = terrainId,
                     canBeOccupied = definition.canBeOccupied,
+                    drawOrder = definition.drawOrder,
                     transitionsTo = transitionsTo(terrainId),
                     effectIds = definition.effectIds,
                 )
@@ -71,6 +78,7 @@ class ResourcesTerrainLoader(
     @Serializable
     data class TerrainDefinition(
         val canBeOccupied: Boolean,
+        val drawOrder: Int,
         val effectIds: List<String> = emptyList(),
     )
 

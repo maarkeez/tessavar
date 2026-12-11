@@ -1,6 +1,7 @@
 package com.mkz.tessavar.terrain.adapters.resources
 
 import com.mkz.tessavar.terrain.domain.Terrain
+import com.mkz.tessavar.terrain.domain.TerrainError.TerrainDrawOrderNotUnique
 import com.mkz.tessavar.terrain.domain.TerrainError.TerrainNotFound
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -23,8 +24,8 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
-                    "terrain/void.toml" to "canBeOccupied = false",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
                 )["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             // When
@@ -51,13 +52,13 @@ class ResourcesTerrainLoaderTest {
     fun `LoadTerrains should return the terrain when a definition exists`() =
         runTest {
             // Given
-            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true")["terrain"]
+            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3")["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             loader.initResources()
             // When
             val terrains = loader.loadTerrains()
             // Then
-            terrains.shouldContainExactly(Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = setOf("sand"), effectIds = emptyList()))
+            terrains.shouldContainExactly(Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = setOf("sand"), effectIds = emptyList()))
         }
 
     @Test
@@ -66,9 +67,9 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
-                    "terrain/void.toml" to "canBeOccupied = false",
-                    "terrain/forest.toml" to "canBeOccupied = true",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
+                    "terrain/forest.toml" to "canBeOccupied = true\ndrawOrder = 4",
                 )["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             loader.initResources()
@@ -86,8 +87,8 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
-                    "terrain/void.toml" to "canBeOccupied = false",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
                     "terrain/transitions/sand_to_void.png" to "png",
                 )["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
@@ -103,7 +104,7 @@ class ResourcesTerrainLoaderTest {
     fun `LoadTerrains should give a terrain a transition to itself when it is loaded`() =
         runTest {
             // Given
-            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true")["terrain"]
+            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3")["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             loader.initResources()
             // When
@@ -118,9 +119,9 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
-                    "terrain/void.toml" to "canBeOccupied = false",
-                    "terrain/forest.toml" to "canBeOccupied = true",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
+                    "terrain/forest.toml" to "canBeOccupied = true\ndrawOrder = 4",
                     "terrain/transitions/sand_to_void.png" to "png",
                     "terrain/transitions/sand_to_forest.png" to "png",
                 )["terrain"]
@@ -139,7 +140,7 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
                     "terrain/transitions/sand_to_void.png" to "png",
                 )["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
@@ -157,7 +158,7 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
                     "terrain/transitions/sand.png" to "png",
                     "terrain/transitions/sand_to.png" to "png",
                     "terrain/transitions/_to_void.png" to "png",
@@ -178,7 +179,7 @@ class ResourcesTerrainLoaderTest {
             // Given
             val terrainRoot =
                 MemoryVfsMix(
-                    "terrain/sand.toml" to "canBeOccupied = true",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
                     "terrain/void.png" to "png",
                 )["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
@@ -193,7 +194,7 @@ class ResourcesTerrainLoaderTest {
     fun `Loader should read the effect ids of lava in order`() =
         runTest {
             // Given
-            val terrainRoot = MemoryVfsMix("terrain/lava.toml" to "canBeOccupied = true\neffectIds = [\"lava-damage\", \"burn\"]")["terrain"]
+            val terrainRoot = MemoryVfsMix("terrain/lava.toml" to "canBeOccupied = true\ndrawOrder = 2\neffectIds = [\"lava-damage\", \"burn\"]")["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             loader.initResources()
             // When
@@ -206,7 +207,7 @@ class ResourcesTerrainLoaderTest {
     fun `LoadTerrains should load no effect ids when the terrain definition does not contain any`() =
         runTest {
             // Given
-            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true")["terrain"]
+            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3")["terrain"]
             val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
             loader.initResources()
             // When
@@ -230,5 +231,54 @@ class ResourcesTerrainLoaderTest {
                 terrainIds.shouldContainAll(terrain.transitionsTo)
                 terrain.transitionsTo.shouldContain(terrain.id)
             }
+        }
+
+    @Test
+    fun `LoadTerrains should give each terrain its draw order when it is loaded`() =
+        runTest {
+            // Given
+            val terrainRoot =
+                MemoryVfsMix(
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
+                )["terrain"]
+            val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
+            loader.initResources()
+            // When
+            val terrains = loader.loadTerrains()
+            // Then
+            terrains.associate { terrain -> terrain.id to terrain.drawOrder } shouldBe mapOf("sand" to 3, "void" to 0)
+        }
+
+    @Test
+    fun `LoadTerrains should fail when two terrains share a draw order`() =
+        runTest {
+            // Given
+            val terrainRoot =
+                MemoryVfsMix(
+                    "terrain/grass.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/sand.toml" to "canBeOccupied = true\ndrawOrder = 3",
+                    "terrain/void.toml" to "canBeOccupied = false\ndrawOrder = 0",
+                )["terrain"]
+            val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
+            loader.initResources()
+            // When
+            val result = runCatching { loader.loadTerrains() }
+            // Then
+            val error = result.exceptionOrNull().shouldBeInstanceOf<TerrainDrawOrderNotUnique>()
+            error.drawOrder shouldBe 3
+            error.terrainIds.shouldContainExactly("grass", "sand")
+        }
+
+    @Test
+    fun `LoadTerrains should fail when a terrain has no draw order`() =
+        runTest {
+            // Given
+            val terrainRoot = MemoryVfsMix("terrain/sand.toml" to "canBeOccupied = true")["terrain"]
+            val loader = ResourcesTerrainLoader(terrainRoot = terrainRoot)
+            // When
+            val result = runCatching { loader.initResources() }
+            // Then
+            result.exceptionOrNull().shouldBeInstanceOf<IllegalStateException>()
         }
 }

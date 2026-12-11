@@ -26,8 +26,8 @@ class InitialiseTerrainsTest {
                 FakeTerrainLoader(
                     terrains =
                         listOf(
-                            Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = setOf("sand", "void"), effectIds = emptyList()),
-                            Terrain.Dto(id = "void", canBeOccupied = false, transitionsTo = setOf("void", "sand"), effectIds = emptyList()),
+                            Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = setOf("sand", "void"), effectIds = emptyList()),
+                            Terrain.Dto(id = "void", canBeOccupied = false, drawOrder = 0, transitionsTo = setOf("void", "sand"), effectIds = emptyList()),
                         ),
                 ),
                 terrainRepository,
@@ -36,8 +36,8 @@ class InitialiseTerrainsTest {
         // When
         initialiseTerrains()
         // Then
-        terrainRepository.searchById("sand")?.toDto() shouldBe Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = setOf("sand", "void"), effectIds = emptyList())
-        terrainRepository.searchById("void")?.toDto() shouldBe Terrain.Dto(id = "void", canBeOccupied = false, transitionsTo = setOf("void", "sand"), effectIds = emptyList())
+        terrainRepository.searchById("sand")?.toDto() shouldBe Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = setOf("sand", "void"), effectIds = emptyList())
+        terrainRepository.searchById("void")?.toDto() shouldBe Terrain.Dto(id = "void", canBeOccupied = false, drawOrder = 0, transitionsTo = setOf("void", "sand"), effectIds = emptyList())
     }
 
     @Test
@@ -48,8 +48,8 @@ class InitialiseTerrainsTest {
                 FakeTerrainLoader(
                     terrains =
                         listOf(
-                            Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = emptySet(), effectIds = emptyList()),
-                            Terrain.Dto(id = "void", canBeOccupied = false, transitionsTo = emptySet(), effectIds = emptyList()),
+                            Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = emptySet(), effectIds = emptyList()),
+                            Terrain.Dto(id = "void", canBeOccupied = false, drawOrder = 0, transitionsTo = emptySet(), effectIds = emptyList()),
                         ),
                 ),
                 terrainRepository,
@@ -69,7 +69,11 @@ class InitialiseTerrainsTest {
         // Given
         terrainRepository.create(terrainThatCanBeOccupied(id = "sand"))
         val initialiseTerrains =
-            InitialiseTerrains(FakeTerrainLoader(terrains = listOf(Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = emptySet(), effectIds = emptyList()))), terrainRepository, eventBus)
+            InitialiseTerrains(
+                FakeTerrainLoader(terrains = listOf(Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = emptySet(), effectIds = emptyList()))),
+                terrainRepository,
+                eventBus,
+            )
         // When
         val result = runCatching { initialiseTerrains() }
         // Then

@@ -46,8 +46,8 @@ class TerrainEffectAcceptanceTest {
             eventBus,
             StubTerrainLoader(
                 listOf(
-                    Terrain.Dto(id = "sand", canBeOccupied = true, transitionsTo = setOf("forest"), effectIds = listOf(terrainEffectId, burnEffectId)),
-                    Terrain.Dto(id = "forest", canBeOccupied = true, transitionsTo = setOf("sand"), effectIds = emptyList()),
+                    Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = setOf("forest"), effectIds = listOf(terrainEffectId, burnEffectId)),
+                    Terrain.Dto(id = "forest", canBeOccupied = true, drawOrder = 4, transitionsTo = setOf("sand"), effectIds = emptyList()),
                 ),
             ),
         )

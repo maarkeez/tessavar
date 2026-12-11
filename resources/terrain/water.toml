@@ -1,2 +1,3 @@
 canBeOccupied = true
+drawOrder = 1
 effectIds = ["soak"]

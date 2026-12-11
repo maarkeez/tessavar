@@ -8,4 +8,9 @@ sealed class TerrainError(
     class TerrainNotFound(
         val terrainId: String,
     ) : TerrainError(message = "Terrain '$terrainId' not found")
+
+    class TerrainDrawOrderNotUnique(
+        val drawOrder: Int,
+        val terrainIds: List<String>,
+    ) : TerrainError(message = "Terrains ${terrainIds.joinToString()} share the draw order $drawOrder")
 }
