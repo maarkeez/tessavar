@@ -1,7 +1,6 @@
 package com.mkz.tessavar.worldBuilder.usecases.commands
 
 import com.mkz.tessavar.shared.domain.EventBus
-import com.mkz.tessavar.terrain.usecases.queries.HasTerrainTransition
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
 import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderError.WorldNotCreated
@@ -14,7 +13,6 @@ class ImportWorld(
     private val worldFileCodec: WorldFileCodec,
     private val catalog: Catalog,
     private val searchTerrainById: SearchTerrainById,
-    private val hasTerrainTransition: HasTerrainTransition,
     private val eventBus: EventBus,
 ) {
     operator fun invoke(text: String) {
@@ -27,9 +25,6 @@ class ImportWorld(
                     currentVersion = World.CURRENT_VERSION,
                     catalog = catalog.loadCatalog(),
                     isKnownTerrain = { terrainId -> searchTerrainById(terrainId) != null },
-                    canBeAdjacent = { terrainId, adjacentTerrainId ->
-                        hasTerrainTransition(terrainId, adjacentTerrainId) || hasTerrainTransition(adjacentTerrainId, terrainId)
-                    },
                     isOccupiable = { terrainId -> searchTerrainById(terrainId)?.canBeOccupied == true },
                 ).pullEvents()
         worldBuilderRepository.save(importedWorldBuilder)

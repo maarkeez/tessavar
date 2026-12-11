@@ -44,7 +44,7 @@ class PlaceNpcTest {
             WorldBuilder
                 .create()
                 .selectTerrain("void")
-                .fill(row = 0, column = 0, canBeAdjacent = { _, _ -> true }, isOccupiable = { true })
+                .fill(row = 0, column = 0, isOccupiable = { true })
                 .pullEvents()
                 .second
         worldBuilderRepository.save(voidWorld)

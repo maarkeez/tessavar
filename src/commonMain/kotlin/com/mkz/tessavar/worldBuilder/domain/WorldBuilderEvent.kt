@@ -53,7 +53,6 @@ sealed interface WorldBuilderEvent : DomainEvent {
     data class WorldImportRejected(
         val reason: Reason,
         val terrainId: String? = null,
-        val adjacentTerrainId: String? = null,
         val occupantId: String? = null,
     ) : WorldBuilderEvent {
         enum class Reason {
@@ -61,7 +60,6 @@ sealed interface WorldBuilderEvent : DomainEvent {
             OTHER_WORLD_VERSION,
             SIZE_OUT_OF_RANGE,
             UNKNOWN_TERRAIN,
-            FORBIDDEN_ADJACENT_TERRAINS,
             UNKNOWN_OCCUPANT,
             DUPLICATE_OCCUPANT,
             MISPLACED_OCCUPANT,
@@ -83,7 +81,6 @@ sealed interface WorldBuilderEvent : DomainEvent {
         enum class Reason {
             OUT_OF_WORLD,
             NOT_OCCUPIABLE,
-            CORNERED,
             NOT_VACANT,
         }
     }
@@ -103,13 +100,6 @@ sealed interface WorldBuilderEvent : DomainEvent {
         val row: Int,
         val column: Int,
         val terrainId: String,
-    ) : WorldBuilderEvent
-
-    data class TilePaintRejected(
-        val row: Int,
-        val column: Int,
-        val terrainId: String,
-        val adjacentTerrainId: String,
     ) : WorldBuilderEvent
 
     data class QuestAdded(

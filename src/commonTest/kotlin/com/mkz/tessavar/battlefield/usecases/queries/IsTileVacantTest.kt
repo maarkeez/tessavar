@@ -2,7 +2,6 @@ package com.mkz.tessavar.battlefield.usecases.queries
 
 import com.mkz.tessavar.battlefield.adapters.storage.InMemoryBattlefieldRepository
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
-import com.mkz.tessavar.battlefield.domain.BattlefieldMother.terrainTransitionRule
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import kotlin.test.Test
@@ -62,7 +61,6 @@ class IsTileVacantTest {
                         listOf("void", "sand"),
                         listOf("sand", "sand"),
                     ),
-                terrainTransitionRules = setOf(terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
             ),
         )
         // When
@@ -88,7 +86,7 @@ class IsTileVacantTest {
     }
 
     @Test
-    fun `should return false when the terrain transition leaves the tile not occupiable`() {
+    fun `should return true when the tile terrain can be occupied and void is on two adjacent sides`() {
         // Given
         battlefieldRepository.create(
             battlefield(
@@ -99,12 +97,11 @@ class IsTileVacantTest {
                         listOf("void", "void"),
                         listOf("sand", "void"),
                     ),
-                terrainTransitionRules = setOf(terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
             ),
         )
         // When
         val result = isTileVacant(1, 0)
         // Then
-        result.shouldBeFalse()
+        result.shouldBeTrue()
     }
 }

@@ -23,7 +23,7 @@ class WorldBuilderPresenterTest {
         SubdomainApis(
             terrains =
                 listOf(
-                    terrainThatCanBeOccupied(id = "sand", transitionsTo = setOf("lava", "water")).toDto(),
+                    terrainThatCanBeOccupied(id = "sand").toDto(),
                     terrainThatCanNotBeOccupied(id = "lava").toDto(),
                     terrainThatCanBeOccupied(id = "water").toDto(),
                 ),
@@ -183,21 +183,6 @@ class WorldBuilderPresenterTest {
     }
 
     @Test
-    fun `TilePaintRejected should display why and keep the area when the fill would put a terrain next to one it can not be`() {
-        // Given
-        givenWorldCreated()
-        selectTerrain("lava")
-        selectTile(row = 2, column = 3)
-        selectTerrain("water")
-        selectTool(WorldBuilderHudView.Tool.FILL)
-        // When
-        selectTile(row = 0, column = 0)
-        // Then
-        infoView.errors.shouldContainExactly("Water can not be next to Lava")
-        battlefieldView.displayedBattlefields.shouldHaveSize(1)
-    }
-
-    @Test
     fun `WorldOpened should display nothing to undo or redo when a new world is opened`() {
         // When
         givenWorldCreated()
@@ -328,20 +313,6 @@ class WorldBuilderPresenterTest {
         // Then
         infoView.infos.shouldBeEmpty()
         menuView.displayedHistory shouldBe (true to false)
-    }
-
-    @Test
-    fun `TilePaintRejected should display why and keep the tile when the terrain can not be next to an adjacent tile`() {
-        // Given
-        givenWorldCreated()
-        selectTerrain("lava")
-        selectTile(row = 2, column = 3)
-        selectTerrain("water")
-        // When
-        selectTile(row = 2, column = 4)
-        // Then
-        infoView.errors.shouldContainExactly("Water can not be next to Lava")
-        battlefieldView.updatedTerrains.shouldHaveSize(1)
     }
 
     @Test
@@ -565,16 +536,6 @@ class WorldBuilderPresenterTest {
     }
 
     @Test
-    fun `Import should display the terrains when two adjacent tiles of the world in the file can not be next to each other`() {
-        // Given
-        givenWorldCreated()
-        // When
-        importFile(worldFile(listOf(listOf("water", "lava"))))
-        // Then
-        infoView.errors.shouldContainExactly("Water can not be next to Lava")
-    }
-
-    @Test
     fun `Import should display why when the world in the file is of another world version`() {
         // Given
         givenWorldCreated()
@@ -718,7 +679,7 @@ class WorldBuilderPresenterTest {
         // When
         selectTile(row = 3, column = 4)
         // Then
-        infoView.errors.last() shouldBe "Something stands on or next to this tile: Lava would leave it nowhere to stand"
+        infoView.errors.last() shouldBe "Something stands on this tile: Lava would leave it nowhere to stand"
     }
 
     @Test

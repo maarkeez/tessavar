@@ -6,7 +6,6 @@ import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
 import com.mkz.tessavar.terrain.adapters.storage.InMemoryTerrainRepository
 import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanBeOccupied
 import com.mkz.tessavar.terrain.domain.TerrainMother.terrainThatCanNotBeOccupied
-import com.mkz.tessavar.terrain.usecases.queries.HasTerrainTransition
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
 import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.resources.ResourcesCatalog
@@ -31,9 +30,9 @@ class ImportWorldTest {
 
     private val terrainRepository =
         InMemoryTerrainRepository().apply {
-            create(terrainThatCanBeOccupied(id = "sand", transitionsTo = setOf("sand", "lava", "water")))
-            create(terrainThatCanNotBeOccupied(id = "lava", transitionsTo = setOf("lava")))
-            create(terrainThatCanBeOccupied(id = "water", transitionsTo = setOf("water")))
+            create(terrainThatCanBeOccupied(id = "sand"))
+            create(terrainThatCanNotBeOccupied(id = "lava"))
+            create(terrainThatCanBeOccupied(id = "water"))
         }
     private val codec = WorldFileCodecMother.codec()
     private val importWorld =
@@ -42,7 +41,6 @@ class ImportWorldTest {
             codec,
             FakeCatalog(),
             SearchTerrainById(terrainRepository),
-            HasTerrainTransition(terrainRepository),
             eventBus,
         )
 
@@ -87,16 +85,6 @@ class ImportWorldTest {
     }
 
     @Test
-    fun `should reject the import when neither of two adjacent terrains has a transition to the other`() {
-        // Given
-        givenWorldCreated()
-        // When
-        importWorld(exported(listOf(listOf("water", "lava"))))
-        // Then
-        eventBus.shouldHavePublishedEvents(WorldImportRejected(reason = Reason.FORBIDDEN_ADJACENT_TERRAINS, terrainId = "water", adjacentTerrainId = "lava"))
-    }
-
-    @Test
     fun `ImportWorld should reject a world file when its world version is not 2`() {
         // Given
         givenWorldCreated()
@@ -118,8 +106,8 @@ class ImportWorldTest {
                     .tiles
                     .flatten()
                     .toSet()
-            val everyTerrain = InMemoryTerrainRepository().apply { terrainIds.forEach { terrainId -> create(terrainThatCanBeOccupied(id = terrainId, transitionsTo = terrainIds)) } }
-            val lenientImport = ImportWorld(worldBuilderRepository, codec, ResourcesCatalog().apply { initResources() }, SearchTerrainById(everyTerrain), HasTerrainTransition(everyTerrain), eventBus)
+            val everyTerrain = InMemoryTerrainRepository().apply { terrainIds.forEach { terrainId -> create(terrainThatCanBeOccupied(id = terrainId)) } }
+            val lenientImport = ImportWorld(worldBuilderRepository, codec, ResourcesCatalog().apply { initResources() }, SearchTerrainById(everyTerrain), eventBus)
             // When
             lenientImport(campaign)
             // Then

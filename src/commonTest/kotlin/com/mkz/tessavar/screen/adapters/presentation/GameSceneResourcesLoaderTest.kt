@@ -73,7 +73,7 @@ class GameSceneResourcesLoaderTest {
             resourcesLoader.load()
             // Then
             resourcesLoader.bitmapOrNull("unit/hero.png").shouldNotBeNull()
-            resourcesLoader.bitmaps("terrain/transitions").shouldNotBeEmpty()
+            resourcesLoader.bitmaps("terrain").shouldNotBeEmpty()
         }
 
     @Test

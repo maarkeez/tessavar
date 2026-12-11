@@ -28,8 +28,8 @@ from PIL import Image, ImageDraw, ImageFont
 SHEET = 'art/drafts/reference.png'
 SPRITES = 'art/drafts/reference-sprites.csv'
 INDEX = 'docs/art/alttp-reference-index.png'
-GRASS = 'resources/terrain/transitions/sand_to_grass.png'
-GRASS_TILE = (480, 0, 512, 32)  # Tile 15 of the strip: plain grass.
+GRASS = 'resources/terrain/grass.png'
+GRASS_TILE = (480, 0, 512, 32)  # Terrain piece 15 of the sheet: plain grass.
 BESIDE = ['resources/unit/hero.png', 'resources/npc/alchemist.png']
 INK, MUTED, PAPER, MEASURE = (25, 25, 25), (90, 90, 90), (248, 248, 246), (200, 150, 0)
 PAD = 24

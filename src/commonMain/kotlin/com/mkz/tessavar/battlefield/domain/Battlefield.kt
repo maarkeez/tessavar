@@ -1,12 +1,9 @@
 package com.mkz.tessavar.battlefield.domain
 
 import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
-import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.TerrainTransitionDto
-import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.TerrainTransitionRuleDto
 import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.TileDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldError.TileIsOccupied
 import com.mkz.tessavar.battlefield.domain.BattlefieldError.TileNotFound
-import com.mkz.tessavar.battlefield.domain.BattlefieldError.TileTerrainTransitionNotAllowed
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.BattlefieldCreated
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.OccupantRemoved
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.TileOccupied
@@ -25,12 +22,11 @@ data class Battlefield private constructor(
             columns: Int,
             tiles: List<List<String>>,
             terrainCanBeOccupied: Map<String, Boolean>,
-            terrainTransitionRules: Set<TerrainTransitionRuleDto>,
         ): Battlefield =
             Battlefield(
                 rows = Rows(rows),
                 columns = Columns(columns),
-                tiles = Tiles.create(tiles, terrainCanBeOccupied, terrainTransitionRules),
+                tiles = Tiles.create(tiles, terrainCanBeOccupied),
                 events = setOf(BattlefieldCreated),
             )
     }
@@ -286,154 +282,16 @@ data class Battlefield private constructor(
             fun create(
                 tiles: List<List<String>>,
                 terrainCanBeOccupied: Map<String, Boolean>,
-                terrainTransitionRules: Set<TerrainTransitionRuleDto>,
-            ): Tiles {
-                validateTileTerrainTransitions(tiles, terrainTransitionRules)
-                val tiles =
+            ): Tiles =
+                Tiles(
                     tiles
                         .flatMapIndexed { rowIndex, row ->
                             row.mapIndexed { columnIndex, terrainId ->
                                 val position = Position(rowIndex, columnIndex)
-                                position to
-                                    Tile.create(
-                                        position = position,
-                                        terrainId = terrainId,
-                                        occupiable =
-                                            isOccupiable(
-                                                tiles = tiles,
-                                                terrainCanBeOccupied = terrainCanBeOccupied,
-                                                row = rowIndex,
-                                                column = columnIndex,
-                                                terrainId = terrainId,
-                                            ),
-                                        terrainTransition =
-                                            terrainTransition(
-                                                tiles = tiles,
-                                                terrainTransitionRules = terrainTransitionRules,
-                                                row = rowIndex,
-                                                column = columnIndex,
-                                            ),
-                                    )
+                                position to Tile.create(position = position, terrainId = terrainId, occupiable = terrainCanBeOccupied[terrainId] == true)
                             }
-                        }.toMap()
-                return Tiles(tiles)
-            }
-
-            private fun validateTileTerrainTransitions(
-                tiles: List<List<String>>,
-                terrainTransitionRules: Set<TerrainTransitionRuleDto>,
-            ) {
-                tiles.forEachIndexed { rowIndex, row ->
-                    row.forEachIndexed { columnIndex, terrainId ->
-                        adjacentTerrainIds(tiles, rowIndex, columnIndex).forEach { adjacentTerrainId ->
-                            if (terrainId == adjacentTerrainId) return@forEach
-                            if (!hasTerrainTransition(terrainTransitionRules, terrainId, adjacentTerrainId)) {
-                                throw TileTerrainTransitionNotAllowed(terrainId, adjacentTerrainId)
-                            }
-                        }
-                    }
-                }
-            }
-
-            private fun hasTerrainTransition(
-                terrainTransitionRules: Set<TerrainTransitionRuleDto>,
-                terrainId: String,
-                adjacentTerrainId: String,
-            ): Boolean =
-                terrainTransitionRules.any { it.fromTerrainId == terrainId && it.toTerrainId == adjacentTerrainId } ||
-                    terrainTransitionRules.any { it.fromTerrainId == adjacentTerrainId && it.toTerrainId == terrainId }
-
-            private fun adjacentTerrainIds(
-                tiles: List<List<String>>,
-                rowIndex: Int,
-                columnIndex: Int,
-            ): List<String> =
-                listOfNotNull(
-                    tiles.getOrNull(rowIndex - 1)?.getOrNull(columnIndex),
-                    tiles.getOrNull(rowIndex)?.getOrNull(columnIndex + 1),
-                    tiles.getOrNull(rowIndex + 1)?.getOrNull(columnIndex),
-                    tiles.getOrNull(rowIndex)?.getOrNull(columnIndex - 1),
+                        }.toMap(),
                 )
-
-            private fun terrainTransition(
-                tiles: List<List<String>>,
-                terrainTransitionRules: Set<TerrainTransitionRuleDto>,
-                row: Int,
-                column: Int,
-            ): TerrainTransition? {
-                val terrainId = tiles[row][column]
-                val adjacentTerrainIds = adjacentTerrainIds(tiles, row, column).filter { it != terrainId }
-                val rule =
-                    terrainTransitionRules.firstOrNull { candidateRule ->
-                        candidateRule.fromTerrainId == terrainId && adjacentTerrainIds.contains(candidateRule.toTerrainId)
-                    } ?: return null
-                val targetTerrainId = rule.toTerrainId
-                var wangIndex = NO_TERRAIN_TRANSITION
-                if (hasAdjacentTerrain(tiles, targetTerrainId, row - 1, column)) wangIndex += NORTH_TERRAIN_TRANSITION_WEIGHT
-                if (hasAdjacentTerrain(tiles, targetTerrainId, row, column + 1)) wangIndex += EAST_TERRAIN_TRANSITION_WEIGHT
-                if (hasAdjacentTerrain(tiles, targetTerrainId, row + 1, column)) wangIndex += SOUTH_TERRAIN_TRANSITION_WEIGHT
-                if (hasAdjacentTerrain(tiles, targetTerrainId, row, column - 1)) wangIndex += WEST_TERRAIN_TRANSITION_WEIGHT
-                return TerrainTransition(terrainId, targetTerrainId, wangIndex)
-            }
-
-            private fun hasAdjacentTerrain(
-                tiles: List<List<String>>,
-                terrainId: String,
-                row: Int,
-                column: Int,
-            ): Boolean {
-                val adjacentTerrainId = tiles.getOrNull(row)?.getOrNull(column) ?: return false
-                return adjacentTerrainId == terrainId
-            }
-
-            private fun isOccupiable(
-                tiles: List<List<String>>,
-                terrainCanBeOccupied: Map<String, Boolean>,
-                row: Int,
-                column: Int,
-                terrainId: String,
-            ): Boolean {
-                if (terrainCanBeOccupied[terrainId] != true) return false
-                return OCCUPIABLE_TERRAIN_TRANSITION_WANG_INDICES.contains(
-                    terrainTransitionWangIndex(
-                        tiles = tiles,
-                        terrainCanBeOccupied = terrainCanBeOccupied,
-                        row = row,
-                        column = column,
-                    ),
-                )
-            }
-
-            private fun terrainTransitionWangIndex(
-                tiles: List<List<String>>,
-                terrainCanBeOccupied: Map<String, Boolean>,
-                row: Int,
-                column: Int,
-            ): Int {
-                var wangIndex = NO_TERRAIN_TRANSITION
-                if (hasNonOccupiableAdjacentTerrain(tiles, terrainCanBeOccupied, row - 1, column)) wangIndex += NORTH_TERRAIN_TRANSITION_WEIGHT
-                if (hasNonOccupiableAdjacentTerrain(tiles, terrainCanBeOccupied, row, column + 1)) wangIndex += EAST_TERRAIN_TRANSITION_WEIGHT
-                if (hasNonOccupiableAdjacentTerrain(tiles, terrainCanBeOccupied, row + 1, column)) wangIndex += SOUTH_TERRAIN_TRANSITION_WEIGHT
-                if (hasNonOccupiableAdjacentTerrain(tiles, terrainCanBeOccupied, row, column - 1)) wangIndex += WEST_TERRAIN_TRANSITION_WEIGHT
-                return wangIndex
-            }
-
-            private fun hasNonOccupiableAdjacentTerrain(
-                tiles: List<List<String>>,
-                terrainCanBeOccupied: Map<String, Boolean>,
-                row: Int,
-                column: Int,
-            ): Boolean {
-                val adjacentTerrainId = tiles.getOrNull(row)?.getOrNull(column) ?: return false
-                return terrainCanBeOccupied[adjacentTerrainId] != true
-            }
-
-            private const val NO_TERRAIN_TRANSITION = 0
-            private const val NORTH_TERRAIN_TRANSITION_WEIGHT = 1
-            private const val EAST_TERRAIN_TRANSITION_WEIGHT = 2
-            private const val SOUTH_TERRAIN_TRANSITION_WEIGHT = 4
-            private const val WEST_TERRAIN_TRANSITION_WEIGHT = 8
-            private val OCCUPIABLE_TERRAIN_TRANSITION_WANG_INDICES = setOf(0, 1, 2, 4, 5, 8, 10)
         }
 
         @ConsistentCopyVisibility
@@ -442,20 +300,17 @@ data class Battlefield private constructor(
             private val occupant: OccupantId?,
             private val terrainId: TerrainId,
             private val occupiable: Occupiable,
-            private val terrainTransition: TerrainTransition?,
         ) {
             companion object {
                 fun create(
                     position: Position,
                     terrainId: String,
                     occupiable: Boolean,
-                    terrainTransition: TerrainTransition?,
                 ) = Tile(
                     position = position,
                     occupant = null,
                     terrainId = TerrainId(terrainId),
                     occupiable = Occupiable(occupiable),
-                    terrainTransition = terrainTransition,
                 )
             }
 
@@ -483,20 +338,6 @@ data class Battlefield private constructor(
                 TileDto(
                     occupantId = occupant?.value,
                     terrainId = terrainId.value,
-                    terrainTransition = terrainTransition?.toDto(),
-                )
-        }
-
-        private data class TerrainTransition(
-            val fromTerrainId: String,
-            val toTerrainId: String,
-            val wangIndex: Int,
-        ) {
-            fun toDto() =
-                TerrainTransitionDto(
-                    fromTerrainId = fromTerrainId,
-                    toTerrainId = toTerrainId,
-                    wangIndex = wangIndex,
                 )
         }
 
@@ -528,13 +369,6 @@ data class Battlefield private constructor(
         data class TileDto(
             val occupantId: String?,
             val terrainId: String,
-            val terrainTransition: TerrainTransitionDto?,
-        )
-
-        data class TerrainTransitionDto(
-            val fromTerrainId: String,
-            val toTerrainId: String,
-            val wangIndex: Int,
         )
 
         data class PositionDto(
@@ -545,11 +379,6 @@ data class Battlefield private constructor(
         data class SizeDto(
             val rows: Int,
             val columns: Int,
-        )
-
-        data class TerrainTransitionRuleDto(
-            val fromTerrainId: String,
-            val toTerrainId: String,
         )
 
         data class OccupantDto(

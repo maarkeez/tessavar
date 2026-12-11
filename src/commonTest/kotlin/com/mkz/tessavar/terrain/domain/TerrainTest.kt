@@ -1,7 +1,5 @@
 package com.mkz.tessavar.terrain.domain
 
-import io.kotest.matchers.booleans.shouldBeFalse
-import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -15,7 +13,6 @@ class TerrainTest {
         val id = "sand"
         val canBeOccupied = true
         val drawOrder = 3
-        val transitionsTo = setOf("void")
         // When
         val terrain =
             Terrain.create(
@@ -23,12 +20,11 @@ class TerrainTest {
                     id = id,
                     canBeOccupied = canBeOccupied,
                     drawOrder = drawOrder,
-                    transitionsTo = transitionsTo,
                     effectIds = emptyList(),
                 ),
             )
         // Then
-        terrain.toDto() shouldBe Terrain.Dto(id = id, canBeOccupied = canBeOccupied, drawOrder = drawOrder, transitionsTo = transitionsTo, effectIds = emptyList())
+        terrain.toDto() shouldBe Terrain.Dto(id = id, canBeOccupied = canBeOccupied, drawOrder = drawOrder, effectIds = emptyList())
     }
 
     @Test
@@ -37,7 +33,7 @@ class TerrainTest {
         val id = "lava"
         val effectIds = listOf("lava-damage", "burn")
         // When
-        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, transitionsTo = emptySet(), effectIds = effectIds))
+        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, effectIds = effectIds))
         // Then
         terrain.toDto().effectIds.shouldContainExactly("lava-damage", "burn")
     }
@@ -47,7 +43,7 @@ class TerrainTest {
         // Given
         val id = "sand"
         // When
-        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, transitionsTo = emptySet(), effectIds = emptyList()))
+        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, effectIds = emptyList()))
         // Then
         terrain.toDto().effectIds.shouldBeEmpty()
     }
@@ -57,56 +53,26 @@ class TerrainTest {
         // Given
         val id = "sand"
         // When
-        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, transitionsTo = emptySet(), effectIds = emptyList()))
+        val terrain = Terrain.create(Terrain.Dto(id = id, canBeOccupied = true, drawOrder = 0, effectIds = emptyList()))
         val (events, _) = terrain.pullEvents()
         // Then
         events.shouldContainExactly(TerrainEvent.TerrainCreated(terrainId = id))
     }
 
     @Test
-    fun `HasTransitionTo should be true when the terrain has the transition`() {
-        // Given
-        val terrain = TerrainMother.terrainThatCanBeOccupied(id = "sand", drawOrder = 3, transitionsTo = setOf("void"))
-        // When
-        val hasTransition = terrain.hasTransitionTo("void")
-        // Then
-        hasTransition.shouldBeTrue()
-    }
-
-    @Test
-    fun `HasTransitionTo should be false when the terrain does not have the transition`() {
-        // Given
-        val terrain = TerrainMother.terrainThatCanBeOccupied(id = "sand", drawOrder = 3, transitionsTo = setOf("void"))
-        // When
-        val hasTransition = terrain.hasTransitionTo("forest")
-        // Then
-        hasTransition.shouldBeFalse()
-    }
-
-    @Test
-    fun `HasTransitionTo should be false when the terrain has no transitions`() {
-        // Given
-        val terrain = TerrainMother.terrainThatCanBeOccupied(id = "sand")
-        // When
-        val hasTransition = terrain.hasTransitionTo("void")
-        // Then
-        hasTransition.shouldBeFalse()
-    }
-
-    @Test
     fun `ToDto should expose the terrain data when converted to dto`() {
         // Given
-        val terrain = TerrainMother.terrainThatCanBeOccupied(id = "sand", drawOrder = 3, transitionsTo = setOf("void"))
+        val terrain = TerrainMother.terrainThatCanBeOccupied(id = "sand", drawOrder = 3)
         // When
         val dto = terrain.toDto()
         // Then
-        dto shouldBe Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, transitionsTo = setOf("void"), effectIds = emptyList())
+        dto shouldBe Terrain.Dto(id = "sand", canBeOccupied = true, drawOrder = 3, effectIds = emptyList())
     }
 
     @Test
     fun `ToDto should expose the effect id when the terrain has an effect assigned`() {
         // Given
-        val terrain = Terrain.create(Terrain.Dto(id = "swamp", canBeOccupied = true, drawOrder = 5, transitionsTo = emptySet(), effectIds = listOf("swamp-effect")))
+        val terrain = Terrain.create(Terrain.Dto(id = "swamp", canBeOccupied = true, drawOrder = 5, effectIds = listOf("swamp-effect")))
         // When
         val dto = terrain.toDto()
         // Then

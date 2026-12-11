@@ -118,7 +118,7 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
         }
 
     @Test
-    fun `should reject the tile and display why when the terrain can not be next to an adjacent tile`() =
+    fun `should paint water next to lava when the tile beside the lava is tapped`() =
         sharedViewsTest {
             // Given
             startWorldBuilder()
@@ -127,13 +127,11 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             clickPaletteTerrain(hudView, "lava")
             clickTile(battlefieldView, row = 2, column = 2)
             clickPaletteTerrain(hudView, "water")
-            val sandBitmap = battlefieldView.terrainBitmapAt(row = 2, column = 3)
             // When
             clickTile(battlefieldView, row = 2, column = 3)
             // Then
-            waitUntil { worldBuilderInfoView()!!.subtitleText() == "Water can not be next to Lava" }
-            worldBuilderInfoView()!!.subtitleText() shouldBe "Water can not be next to Lava"
-            battlefieldView.terrainBitmapAt(row = 2, column = 3) shouldBe sandBitmap
+            waitUntil { battlefieldView()!!.terrainIdsAt(row = 2, column = 3) == setOf("water", "lava", "sand") }
+            battlefieldView()!!.terrainIdsAt(row = 2, column = 3) shouldBe setOf("water", "lava", "sand")
         }
 
     @Test

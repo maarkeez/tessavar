@@ -19,7 +19,7 @@ class NativeStorageWorldBuilderRepositoryTest {
         WorldBuilder
             .create()
             .selectTerrain("lava")
-            .paint(row = 0, column = 1, canBeAdjacent = { _, _ -> true }, isOccupiable = { true })
+            .paint(row = 0, column = 1, isOccupiable = { true })
             .resize(rows = 2, columns = 3)
             .pullEvents()
             .second

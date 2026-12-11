@@ -5,6 +5,7 @@ import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.maps.shouldHaveSize
@@ -28,7 +29,6 @@ class BattlefieldTest {
                     columns = columns,
                     tiles = tiles,
                     terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles),
                 )
         // Then
         val battlefieldDto = createdBattlefield.toDto()
@@ -49,7 +49,6 @@ class BattlefieldTest {
                     columns = 3,
                     tiles = tiles,
                     terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles),
                 )
         // Then
         val (events, _) = createdBattlefield.pullEvents()
@@ -57,145 +56,23 @@ class BattlefieldTest {
     }
 
     @Test
-    fun `Create should store the terrain transition on the tile when the tile terrain has a transition rule and is adjacent to the target terrain`() {
+    fun `Create should create the battlefield when two adjacent tiles have any two terrains`() {
         // Given
-        val tiles = listOf(listOf("void", "sand"))
+        val tiles = listOf(listOf("grass", "water"), listOf("lava", "void"))
         // When
         val createdBattlefield =
             Battlefield
                 .create(
-                    rows = 1,
+                    rows = 2,
                     columns = 2,
                     tiles = tiles,
                     terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
                 )
         // Then
-        val sandTile = createdBattlefield.toDto().tiles.getValue(Battlefield.Dto.PositionDto(row = 0, column = 1))
-        sandTile.terrainTransition shouldBe Battlefield.Dto.TerrainTransitionDto(fromTerrainId = "sand", toTerrainId = "void", wangIndex = 8)
-    }
-
-    @Test
-    fun `Create should store the terrain transition wang index with the target terrain sides when the tile is adjacent to the target terrain on multiple sides`() {
-        // Given
-        val tiles =
-            listOf(
-                listOf("void", "void", "sand"),
-                listOf("void", "sand", "sand"),
-                listOf("sand", "sand", "sand"),
-            )
-        // When
-        val createdBattlefield =
-            Battlefield
-                .create(
-                    rows = 3,
-                    columns = 3,
-                    tiles = tiles,
-                    terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
-                )
-        // Then
-        val sandTile = createdBattlefield.toDto().tiles.getValue(Battlefield.Dto.PositionDto(row = 1, column = 1))
-        sandTile.terrainTransition?.wangIndex shouldBe 9
-    }
-
-    @Test
-    fun `Create should store the terrain transition to the adjacent target terrain when the tile terrain has multiple transition rules`() {
-        // Given
-        val tiles = listOf(listOf("grass", "sand"))
-        // When
-        val createdBattlefield =
-            Battlefield
-                .create(
-                    rows = 1,
-                    columns = 2,
-                    tiles = tiles,
-                    terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules =
-                        setOf(
-                            BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void"),
-                            BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "grass"),
-                        ),
-                )
-        // Then
-        val sandTile = createdBattlefield.toDto().tiles.getValue(Battlefield.Dto.PositionDto(row = 0, column = 1))
-        sandTile.terrainTransition shouldBe Battlefield.Dto.TerrainTransitionDto(fromTerrainId = "sand", toTerrainId = "grass", wangIndex = 8)
-    }
-
-    @Test
-    fun `Create should store no terrain transition on the tile when the tile is not adjacent to the target terrain`() {
-        // Given
-        val tiles = listOf(listOf("sand", "sand"))
-        // When
-        val createdBattlefield =
-            Battlefield
-                .create(
-                    rows = 1,
-                    columns = 2,
-                    tiles = tiles,
-                    terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
-                )
-        // Then
-        val sandTile = createdBattlefield.toDto().tiles.getValue(Battlefield.Dto.PositionDto(row = 0, column = 0))
-        sandTile.terrainTransition.shouldBeNull()
-    }
-
-    @Test
-    fun `Create should store no terrain transition on the tile when the tile terrain has no transition rule`() {
-        // Given
-        val tiles = listOf(listOf("void", "sand"))
-        // When
-        val createdBattlefield =
-            Battlefield
-                .create(
-                    rows = 1,
-                    columns = 2,
-                    tiles = tiles,
-                    terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
-                )
-        // Then
-        val voidTile = createdBattlefield.toDto().tiles.getValue(Battlefield.Dto.PositionDto(row = 0, column = 0))
-        voidTile.terrainTransition.shouldBeNull()
-    }
-
-    @Test
-    fun `Create should fail when the tile is adjacent to a different terrain and no transition rule exists`() {
-        // Given
-        val tiles = listOf(listOf("sand", "void"))
-        // When
-        val result =
-            runCatching {
-                Battlefield
-                    .create(
-                        rows = 1,
-                        columns = 2,
-                        tiles = tiles,
-                        terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                        terrainTransitionRules = emptySet(),
-                    )
-            }
-        // Then
-        result.exceptionOrNull().shouldBeTypeOf<BattlefieldError.TileTerrainTransitionNotAllowed>()
-    }
-
-    @Test
-    fun `Create should create the battlefield when the tile is adjacent to a different terrain and a transition rule exists in the reverse direction`() {
-        // Given
-        val tiles = listOf(listOf("sand", "void"))
-        // When
-        val createdBattlefield =
-            Battlefield
-                .create(
-                    rows = 1,
-                    columns = 2,
-                    tiles = tiles,
-                    terrainCanBeOccupied = BattlefieldMother.terrainOccupancy(tiles),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "void", toTerrainId = "sand")),
-                )
-        // Then
-        createdBattlefield.toDto().tiles.shouldHaveSize(2)
+        createdBattlefield
+            .toDto()
+            .tiles.values
+            .map(Battlefield.Dto.TileDto::terrainId) shouldContainExactlyInAnyOrder listOf("grass", "water", "lava", "void")
     }
 
     @Test
@@ -407,7 +284,7 @@ class BattlefieldTest {
             )
         val battlefield =
             BattlefieldMother
-                .battlefield(rows = 2, columns = 2, tiles = tiles, terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles))
+                .battlefield(rows = 2, columns = 2, tiles = tiles)
         // When
         val result = battlefield.isVacant(row = 1, column = 0)
         // Then
@@ -430,7 +307,7 @@ class BattlefieldTest {
     }
 
     @Test
-    fun `IsVacant should be false when the terrain transition leaves the tile not occupiable`() {
+    fun `IsVacant should be true when the tile terrain can be occupied and void is on two adjacent sides`() {
         // Given
         val tiles =
             listOf(
@@ -439,11 +316,11 @@ class BattlefieldTest {
             )
         val battlefield =
             BattlefieldMother
-                .battlefield(rows = 2, columns = 2, tiles = tiles, terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles))
+                .battlefield(rows = 2, columns = 2, tiles = tiles)
         // When
         val result = battlefield.isVacant(row = 1, column = 0)
         // Then
-        result.shouldBeFalse()
+        result.shouldBeTrue()
     }
 
     @Test
@@ -573,7 +450,7 @@ class BattlefieldTest {
         val tiles = listOf(listOf("sand", "forest"), listOf("sand", "forest"))
         val battlefield =
             BattlefieldMother
-                .battlefield(rows = 2, columns = 2, tiles = tiles, terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles))
+                .battlefield(rows = 2, columns = 2, tiles = tiles)
                 .occupy(row = 0, column = 0, occupantId = "battle-unit-1")
                 .occupy(row = 0, column = 1, occupantId = "battle-unit-2")
         // When

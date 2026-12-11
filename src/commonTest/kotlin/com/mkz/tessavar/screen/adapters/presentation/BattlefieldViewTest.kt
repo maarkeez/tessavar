@@ -1,6 +1,5 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
-import com.mkz.tessavar.battlefield.domain.BattlefieldMother
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldHealthBarPreviewView.PreviewOption
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldView.Following.TRAIL
@@ -281,7 +280,6 @@ class BattlefieldViewTest : ViewsForTesting() {
                     rows = 1,
                     columns = 2,
                     tiles = listOf(listOf("void", "sand")),
-                    terrainTransitionRules = setOf(BattlefieldMother.terrainTransitionRule(fromTerrainId = "sand", toTerrainId = "void")),
                 ).toTerrain()
             // When
             battlefieldView.displayBattlefield(battlefield)
@@ -793,7 +791,7 @@ class BattlefieldViewTest : ViewsForTesting() {
             battlefieldView.displayBattlefield(battlefield(rows = 64, columns = 64).toTerrain())
             addChild(battlefieldView)
             val paintedTiles = List(64) { row -> List(64) { column -> if (row == 30 && column == 30) "void" else "sand" } }
-            val paintedBattlefield = battlefield(64, 64, paintedTiles, setOf(BattlefieldMother.terrainTransitionRule("sand", "void"))).toTerrain()
+            val paintedBattlefield = battlefield(64, 64, paintedTiles).toTerrain()
             battlefieldView.updateTerrain(paintedBattlefield, listOf(TilePosition(30, 30)))
             // When
             dragBattlefield(battlefieldView, -1300.0 to -1300.0)
@@ -825,7 +823,7 @@ class BattlefieldViewTest : ViewsForTesting() {
             val battlefield = battlefield(map = ". . .").toTerrain()
             battlefieldView.displayBattlefield(battlefield)
             val paintedTiles = listOf(listOf("sand", "void", "sand"))
-            val paintedBattlefield = battlefield(1, 3, paintedTiles, setOf(BattlefieldMother.terrainTransitionRule("sand", "void"))).toTerrain()
+            val paintedBattlefield = battlefield(1, 3, paintedTiles).toTerrain()
             // When
             battlefieldView.updateTerrain(paintedBattlefield, listOf(TilePosition(0, 0), TilePosition(0, 1)))
             // Then

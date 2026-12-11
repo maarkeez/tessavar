@@ -8,7 +8,7 @@ object BattlefieldTerrainMother {
 
     fun terrains(): List<Terrain.Dto> =
         TERRAIN_IDS_BY_DRAW_ORDER.mapIndexed { drawOrder, terrainId ->
-            Terrain.Dto(id = terrainId, canBeOccupied = terrainId != "void", drawOrder = drawOrder, transitionsTo = emptySet(), effectIds = emptyList())
+            Terrain.Dto(id = terrainId, canBeOccupied = terrainId != "void", drawOrder = drawOrder, effectIds = emptyList())
         }
 }
 

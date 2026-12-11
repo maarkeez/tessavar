@@ -28,7 +28,6 @@ class IsOutsideTerritoryTest {
                 rows = tiles.size,
                 columns = tiles.first().size,
                 tiles = tiles,
-                terrainTransitionRules = BattlefieldMother.terrainTransitionRules(tiles),
             )
         val battlefield =
             occupants.entries.fold(emptyBattlefield) { battlefield, (battleUnitId, tile) ->

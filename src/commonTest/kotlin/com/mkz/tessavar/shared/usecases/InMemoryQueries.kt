@@ -54,7 +54,6 @@ import com.mkz.tessavar.player.usecases.queries.SearchHumanPlayer
 import com.mkz.tessavar.player.usecases.queries.SearchOpponent
 import com.mkz.tessavar.player.usecases.queries.SearchPlayerById
 import com.mkz.tessavar.terrain.adapters.storage.InMemoryTerrainRepository
-import com.mkz.tessavar.terrain.usecases.queries.HasTerrainTransition
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
 import com.mkz.tessavar.unit.adapters.storage.InMemoryUnitRepository
 import com.mkz.tessavar.unit.usecases.queries.SearchMaximumAbilities
@@ -84,7 +83,6 @@ class InMemoryQueries(
     val searchOpponent = SearchOpponent(playerRepository)
     val searchHumanPlayer = SearchHumanPlayer(playerRepository)
     val searchTerrainById = SearchTerrainById(terrainRepository)
-    val hasTerrainTransition = HasTerrainTransition(terrainRepository)
 
     val searchLootableItemById = SearchLootableItemById(lootableItemRepository)
     val searchSellPrice = SearchSellPrice(lootableItemRepository)

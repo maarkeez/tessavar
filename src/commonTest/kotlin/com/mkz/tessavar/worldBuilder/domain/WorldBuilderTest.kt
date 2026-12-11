@@ -15,7 +15,6 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestEdited
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
-import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected.Reason
@@ -30,7 +29,6 @@ import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 
 class WorldBuilderTest {
-    private val canBeAdjacent = { terrainId: String, adjacentTerrainId: String -> "sand" in setOf(terrainId, adjacentTerrainId) }
     private val isOccupiable = { terrainId: String -> terrainId != "void" }
     private val catalog = WorldBuilderMother.catalog()
     private val newWorldReasons =
@@ -71,8 +69,8 @@ class WorldBuilderTest {
         val worldBuilder =
             newWorld()
                 .selectTerrain("lava")
-                .paint(row = 0, column = 1, canBeAdjacent, isOccupiable)
-                .paint(row = 1, column = 0, canBeAdjacent, isOccupiable)
+                .paint(row = 0, column = 1, isOccupiable)
+                .paint(row = 1, column = 0, isOccupiable)
                 .pullEvents()
                 .second
         // When
@@ -127,33 +125,33 @@ class WorldBuilderTest {
         // Given
         val worldBuilder = newWorld().selectTerrain("lava").pullEvents().second
         // When
-        val (events, painted) = worldBuilder.paint(row = 2, column = 3, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, painted) = worldBuilder.paint(row = 2, column = 3, isOccupiable).pullEvents()
         // Then
         painted.toDto().tiles[2][3] shouldBe "lava"
         events.shouldContainExactly(TilePainted(row = 2, column = 3, terrainId = "lava"))
     }
 
     @Test
-    fun `should reject the paint and keep the tile when the selected terrain can not be next to an adjacent tile`() {
+    fun `should paint the tile with the selected terrain whatever its adjacent tiles are`() {
         // Given
         val worldBuilder =
             newWorld()
                 .selectTerrain("lava")
-                .paint(row = 2, column = 3, canBeAdjacent, isOccupiable)
+                .paint(row = 2, column = 3, isOccupiable)
                 .selectTerrain("water")
                 .pullEvents()
                 .second
         // When
-        val (events, rejected) = worldBuilder.paint(row = 2, column = 4, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, painted) = worldBuilder.paint(row = 2, column = 4, isOccupiable).pullEvents()
         // Then
-        rejected.toDto().tiles[2][4] shouldBe "sand"
-        events.shouldContainExactly(TilePaintRejected(row = 2, column = 4, terrainId = "water", adjacentTerrainId = "lava"))
+        painted.toDto().tiles[2][4] shouldBe "water"
+        events.shouldContainExactly(TilePainted(row = 2, column = 4, terrainId = "water"))
     }
 
     @Test
     fun `should announce nothing when the tile already has the selected terrain`() {
         // When
-        val (events, _) = newWorld().paint(row = 0, column = 0, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().paint(row = 0, column = 0, isOccupiable).pullEvents()
         // Then
         events.shouldBeEmpty()
     }
@@ -161,7 +159,7 @@ class WorldBuilderTest {
     @Test
     fun `should fail when the painted tile is out of the world`() {
         // When
-        val paint = { newWorld().paint(row = 16, column = 0, canBeAdjacent, isOccupiable) }
+        val paint = { newWorld().paint(row = 16, column = 0, isOccupiable) }
         // Then
         shouldThrow<TileNotFound> { paint() }
     }
@@ -177,13 +175,12 @@ class WorldBuilderTest {
                 currentVersion = World.CURRENT_VERSION,
                 catalog = catalog,
                 isKnownTerrain = { true },
-                canBeAdjacent = { _, _ -> true },
                 isOccupiable = isOccupiable,
             ).pullEvents()
             .second
 
     @Test
-    fun `should fill the connected area of one terrain when no tile would be adjacent to a forbidden terrain`() {
+    fun `should fill the connected area of one terrain when a tile of it is filled`() {
         // Given
         val worldBuilder =
             worldOf(
@@ -192,7 +189,7 @@ class WorldBuilderTest {
                 "lava sand sand",
             ).selectTerrain("lava").pullEvents().second
         // When
-        val (events, filled) = worldBuilder.fill(row = 0, column = 0, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, filled) = worldBuilder.fill(row = 0, column = 0, isOccupiable).pullEvents()
         // Then
         filled.toDto().tiles shouldBe
             listOf(
@@ -204,7 +201,7 @@ class WorldBuilderTest {
     }
 
     @Test
-    fun `should reject the fill and keep every tile when one tile would be adjacent to a forbidden terrain`() {
+    fun `should fill the connected area of one terrain whatever the tiles around it are`() {
         // Given
         val worldBuilder =
             worldOf(
@@ -213,16 +210,21 @@ class WorldBuilderTest {
                 "sand sand lava",
             ).selectTerrain("water").pullEvents().second
         // When
-        val (events, rejected) = worldBuilder.fill(row = 0, column = 0, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, filled) = worldBuilder.fill(row = 0, column = 0, isOccupiable).pullEvents()
         // Then
-        rejected.toDto().tiles shouldBe worldBuilder.toDto().tiles
-        events.shouldContainExactly(TilePaintRejected(row = 0, column = 0, terrainId = "water", adjacentTerrainId = "lava"))
+        filled.toDto().tiles shouldBe
+            listOf(
+                listOf("water", "water", "water"),
+                listOf("water", "water", "water"),
+                listOf("water", "water", "lava"),
+            )
+        events.shouldContainExactly(AreaFilled(row = 0, column = 0, terrainId = "water", tileCount = 8))
     }
 
     @Test
     fun `should announce nothing when the filled area already has the selected terrain`() {
         // When
-        val (events, _) = newWorld().fill(row = 0, column = 0, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().fill(row = 0, column = 0, isOccupiable).pullEvents()
         // Then
         events.shouldBeEmpty()
     }
@@ -230,7 +232,7 @@ class WorldBuilderTest {
     @Test
     fun `should fail when the filled tile is out of the world`() {
         // When
-        val fill = { newWorld().fill(row = 0, column = 16, canBeAdjacent, isOccupiable) }
+        val fill = { newWorld().fill(row = 0, column = 16, isOccupiable) }
         // Then
         shouldThrow<TileNotFound> { fill() }
     }
@@ -243,7 +245,7 @@ class WorldBuilderTest {
         val worldBuilder = newWorld().selectTerrain("lava").pullEvents().second
         val tiles = listOf(listOf("sand", "lava", "lava"), listOf("water", "sand", "sand"))
         // When
-        val (events, imported) = worldBuilder.import(WorldBuilderMother.file(tiles), currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, imported) = worldBuilder.import(WorldBuilderMother.file(tiles), currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, isOccupiable).pullEvents()
         // Then
         imported.toDto() shouldBe
             WorldBuilder.Dto(
@@ -269,7 +271,7 @@ class WorldBuilderTest {
         // Given
         val worldBuilder = newWorld()
         // When
-        val (events, rejected) = worldBuilder.import(null, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, rejected) = worldBuilder.import(null, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, isOccupiable).pullEvents()
         // Then
         rejected shouldBe worldBuilder
         events.shouldContainExactly(WorldImportRejected(reason = Reason.NOT_A_WORLD))
@@ -289,7 +291,6 @@ class WorldBuilderTest {
                     currentVersion = World.CURRENT_VERSION,
                     catalog,
                     isKnownTerrain,
-                    canBeAdjacent,
                     isOccupiable,
                 ).pullEvents()
         // Then
@@ -299,7 +300,7 @@ class WorldBuilderTest {
     @Test
     fun `should reject the import when the imported world has no columns`() {
         // When
-        val (events, _) = newWorld().import(WorldBuilderMother.file(listOf(emptyList())), currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().import(WorldBuilderMother.file(listOf(emptyList())), currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, isOccupiable).pullEvents()
         // Then
         events.shouldContainExactly(WorldImportRejected(reason = Reason.SIZE_OUT_OF_RANGE))
     }
@@ -314,26 +315,14 @@ class WorldBuilderTest {
                     currentVersion = World.CURRENT_VERSION,
                     catalog,
                     isKnownTerrain,
-                    canBeAdjacent,
                     isOccupiable,
                 ).pullEvents()
         // Then
         events.shouldContainExactly(WorldImportRejected(reason = Reason.UNKNOWN_TERRAIN, terrainId = "forest"))
     }
 
-    @Test
-    fun `should reject the import with the terrains when two adjacent tiles of the imported world can not be next to each other`() {
-        // Given
-        val tiles = listOf(listOf("lava", "sand"), listOf("water", "sand"))
-        // When
-        val (events, rejected) = newWorld().import(WorldBuilderMother.file(tiles), currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain, canBeAdjacent, isOccupiable).pullEvents()
-        // Then
-        events.shouldContainExactly(WorldImportRejected(reason = Reason.FORBIDDEN_ADJACENT_TERRAINS, terrainId = "lava", adjacentTerrainId = "water"))
-        rejected.toDto().rows shouldBe 16
-    }
-
     private fun WorldBuilder.paintLava(vararg positions: Pair<Int, Int>): WorldBuilder =
-        positions.fold(selectTerrain("lava")) { worldBuilder, (row, column) -> worldBuilder.paint(row, column, canBeAdjacent, isOccupiable) }.pullEvents().second
+        positions.fold(selectTerrain("lava")) { worldBuilder, (row, column) -> worldBuilder.paint(row, column, isOccupiable) }.pullEvents().second
 
     @Test
     fun `should undo the last edit when undoing`() {
@@ -498,7 +487,7 @@ class WorldBuilderTest {
     ): WorldBuilder =
         newWorld()
             .selectTerrain("void")
-            .paint(row = row, column = column, canBeAdjacent, isOccupiable)
+            .paint(row = row, column = column, isOccupiable)
             .selectTerrain("sand")
             .pullEvents()
             .second
@@ -529,28 +518,12 @@ class WorldBuilderTest {
     }
 
     @Test
-    fun `WorldBuilder should reject placing a battle unit when void stands above or below it and to one side of it, as in the game`() {
+    fun `WorldBuilder should place a battle unit in a corner of void when its tile can be occupied`() {
         // Given
         val worldBuilder =
             voidAt(row = 1, column = 2)
                 .selectTerrain("void")
-                .paint(row = 2, column = 1, canBeAdjacent, isOccupiable)
-                .pullEvents()
-                .second
-        // When
-        val (events, rejected) = worldBuilder.placeBattleUnit(unitId = "knight", playerId = "player-one", row = 2, column = 2, isOccupiable).pullEvents()
-        // Then
-        rejected.toDto().battleUnits.shouldBeEmpty()
-        events.shouldContainExactly(OccupantPlaceRejected(row = 2, column = 2, reason = OccupantPlaceRejected.Reason.CORNERED, terrainId = "void"))
-    }
-
-    @Test
-    fun `WorldBuilder should place a battle unit when void stands only above and below it`() {
-        // Given
-        val worldBuilder =
-            voidAt(row = 1, column = 2)
-                .selectTerrain("void")
-                .paint(row = 3, column = 2, canBeAdjacent, isOccupiable)
+                .paint(row = 2, column = 1, isOccupiable)
                 .pullEvents()
                 .second
         // When
@@ -672,7 +645,7 @@ class WorldBuilderTest {
                 .pullEvents()
                 .second
         // When
-        val (events, rejected) = worldBuilder.paint(row = 2, column = 2, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, rejected) = worldBuilder.paint(row = 2, column = 2, isOccupiable).pullEvents()
         // Then
         rejected.toDto().tiles[2][2] shouldBe "sand"
         events.shouldContainExactly(OccupiedTilePaintRejected(row = 2, column = 2, terrainId = "void"))
@@ -707,7 +680,7 @@ class WorldBuilderTest {
                 npcs = listOf(WorldBuilder.Dto.NpcDto(id = "alchemist", row = 0, column = 3, stock = listOf("mana-potion"))),
             )
         // When
-        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable).toDto()
+        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).toDto()
         // Then
         imported.buildings shouldBe file.buildings
         imported.battleUnits shouldBe file.battleUnits
@@ -719,13 +692,13 @@ class WorldBuilderTest {
         // Given
         val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "castle-1", buildingId = "castle", row = 0, column = 0)))
         // When
-        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
         // Then
         events.shouldContainExactly(WorldImportRejected(reason = Reason.UNKNOWN_OCCUPANT, occupantId = "castle"))
     }
 
     @Test
-    fun `WorldBuilder should reject painting void that would corner a battle unit next to it`() {
+    fun `WorldBuilder should paint void beside a battle unit when the battle unit's own tile can still be occupied`() {
         // Given
         val worldBuilder =
             voidAt(row = 1, column = 2)
@@ -734,14 +707,14 @@ class WorldBuilderTest {
                 .pullEvents()
                 .second
         // When
-        val (events, rejected) = worldBuilder.paint(row = 2, column = 1, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, painted) = worldBuilder.paint(row = 2, column = 1, isOccupiable).pullEvents()
         // Then
-        rejected.toDto().tiles[2][1] shouldBe "sand"
-        events.shouldContainExactly(OccupiedTilePaintRejected(row = 2, column = 1, terrainId = "void"))
+        painted.toDto().tiles[2][1] shouldBe "void"
+        events.shouldContainExactly(TilePainted(row = 2, column = 1, terrainId = "void"))
     }
 
     @Test
-    fun `WorldBuilder should reject the import with the occupant when it stands in a corner of void`() {
+    fun `WorldBuilder should import the world with an occupant standing in a corner of void`() {
         // Given
         val file =
             WorldBuilderMother.file(
@@ -749,9 +722,10 @@ class WorldBuilderTest {
                 npcs = listOf(WorldBuilder.Dto.NpcDto(id = "alchemist", row = 1, column = 1, stock = emptyList())),
             )
         // When
-        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, imported) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
         // Then
-        events.shouldContainExactly(WorldImportRejected(reason = Reason.MISPLACED_OCCUPANT, occupantId = "alchemist"))
+        imported.toDto().npcs.map(WorldBuilder.Dto.NpcDto::id) shouldBe listOf("alchemist")
+        events.shouldContainExactly(WorldImported(rows = 3, columns = 3))
     }
 
     @Test
@@ -764,7 +738,7 @@ class WorldBuilderTest {
                 npcs = listOf(WorldBuilder.Dto.NpcDto(id = "alchemist", row = 1, column = 1, stock = emptyList())),
             )
         // When
-        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
         // Then
         events.shouldContainExactly(WorldImportRejected(reason = Reason.MISPLACED_OCCUPANT, occupantId = "alchemist"))
     }
@@ -775,7 +749,7 @@ class WorldBuilderTest {
         val knight = WorldBuilder.Dto.BattleUnitDto(id = "hero", unitId = "knight", playerId = "player-one", row = 0, column = 0)
         val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, battleUnits = listOf(knight, knight.copy(row = 1)))
         // When
-        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable).pullEvents()
+        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
         // Then
         events.shouldContainExactly(WorldImportRejected(reason = Reason.DUPLICATE_OCCUPANT, occupantId = "hero"))
     }
@@ -928,7 +902,7 @@ class WorldBuilderTest {
                 quests = listOf(WorldBuilderMother.quest()),
             )
         // When
-        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable)
+        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable)
         // Then
         imported.toDto().unplayableReasons.shouldBeEmpty()
         imported.toDto().quests shouldBe file.quests
@@ -939,7 +913,7 @@ class WorldBuilderTest {
         // Given
         val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, quests = listOf(WorldBuilderMother.quest(startTiles = emptyList(), tasks = emptyList())))
         // When
-        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, canBeAdjacent, isOccupiable)
+        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable)
         // Then
         imported.toDto().unplayableReasons.shouldContainExactly(
             WorldBuilder.Dto.UnplayableReasonDto.NO_HUMAN_BATTLE_UNIT,

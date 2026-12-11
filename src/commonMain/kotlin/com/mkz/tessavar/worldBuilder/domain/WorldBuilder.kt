@@ -14,7 +14,6 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestEdited
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
-import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected.Reason
@@ -136,20 +135,11 @@ data class WorldBuilder private constructor(
     fun paint(
         row: Int,
         column: Int,
-        canBeAdjacent: (terrainId: String, adjacentTerrainId: String) -> Boolean,
         isOccupiable: (terrainId: String) -> Boolean,
     ): WorldBuilder {
         val currentTerrainId = tiles.terrainId(row, column) ?: throw TileNotFound()
         if (currentTerrainId == selectedTerrainId) return this
         val terrainId = selectedTerrainId.value
-        val forbiddenAdjacentTerrainId =
-            tiles
-                .adjacentTerrainIds(row, column)
-                .map(TerrainId::value)
-                .firstOrNull { adjacentTerrainId -> adjacentTerrainId != terrainId && !canBeAdjacent(terrainId, adjacentTerrainId) }
-        if (forbiddenAdjacentTerrainId != null) {
-            return copy(events = events + TilePaintRejected(row = row, column = column, terrainId = terrainId, adjacentTerrainId = forbiddenAdjacentTerrainId))
-        }
         val paintedTiles = tiles.paint(row, column, selectedTerrainId)
         if (occupants.misplacedOccupantId(paintedTiles, isOccupiable) != null) {
             return copy(events = events + OccupiedTilePaintRejected(row = row, column = column, terrainId = terrainId))
@@ -160,23 +150,12 @@ data class WorldBuilder private constructor(
     fun fill(
         row: Int,
         column: Int,
-        canBeAdjacent: (terrainId: String, adjacentTerrainId: String) -> Boolean,
         isOccupiable: (terrainId: String) -> Boolean,
     ): WorldBuilder {
         val areaTerrainId = tiles.terrainId(row, column) ?: throw TileNotFound()
         if (areaTerrainId == selectedTerrainId) return this
         val terrainId = selectedTerrainId.value
         val area = tiles.connectedArea(row, column)
-        val forbiddenAdjacentTerrainId =
-            area
-                .asSequence()
-                .flatMap { (areaRow, areaColumn) -> tiles.adjacentPositions(areaRow, areaColumn) }
-                .filter { position -> position !in area }
-                .mapNotNull { (adjacentRow, adjacentColumn) -> tiles.terrainId(adjacentRow, adjacentColumn)?.value }
-                .firstOrNull { adjacentTerrainId -> adjacentTerrainId != terrainId && !canBeAdjacent(terrainId, adjacentTerrainId) }
-        if (forbiddenAdjacentTerrainId != null) {
-            return copy(events = events + TilePaintRejected(row = row, column = column, terrainId = terrainId, adjacentTerrainId = forbiddenAdjacentTerrainId))
-        }
         val filledTiles = tiles.paint(area, selectedTerrainId)
         if (occupants.misplacedOccupantId(filledTiles, isOccupiable) != null) {
             return copy(events = events + OccupiedTilePaintRejected(row = row, column = column, terrainId = terrainId))
@@ -189,7 +168,6 @@ data class WorldBuilder private constructor(
         currentVersion: Int,
         catalog: Dto.CatalogDto,
         isKnownTerrain: (terrainId: String) -> Boolean,
-        canBeAdjacent: (terrainId: String, adjacentTerrainId: String) -> Boolean,
         isOccupiable: (terrainId: String) -> Boolean,
     ): WorldBuilder {
         if (file == null) return rejectImport(Reason.NOT_A_WORLD)
@@ -199,9 +177,6 @@ data class WorldBuilder private constructor(
         if (!isValidSize(tiles.size) || !isValidSize(tiles.first().size)) return rejectImport(Reason.SIZE_OUT_OF_RANGE)
         tiles.flatten().firstOrNull { terrainId -> !isKnownTerrain(terrainId) }?.let { terrainId ->
             return rejectImport(Reason.UNKNOWN_TERRAIN, terrainId = terrainId)
-        }
-        forbiddenAdjacentTerrains(tiles, canBeAdjacent)?.let { (terrainId, adjacentTerrainId) ->
-            return rejectImport(Reason.FORBIDDEN_ADJACENT_TERRAINS, terrainId = terrainId, adjacentTerrainId = adjacentTerrainId)
         }
         val importedTiles = Tiles(tiles.map { row -> row.map(::TerrainId) })
         unknownOccupant(file, catalog)?.let { (reason, id) -> return rejectImport(reason, occupantId = id) }
@@ -362,9 +337,6 @@ data class WorldBuilder private constructor(
         footprint.forEach { (footprintRow, footprintColumn) ->
             val terrainId = tiles.terrainId(footprintRow, footprintColumn) ?: return rejectPlace(row, column, OccupantPlaceRejected.Reason.OUT_OF_WORLD)
             if (!isOccupiable(terrainId.value)) return rejectPlace(row, column, OccupantPlaceRejected.Reason.NOT_OCCUPIABLE, terrainId.value)
-            tiles.corneringTerrainId(footprintRow, footprintColumn, isOccupiable)?.let { corneringTerrainId ->
-                return rejectPlace(row, column, OccupantPlaceRejected.Reason.CORNERED, corneringTerrainId.value)
-            }
             if (!others.isVacant(footprintRow, footprintColumn)) return rejectPlace(row, column, OccupantPlaceRejected.Reason.NOT_VACANT)
         }
         return edit(OccupantPlaced(occupantId = occupantId, row = row, column = column), editedOccupants = placed())
@@ -441,24 +413,8 @@ data class WorldBuilder private constructor(
     private fun rejectImport(
         reason: Reason,
         terrainId: String? = null,
-        adjacentTerrainId: String? = null,
         occupantId: String? = null,
-    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, adjacentTerrainId = adjacentTerrainId, occupantId = occupantId))
-
-    private fun forbiddenAdjacentTerrains(
-        tiles: List<List<String>>,
-        canBeAdjacent: (terrainId: String, adjacentTerrainId: String) -> Boolean,
-    ): Pair<String, String>? {
-        tiles.forEachIndexed { row, terrainIds ->
-            terrainIds.forEachIndexed { column, terrainId ->
-                val eastAndSouthTerrainIds = listOfNotNull(terrainIds.getOrNull(column + 1), tiles.getOrNull(row + 1)?.get(column))
-                eastAndSouthTerrainIds.forEach { adjacentTerrainId ->
-                    if (adjacentTerrainId != terrainId && !canBeAdjacent(terrainId, adjacentTerrainId)) return terrainId to adjacentTerrainId
-                }
-            }
-        }
-        return null
-    }
+    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, occupantId = occupantId))
 
     private data class Details(
         val name: String,
@@ -607,29 +563,13 @@ data class WorldBuilder private constructor(
             column: Int,
         ): TerrainId? = value.getOrNull(row)?.getOrNull(column)
 
-        fun adjacentTerrainIds(
-            row: Int,
-            column: Int,
-        ): List<TerrainId> = adjacentPositions(row, column).mapNotNull { (adjacentRow, adjacentColumn) -> terrainId(adjacentRow, adjacentColumn) }
-
         fun isOccupiable(
             row: Int,
             column: Int,
             isOccupiable: (terrainId: String) -> Boolean,
         ): Boolean {
             val terrainId = terrainId(row, column) ?: return false
-            return isOccupiable(terrainId.value) && corneringTerrainId(row, column, isOccupiable) == null
-        }
-
-        fun corneringTerrainId(
-            row: Int,
-            column: Int,
-            isOccupiable: (terrainId: String) -> Boolean,
-        ): TerrainId? {
-            val blocking = { blockingRow: Int, blockingColumn: Int -> terrainId(blockingRow, blockingColumn)?.takeUnless { terrainId -> isOccupiable(terrainId.value) } }
-            val vertical = blocking(row - 1, column) ?: blocking(row + 1, column)
-            val horizontal = blocking(row, column + 1) ?: blocking(row, column - 1)
-            return if (vertical != null && horizontal != null) vertical else null
+            return isOccupiable(terrainId.value)
         }
 
         fun adjacentPositions(

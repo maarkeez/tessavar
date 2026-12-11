@@ -1,7 +1,6 @@
 package com.mkz.tessavar.battlefield.usecases.commands
 
 import com.mkz.tessavar.battlefield.adapters.storage.InMemoryBattlefieldRepository
-import com.mkz.tessavar.battlefield.domain.BattlefieldError
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.terrainId
@@ -11,7 +10,6 @@ import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
 import com.mkz.tessavar.terrain.adapters.storage.InMemoryTerrainRepository
 import com.mkz.tessavar.terrain.domain.TerrainMother
 import com.mkz.tessavar.terrain.usecases.queries.SearchTerrainById
-import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.inspectors.forAll
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -34,7 +32,7 @@ class RequestBattlefieldCreationTest {
         )
 
     @Test
-    fun `should create battlefield when no battlefield exists and tile terrain transitions are allowed`() {
+    fun `should create battlefield when no battlefield exists`() {
         // Given
         val rows = 3
         val columns = 4
@@ -44,8 +42,8 @@ class RequestBattlefieldCreationTest {
                     terrainId()
                 }
             }
-        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "sand", transitionsTo = setOf("sand", "void")))
-        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "void", transitionsTo = setOf("sand", "void")))
+        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "sand"))
+        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "void"))
         // When
         requestBattlefieldCreation(rows = rows, columns = columns, tiles = tiles)
         // Then
@@ -73,27 +71,6 @@ class RequestBattlefieldCreationTest {
     }
 
     @Test
-    fun `should throw BattlefieldError when a tile terrain transition is not allowed`() {
-        // Given
-        val rows = 1
-        val columns = 2
-        val tiles =
-            listOf(
-                listOf("sand", "void"),
-            )
-        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "sand"))
-        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "void"))
-        // When
-        val error = shouldThrowAny { requestBattlefieldCreation(rows = rows, columns = columns, tiles = tiles) }
-        // Then
-        val tileTerrainTransitionNotAllowed = error as BattlefieldError.TileTerrainTransitionNotAllowed
-        tileTerrainTransitionNotAllowed.terrainId shouldBe "sand"
-        tileTerrainTransitionNotAllowed.transitionToTerrainId shouldBe "void"
-        battlefieldRepository.search().shouldBeNull()
-        eventBus.publishedEvents.shouldBeEmpty()
-    }
-
-    @Test
     fun `should create battlefield tiles that are not vacant when the tile terrain can not be occupied`() {
         // Given
         val rows = 1
@@ -103,7 +80,7 @@ class RequestBattlefieldCreationTest {
                 listOf("void", "sand"),
             )
         terrainRepository.create(TerrainMother.terrainThatCanNotBeOccupied(id = "void"))
-        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "sand", transitionsTo = setOf("sand", "void")))
+        terrainRepository.create(TerrainMother.terrainThatCanBeOccupied(id = "sand"))
         // When
         requestBattlefieldCreation(rows = rows, columns = columns, tiles = tiles)
         // Then

@@ -56,7 +56,6 @@ class WhereShouldWalkTest {
                 rows = terrainIds.size,
                 columns = terrainIds.first().size,
                 tiles = terrainIds,
-                terrainTransitionRules = BattlefieldMother.terrainTransitionRules(terrainIds),
             )
         val battlefield =
             battleUnitPositions.entries.fold(emptyBattlefield) { battlefield, (battleUnitId, position) ->

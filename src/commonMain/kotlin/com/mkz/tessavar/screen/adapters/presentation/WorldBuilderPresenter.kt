@@ -94,9 +94,6 @@ class WorldBuilderPresenter(
             eventBus.subscribe<WorldBuilderEvent.QuestRemoved> { openQuests() },
             eventBus.subscribe<WorldBuilderEvent.QuestEdited> { displayForm() },
             eventBus.subscribe<WorldBuilderEvent.QuestRejected> { infoView.displayError(messages[UiMessage.WORLD_BUILDER_MAIN_QUEST_TAKEN]) },
-            eventBus.subscribe<WorldBuilderEvent.TilePaintRejected> { event ->
-                infoView.displayError(forbiddenAdjacentTerrainsMessage(event.terrainId, event.adjacentTerrainId))
-            },
             eventBus.subscribe<WorldBuilderEvent.WorldImported> {
                 displayWorld()
                 infoView.displayInfo(messages[UiMessage.WORLD_BUILDER_WORLD_IMPORTED])
@@ -429,8 +426,6 @@ class WorldBuilderPresenter(
             WorldBuilderEvent.OccupantPlaceRejected.Reason.OUT_OF_WORLD -> messages[UiMessage.WORLD_BUILDER_OUT_OF_WORLD]
             WorldBuilderEvent.OccupantPlaceRejected.Reason.NOT_OCCUPIABLE ->
                 messages[UiMessage.WORLD_BUILDER_NOT_OCCUPIABLE, "terrain" to messages.terrainName(event.terrainId.orEmpty())]
-            WorldBuilderEvent.OccupantPlaceRejected.Reason.CORNERED ->
-                messages[UiMessage.WORLD_BUILDER_CORNERED, "terrain" to messages.terrainName(event.terrainId.orEmpty())]
             WorldBuilderEvent.OccupantPlaceRejected.Reason.NOT_VACANT -> messages[UiMessage.WORLD_BUILDER_NOT_VACANT]
         }
 
@@ -525,16 +520,10 @@ class WorldBuilderPresenter(
             Reason.SIZE_OUT_OF_RANGE ->
                 messages[UiMessage.WORLD_BUILDER_SIZE_OUT_OF_RANGE, "minimum" to WorldBuilder.MINIMUM_SIZE, "maximum" to WorldBuilder.MAXIMUM_SIZE]
             Reason.UNKNOWN_TERRAIN -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_TERRAIN, "terrain" to event.terrainId.orEmpty()]
-            Reason.FORBIDDEN_ADJACENT_TERRAINS -> forbiddenAdjacentTerrainsMessage(event.terrainId!!, event.adjacentTerrainId!!)
             Reason.UNKNOWN_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.DUPLICATE_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_DUPLICATE_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.MISPLACED_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_MISPLACED_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
         }
-
-    private fun forbiddenAdjacentTerrainsMessage(
-        terrainId: String,
-        adjacentTerrainId: String,
-    ): String = messages[UiMessage.WORLD_BUILDER_FORBIDDEN_ADJACENT_TERRAINS, "terrain" to messages.terrainName(terrainId), "adjacentTerrain" to messages.terrainName(adjacentTerrainId)]
 
     override fun tileSelected(
         row: Int,

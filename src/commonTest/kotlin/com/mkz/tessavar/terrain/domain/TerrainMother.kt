@@ -12,7 +12,6 @@ object TerrainMother {
                 id = id,
                 canBeOccupied = true,
                 drawOrder = drawOrder,
-                transitionsTo = transitionsTo,
                 effectIds = effectIds,
             ),
         )
@@ -28,7 +27,6 @@ object TerrainMother {
                 id = id,
                 canBeOccupied = false,
                 drawOrder = drawOrder,
-                transitionsTo = transitionsTo,
                 effectIds = effectIds,
             ),
         )

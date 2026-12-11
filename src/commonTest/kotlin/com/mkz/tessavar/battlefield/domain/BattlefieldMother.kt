@@ -1,6 +1,5 @@
 package com.mkz.tessavar.battlefield.domain
 
-import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.TerrainTransitionRuleDto
 import kotlin.random.Random
 
 object BattlefieldMother {
@@ -15,10 +14,9 @@ object BattlefieldMother {
         rows: Int,
         columns: Int,
         tiles: List<List<String>>,
-        terrainTransitionRules: Set<TerrainTransitionRuleDto> = emptySet(),
     ): Battlefield =
         Battlefield
-            .create(rows, columns, tiles, terrainOccupancy(tiles), terrainTransitionRules)
+            .create(rows, columns, tiles, terrainOccupancy(tiles))
             .pullEvents()
             .second
 
@@ -29,7 +27,7 @@ object BattlefieldMother {
         val mapTiles = map.trimIndent().lines().map { line -> line.split(" ").filter(String::isNotBlank).map(String::single) }
         require(mapTiles.all { it.size == mapTiles.first().size }) { "Every row of the battlefield map must have the same number of tiles" }
         val tiles = mapTiles.map { row -> row.map { tile -> if (tile == VOID_TILE) "void" else "sand" } }
-        val emptyBattlefield = battlefield(mapTiles.size, mapTiles.first().size, tiles, terrainTransitionRules(tiles))
+        val emptyBattlefield = battlefield(mapTiles.size, mapTiles.first().size, tiles)
         return mapTiles
             .flatMapIndexed { row, rowTiles -> rowTiles.mapIndexedNotNull { column, tile -> if (tile.isLetter()) Triple(row, column, tile) else null } }
             .fold(emptyBattlefield) { battlefield, (row, column, letter) ->
@@ -55,19 +53,4 @@ object BattlefieldMother {
                     else -> true
                 }
             }
-
-    fun terrainTransitionRule(
-        fromTerrainId: String,
-        toTerrainId: String,
-    ): TerrainTransitionRuleDto = TerrainTransitionRuleDto(fromTerrainId, toTerrainId)
-
-    fun terrainTransitionRules(tiles: List<List<String>>): Set<TerrainTransitionRuleDto> {
-        val terrainIds = tiles.flatten().distinct()
-        return terrainIds
-            .flatMap { fromTerrainId ->
-                terrainIds
-                    .filter { it != fromTerrainId }
-                    .map { toTerrainId -> terrainTransitionRule(fromTerrainId, toTerrainId) }
-            }.toSet()
-    }
 }

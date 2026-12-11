@@ -8,7 +8,6 @@ data class Terrain private constructor(
     private val id: Id,
     private val canBeOccupied: CanBeOccupied,
     private val drawOrder: DrawOrder,
-    private val transitionsTo: TransitionsTo,
     private val effectIds: EffectIds,
     private val events: Set<TerrainEvent>,
 ) {
@@ -18,20 +17,16 @@ data class Terrain private constructor(
                 Id(terrain.id),
                 CanBeOccupied(terrain.canBeOccupied),
                 DrawOrder(terrain.drawOrder),
-                TransitionsTo(terrain.transitionsTo),
                 EffectIds(terrain.effectIds),
                 setOf(TerrainCreated(terrainId = terrain.id)),
             )
     }
-
-    fun hasTransitionTo(terrainId: String): Boolean = transitionsTo.value.contains(terrainId)
 
     fun toDto() =
         Dto(
             id = id.value,
             canBeOccupied = canBeOccupied.value,
             drawOrder = drawOrder.value,
-            transitionsTo = transitionsTo.value,
             effectIds = effectIds.value,
         )
 
@@ -49,10 +44,6 @@ data class Terrain private constructor(
         val value: Int,
     )
 
-    @JvmInline private value class TransitionsTo(
-        val value: Set<String>,
-    )
-
     @JvmInline private value class EffectIds(
         val value: List<String>,
     )
@@ -61,7 +52,6 @@ data class Terrain private constructor(
         val id: String,
         val canBeOccupied: Boolean,
         val drawOrder: Int,
-        val transitionsTo: Set<String>,
         val effectIds: List<String>,
     )
 }

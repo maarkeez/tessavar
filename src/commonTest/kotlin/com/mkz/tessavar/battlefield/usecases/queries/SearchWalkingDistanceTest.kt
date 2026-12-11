@@ -1,7 +1,6 @@
 package com.mkz.tessavar.battlefield.usecases.queries
 
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
-import com.mkz.tessavar.battlefield.domain.BattlefieldMother.terrainTransitionRules
 import com.mkz.tessavar.shared.usecases.InMemoryQueries
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -73,7 +72,7 @@ class SearchWalkingDistanceTest {
     fun `should walk through damaging terrain when it can be occupied`() {
         // Given
         val tiles = listOf(listOf("sand", "lava", "sand"))
-        queries.battlefieldRepository.create(battlefield(rows = 1, columns = 3, tiles = tiles, terrainTransitionRules = terrainTransitionRules(tiles)))
+        queries.battlefieldRepository.create(battlefield(rows = 1, columns = 3, tiles = tiles))
         // When
         val distance = searchWalkingDistance(fromRow = 0, fromColumn = 0, toRow = 0, toColumn = 2, maximumDistance = 3)
         // Then
