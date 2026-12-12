@@ -17,7 +17,7 @@ sustainability.
 - **Battlefield, battle units and npcs:** Top-down fantasy pixel art inspired by *A Link to the Past*. Keep the
   proportions of battle units and npcs, and their apparent pixel size, close to the SNES reference. The
   [ALttP character style](alttp-character-style.md) measures that reference and turns it into rules for the game's
-  characters.
+  characters, and the [ALttP terrain style](alttp-terrain-style.md) does so for its terrains and their decorations.
 - **Palette:** FamiCube is the authoritative palette of every asset (see
   [ADR 0005](../adr/0005-famicube-palette-and-outline.md)). Build a consistent visual language from its colours rather
   than introducing arbitrary shades.
