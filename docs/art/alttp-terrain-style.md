@@ -52,13 +52,13 @@ FamiCube has no greens this close together. Matching the lightness steps of the 
 |-----------------------|---------------|-----------|-----|---------------------------------------------------------------------|
 | Grass                 | `N` `#20b562` | 65        | 150 | In the game.                                                        |
 | Its border            | `O` `#00604b` | 36        | 170 | In the game.                                                        |
-| Marks on the grass    | `L` `#139d08` | 56        | 136 | Approved on the grass draft. Yellower than `N`, so the marks show by their hue more than by their lightness. |
+| Marks on the grass    | `L` `#139d08` | 56        | 136 | Approved on the grass tufts. Yellower than `N`, so the marks show by their hue more than by their lightness. |
 | Light leaves          | `L`           | 56        | 136 | Not drawn yet.                                                      |
 | Dark leaves           | `O`           | 36        | 170 | Not drawn yet.                                                      |
 | Shadows               | `K` `#004e00` | 28        | 136 | Not drawn yet.                                                      |
 | Petals, flower centre | `S`, `T`      | 95, 64    |     | Not drawn yet.                                                      |
 
-Learned, on the grass draft:
+Learned, on the grass tufts:
 
 - `I` or `O` marks on `N` look dark and peppery, and compete with the units.
 - `I` marks on an `L` ground nearly match the original's lightness (56 and 41), but look heavy and brownish, and the
@@ -104,8 +104,9 @@ Measured.
 
 ## A terrain that repeats
 
-Learned, on the [grass draft](../../art/drafts/grass.png). The sheet does not show how the original spreads its objects
-over a field, and the game draws one full terrain piece on every tile, so a texture repeats every 32 px.
+Learned, on the [grass tufts](../../resources/decoration/grass-tufts.png). The sheet does not show how the original
+spreads its objects over a field, and the game draws one full terrain piece on every tile, so a texture repeats every
+32 px.
 
 - **The closest model is the stubble (#3)**, small marks spread evenly, not a tuft or a flower standing alone: whatever
   stands out appears once on every tile.
@@ -119,7 +120,7 @@ over a field, and the game draws one full terrain piece on every tile, so a text
 
 ## Walkable ground
 
-Learned, on the grass draft.
+Learned, on the grass tufts.
 
 - **Low and open:** marks at most 5 px tall against the hero's 24, one tone, no shadow, no dark base. What has a shadow
   or a dark base stands up, and reads as something in the way.
@@ -137,8 +138,10 @@ Learned, on the grass draft.
   continues across pieces.
 - **Borders:** a mark the border would cut, or touch, is left out of that piece whole: cut marks look like stray pixels.
   The border keeps its shape and colour.
-- **Decorations** (flowers, bushes) have no place in the game yet. In the terrain sheet they would repeat on every tile:
-  keep them as drafts until the game can place them.
+- **Decorations** (grass tufts, flowers) lie on the tiles whoever builds a world places them on, over any terrain (see
+  [ADR 0026](../adr/0026-decorations-are-their-own-subdomain-with-no-placing-rules.md)). A decoration is a 512x32 sheet
+  too, of 16 decoration pieces on a transparent background, with no base and no border. Its marks stay as clear of the
+  border a terrain has in each piece as the grass tufts do, and none is cut: a lone tile still shows 3 whole tufts.
 
 ## Checklist
 

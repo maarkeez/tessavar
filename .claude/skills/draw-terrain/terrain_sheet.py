@@ -7,13 +7,13 @@ Run from the repository root, with Pillow installed (python3 -m pip install pill
   python3 -I .claude/skills/draw-terrain/terrain_sheet.py index
 
   # The marks of terrain piece 15, the full terrain, put in pieces 1 to 14 too, as a script for 'pixel apply'
-  python3 -I .claude/skills/draw-terrain/terrain_sheet.py marks art/drafts/grass.aseprite --layer tufts \
-      | tools/pixel-art/pixel apply art/drafts/grass.aseprite --quiet
+  python3 -I .claude/skills/draw-terrain/terrain_sheet.py marks art/terrain/sand.aseprite --layer ripples \
+      | tools/pixel-art/pixel apply art/terrain/sand.aseprite --quiet
 
   # A review sheet: the tile enlarged, then fields of it at 2x (its size in the game) and 1x with the hero on them,
   # beside today's terrain and the variants, and its borders with other terrains
-  python3 -I .claude/skills/draw-terrain/terrain_sheet.py sheet --terrain grass --main v1=art/drafts/grass.aseprite \
-      --variant B=/path/to/b.png --title "Grass v1" --out /path/to/grass-v1.png
+  python3 -I .claude/skills/draw-terrain/terrain_sheet.py sheet --terrain sand --main v1=art/terrain/sand.aseprite \
+      --variant B=/path/to/b.png --title "Sand v1" --out /path/to/sand-v1.png
 
   # The same for decorations, standing on today's terrain, or on the one of --main
   python3 -I .claude/skills/draw-terrain/terrain_sheet.py sheet --terrain grass \

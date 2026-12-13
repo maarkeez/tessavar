@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: Draws and edits the game's pixel art (units, npcs, portraits, items, abilities, effects, buildings, terrain) with the `pixel` command line tool, in the layered Aseprite sources under art/. Use it whenever an asset under resources/ is to be drawn, redrawn, recoloured, fixed or reviewed, or a design brief is to be followed.
+description: Draws and edits the game's pixel art (units, npcs, portraits, items, abilities, effects, buildings, terrain, decorations) with the `pixel` command line tool, in the layered Aseprite sources under art/. Use it whenever an asset under resources/ is to be drawn, redrawn, recoloured, fixed or reviewed, or a design brief is to be followed.
 ---
 
 # Pixel art
@@ -20,7 +20,7 @@ These are enforced by the architecture tests (see [ADR 0005](../../../docs/adr/0
 - Battle units, npcs, their portraits, lootable items, buildings and the chest are outlined with `W` (`#151515`): the
   dark pixels of the silhouette, diagonals included, must be `W`. Light or saturated trims on the silhouette are fine.
 - Sizes: units and npcs are 16x16 or 32x32; items, abilities and effects are 16x16; portraits and the chest are 32x32
-  (`<id>_portrait`); the world builder's tool icons under `art/ui/` (`tool-<name>`) are 16x16, on a transparent background; buildings are 16 pixels per tile; terrain sheets (`art/terrain/<id>`) are 512x32, 16 terrain pieces of 32x32.
+  (`<id>_portrait`); the world builder's tool icons under `art/ui/` (`tool-<name>`) are 16x16, on a transparent background; buildings are 16 pixels per tile; terrain sheets (`art/terrain/<id>`) are 512x32, 16 terrain pieces of 32x32, and decoration sheets (`art/decoration/<id>`) are 512x32 too, 16 decoration pieces of 32x32 on a transparent background.
 
 ## Colours
 
