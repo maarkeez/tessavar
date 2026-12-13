@@ -1,6 +1,6 @@
 # Plan: Decorations lie on the tiles of a world
 
-> **Status:** built on `main`, the screenshots of M1, M2 and M3 still to be approved.
+> **Status:** done.
 >
 > **Summary:** Today a tile is drawn from its terrain alone, so the 14 grass tiles of the campaign and the 21 of The
 > Drowned Mill are flat `#20B562` green, and the world looks like a prototype. The grass tufts drawn under `art/drafts`
