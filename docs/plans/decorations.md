@@ -1,6 +1,7 @@
 # Plan: Decorations lie on the tiles of a world
 
-> **Status:** in progress. M1 is built on `main`, its screenshots still to be approved, with the others, at the end of M3.
+> **Status:** in progress. M1 and M2 are built on `main`, their screenshots still to be approved, with the others, at the
+> end of M3.
 >
 > **Summary:** Today a tile is drawn from its terrain alone, so the 14 grass tiles of the campaign and the 21 of The
 > Drowned Mill are flat `#20B562` green, and the world looks like a prototype. The grass tufts drawn under `art/drafts`
@@ -48,11 +49,11 @@ For example, with grass tufts on tiles 2,3 and 2,4, and flowers on tile 2,4 alon
 
 Each milestone is a few commits straight on `main`, green on CI.
 
-| #  | Milestone                     | Done when                                                                                                          | Status | Done in |
-|----|-------------------------------|--------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | The game draws decorations    | A world file with `[[decorations]]` shows its grass tufts in the game, and the stories show them.                  | ✅      | 9f32949 |
-| M2 | The world builder places them | Decorations are placed, filled, erased, undone, resized, exported, imported and playtested from the **Decor** tab. | ⬜      |         |
-| M3 | Flowers                       | The flowers are in the game, and the screenshots of the three milestones are approved.                             | ⬜      |         |
+| #  | Milestone                     | Done when                                                                                                          | Status | Done in  |
+|----|-------------------------------|--------------------------------------------------------------------------------------------------------------------|--------|----------|
+| M1 | The game draws decorations    | A world file with `[[decorations]]` shows its grass tufts in the game, and the stories show them.                  | ✅      | 9f32949d |
+| M2 | The world builder places them | Decorations are placed, filled, erased, undone, resized, exported, imported and playtested from the **Decor** tab. | ✅      | c186fb75 |
+| M3 | Flowers                       | The flowers are in the game, and the screenshots of the three milestones are approved.                             | ⬜      |          |
 
 ### M1 commits
 
@@ -229,3 +230,5 @@ tiles = [
 - **M1:** `PlaytestEndToEndTest › should draw the decorations of the world when it is playtested` came with M1 instead of
   M2, as the world builder already kept the sections it doesn't know, and nothing else proved that the real game scene
   draws the decorations of a world file.
+- **M2:** the gap between the tabs of the world builder went from 6 to 3 px, as *Personajes*, 62 px wide, touched the
+  border of a 64 px tab. A tab is now 66 px wide.
