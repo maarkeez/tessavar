@@ -37,10 +37,11 @@ The repository is public: ask before committing a reference image.
 From the idea, settle, asking the user only what it leaves open (one round, with the AskUserQuestion tool when
 available, the recommended option first):
 
-- **What it is:** a terrain texture, repeated on every tile, or a decoration, placed here and there. A redraw of a
-  terrain of the game (`resources/terrain/<id>.png`), or a new one.
+- **What it is:** a terrain texture, on every tile of that terrain, or a decoration, on the tiles whoever builds a world
+  places it on, over any terrain. A redraw of one of the game (`resources/terrain/<id>.png`,
+  `resources/decoration/<id>.png`), or a new one.
 - **How it plays:** whether units walk on it, as its art must tell. Its toml's `canBeOccupied` says so for a terrain of
-  the game.
+  the game. Units always walk on a decoration: what stands in the way, such as a tree, is a building.
 - **Look:** what is on it, how busy, its colours from the style guide.
 - **References:** the sprites it follows, by number, if any, and how it must differ ("similar, not a copy").
 
@@ -70,8 +71,8 @@ reference sprites <#N, ...>, but is not a copy: <how it differs>.>
 Read first:
 1. docs/art/alttp-terrain-style.md, in full, and follow it. It ends with a checklist.
 2. .claude/skills/pixel-art/SKILL.md, and draw with tools/pixel-art/pixel (--help on it and on each command).
-3. .claude/skills/draw-terrain/terrain_sheet.py --help: it puts a texture in all 16 terrain pieces, and draws the review
-   sheets.
+3. .claude/skills/draw-terrain/terrain_sheet.py --help: it puts a texture or a decoration in all 16 pieces, and draws the
+   review sheets.
 4. .claude/skills/storybook/SKILL.md, for screenshots of the game's own views.
 <5. The reference sprites, cut from art/drafts/terrain-reference.png at the boxes
    art/drafts/terrain-reference-sprites.csv gives; docs/art/alttp-terrain-reference-index.png shows their numbers.>
@@ -82,23 +83,30 @@ in piece 15 (x 480 to 511), the full terrain, on a layer of their own between `o
 `terrain_sheet.py marks` puts them in the other pieces. Keep the shape and the colour of the borders.
 
 <For a decoration:>
-Draw it in art/drafts/<id>.aseprite, on a transparent background, on a canvas a multiple of 8 px on each side, at most
-32x32. The game has no place for decorations yet: draw its sheets only, no screenshot of the game.
+Draw it in art/decoration/<id>.aseprite, 512x32 on a transparent background, which exports to
+resources/decoration/<id>.png, so the game has it. It is 16 decoration pieces, picked as terrain pieces are, by which of
+the four tiles meeting at a corner hold it. Draw the marks in piece 15 (x 480 to 511), all on one layer. Then
+`terrain_sheet.py marks --ground art/terrain/grass.aseprite` puts them in the other pieces, leaving out the ones the
+border of a terrain would cut. The middle of a tile is the corner 0,0 of the piece, so a tile alone shows only the marks
+clear of columns and rows 15 and 16: it must show whole marks, and at least two.
+A new one also needs resources/decoration/<id>.toml, with the drawOrder <N>.
 
 Put every image and temporary file in <a scratchpad folder>/<id>/. Deliver:
-1. <id>-v1.png, with `terrain_sheet.py sheet`. Add at most two variants, when there is a real choice to make.
-2. <id>-v1-game.png, for a terrain texture: a Storybook screenshot of the story screen-battlefield--map, showing the
-   hero on it and its borders with other terrains. The map of the story is small: for the screenshot, change MAP in
+1. <id>-v1.png, with `terrain_sheet.py sheet`. Add at most two variants, when there is a real choice to make. For a
+   decoration, a second sheet with it over the other decorations of the game, in their draw order.
+2. <id>-v1-game.png, a Storybook screenshot. For a decoration: the story screen-terrain-tile--grass-tufts-on-a-field with
+   args=decoration:<id>. For a terrain texture: the story screen-battlefield--map, showing the hero on it and its
+   borders with other terrains. The map of the story is small: for the screenshot, change MAP in
    BattlefieldViewStories.kt to be mostly your terrain, and restore the file afterwards. Your worktree is fresh: the
    web bundle must be built and Playwright installed, as the storybook skill says. Stop the server you start.
 
 Read your own images and keep improving before you report: squint at the 1x field for a grid, stripes or noise, and
 check that the hero stands out and the art says whether it can be walked on. Then run
-`./gradlew jvmTest --tests '*AssetPaletteArchitectureTest' --tests '*AssetOutlineArchitectureTest' --tests '*TerrainSheetImageResourcesTest'`.
+`./gradlew jvmTest --tests '*AssetPaletteArchitectureTest' --tests '*AssetOutlineArchitectureTest' --tests '*SheetImageResourcesTest'`.
 
 Report back, as your final message is all I receive:
 1. The absolute paths of the images and of the .aseprite and .png.
-2. The `pixel grid` of the decoration, or of piece 15.
+2. The `pixel grid` of piece 15.
 3. The design choices: shapes, colours and their FamiCube characters, how much of the tile is covered, how the repeat is
    hidden, how it differs from the references, and what each variant changes and which you recommend.
 4. Where the style guide helped, and where it was unclear, missing or wrong.
@@ -137,7 +145,12 @@ Ask which one when the user has not said:
 - **In the game**, for a terrain: copy the source to `art/terrain/<id>.aseprite`, then
   `tools/pixel-art/pixel export art/terrain/<id>.aseprite`, which writes `resources/terrain/<id>.png`. A new terrain
   also needs `resources/terrain/<id>.toml`, with `canBeOccupied` and a `drawOrder` no other terrain has: ask the user
-  for both. A decoration can not go in the game until the game can place it.
+  for both.
+- **In the game**, for a decoration: the same with `art/decoration/<id>.aseprite` and `resources/decoration/<id>.png`. A
+  new one also needs `resources/decoration/<id>.toml`, with a `drawOrder` no other decoration has: ask the user what it
+  lies over. Add its id to `SAMPLE_DECORATION_DRAW_ORDER` in `StoryContext.kt`, to `ResourcesCatalogTest`, and to the
+  accepted values in the [world file reference](../../../docs/contributing/world-file.md). It shows in no world until
+  somebody places it in the world builder.
 
 Then:
 
