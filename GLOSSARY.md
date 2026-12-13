@@ -465,6 +465,20 @@ Said of a defeated CPU battle unit counting the party steps until it respawns on
 **Respawn steps**:
 The party steps a defeated CPU battle unit waits before it respawns.
 
+### Decoration
+
+**Decoration**:
+What lies on a tile only for its looks, such as grass tufts or flowers, leaving the tile free for an occupant.
+_Avoid_: Scenery, prop, ornament, detail
+
+**Draw order**:
+Which of the decorations on a tile is drawn over the others: the one with the higher draw order.
+_Avoid_: Layer, priority, z-index
+
+**Place**:
+A decoration being put on its tiles when a game is set up.
+_Avoid_: Initialise, spawn
+
 ### Effect
 
 **Effect**:
@@ -1413,7 +1427,7 @@ The gold each battle unit of a unit carries once deployed.
 ### World
 
 **World**:
-Everything a game is played in: a battlefield, its buildings, battle units, npcs and quests.
+Everything a game is played in: a battlefield, its buildings, decorations, battle units, npcs and quests.
 _Avoid_: Map, game, scenario, level, mod
 
 **Campaign**:
@@ -1475,17 +1489,17 @@ Giving a tile of the world the selected terrain.
 _Avoid_: Draw, set
 
 **Fill**:
-Painting the whole connected area of one terrain.
+Painting the whole connected area of one terrain, or placing a decoration on all of it.
 _Avoid_: Bucket, flood
 
 #### Placing
 
 **Place**:
-Putting a building, battle unit or npc on the world.
+Putting a building, decoration, battle unit or npc on the world.
 _Avoid_: Put, add, drop
 
 **Erase**:
-Taking a building, battle unit or npc off the world.
+Taking a building, decoration, battle unit or npc off the world.
 _Avoid_: Delete, remove
 
 #### Files
