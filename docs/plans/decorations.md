@@ -1,6 +1,6 @@
 # Plan: Decorations lie on the tiles of a world
 
-> **Status:** to do.
+> **Status:** in progress. M1 is built on `main`, its screenshots still to be approved, with the others, at the end of M3.
 >
 > **Summary:** Today a tile is drawn from its terrain alone, so the 14 grass tiles of the campaign and the 21 of The
 > Drowned Mill are flat `#20B562` green, and the world looks like a prototype. The grass tufts drawn under `art/drafts`
@@ -50,7 +50,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 
 | #  | Milestone                     | Done when                                                                                                          | Status | Done in |
 |----|-------------------------------|--------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | The game draws decorations    | A world file with `[[decorations]]` shows its grass tufts in the game, and the stories show them.                  | ⬜      |         |
+| M1 | The game draws decorations    | A world file with `[[decorations]]` shows its grass tufts in the game, and the stories show them.                  | ✅      | 9f32949 |
 | M2 | The world builder places them | Decorations are placed, filled, erased, undone, resized, exported, imported and playtested from the **Decor** tab. | ⬜      |         |
 | M3 | Flowers                       | The flowers are in the game, and the screenshots of the three milestones are approved.                             | ⬜      |         |
 
@@ -223,3 +223,9 @@ tiles = [
 - A decoration under an occupant can only be erased after the occupant.
 - A decoration looks the same on every terrain, so green tufts stay green on sand.
 - The shipped worlds show no decoration until the user places them in the world builder and their world files are committed.
+
+## Changes while building
+
+- **M1:** `PlaytestEndToEndTest › should draw the decorations of the world when it is playtested` came with M1 instead of
+  M2, as the world builder already kept the sections it doesn't know, and nothing else proved that the real game scene
+  draws the decorations of a world file.
