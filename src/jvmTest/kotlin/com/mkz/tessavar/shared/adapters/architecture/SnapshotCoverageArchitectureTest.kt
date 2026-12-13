@@ -13,6 +13,7 @@ class SnapshotCoverageArchitectureTest {
         mapOf(
             "ability" to "read from the resources",
             "building" to "read from the resources",
+            "decoration" to "read from the resources",
             "effect" to "read from the resources",
             "lootTable" to "read from the resources",
             "lootableItem" to "read from the resources",

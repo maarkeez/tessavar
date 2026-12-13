@@ -4,6 +4,7 @@ import com.mkz.tessavar.ability.domain.AbilityEvent
 import com.mkz.tessavar.battleUnit.domain.BattleUnitEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.building.domain.BuildingEvent
+import com.mkz.tessavar.decoration.domain.DecorationEvent
 import com.mkz.tessavar.effect.domain.EffectEvent
 import com.mkz.tessavar.lootDrop.domain.LootDropEvent
 import com.mkz.tessavar.lootTable.domain.LootTableEvent
@@ -35,6 +36,7 @@ class SetUpGame(
         eventBus.publish(UnitEvent.RequestInitialiseUnits)
         eventBus.publish(LootDropEvent.RequestInitialiseLootDrops)
         eventBus.publish(PlayerEvent.RequestInitialisePlayers)
+        eventBus.publish(DecorationEvent.RequestPlaceDecorations)
         eventBus.publish(BattlefieldEvent.RequestInitialiseBattlefield)
         eventBus.publish(BuildingEvent.RequestPlaceBuildings)
         eventBus.publish(QuestEvent.RequestCreateQuests)

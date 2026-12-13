@@ -11,6 +11,7 @@ class SubdomainDependencyArchitectureTest {
     private val allowedDependencies: Map<String, Set<String>> =
         mapOf(
             "shared" to emptySet(),
+            "decoration" to setOf("shared"),
             "effect" to setOf("shared"),
             "localization" to setOf("shared"),
             "player" to setOf("shared"),
@@ -32,6 +33,7 @@ class SubdomainDependencyArchitectureTest {
 
     private val allowedDependents: Map<String, Set<String>> =
         mapOf(
+            "decoration" to setOf("screen", "world"),
             "recipe" to setOf("screen", "world"),
         )
 
