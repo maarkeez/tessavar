@@ -1,15 +1,15 @@
 # World file reference
 
 > A world file is a TOML file under `resources/world/` holding one world of Tessavar: its battlefield, buildings,
-> battle units, npcs and quests.
+> decorations, battle units, npcs and quests.
 
 ## Overview
 
 Every world of the game is a world file, the campaign `tessavar.toml` included
 ([ADR 0020](../adr/0020-the-campaign-is-a-world-like-any-other.md)). The world builder imports and exports world files,
 and `WorldResourcesTest` checks every world file under `resources/world/`. A world file names what it uses from the
-catalog, which is shared by every world: terrains, buildings, units, npcs, players and lootable items. Rows and columns
-count from `0`, the row from the top and the column from the left. The texts are in English
+catalog, which is shared by every world: terrains, buildings, decorations, units, npcs, players and lootable items. Rows
+and columns count from `0`, the row from the top and the column from the left. The texts are in English
 ([ADR 0022](../adr/0022-a-world-file-holds-its-english-text.md)).
 
 ## File name
@@ -42,8 +42,7 @@ Terrain ids, from `resources/terrain/`:
 | `water`    | Yes        | `soak`                 |
 | `lava`     | Yes        | `lava-damage`, `burn`  |
 
-Two tiles side by side hold the same terrain, or two terrains with a transition under `resources/terrain/transitions/`:
-`sand` next to `grass`, `lava`, `void` or `water`.
+Any terrain can be next to any other.
 
 ## `[[buildings]]`
 
@@ -57,6 +56,19 @@ One table per building. A building of the catalog can stand any number of times 
 | `column`     | `int`    | none    | Yes      | The column of its top left tile.                                                   |
 
 A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles, `campfire` 1 × 1.
+
+## `[[decorations]]`
+
+One table per decoration. A decoration lies on the terrain of its tiles only for its looks: it changes nothing in the
+game, and lies under whatever stands on them.
+
+| Key            | Type      | Default | Required | Description                                                                                                             |
+|----------------|-----------|---------|----------|-------------------------------------------------------------------------------------------------------------------------|
+| `decorationId` | `string`  | none    | Yes      | The decoration, from `resources/decoration/`. Accepted values: `grass-tufts`.                                           |
+| `tiles`        | `int[][]` | none    | Yes      | The tiles it lies on, as `[row, column]`, each inside the world. Any terrain will do, occupied or not, `void` included. |
+
+A tile can hold several decorations, each once. The one with the higher `drawOrder` in its catalog file is drawn over
+the others.
 
 ## `[[battleUnits]]`
 
@@ -89,10 +101,8 @@ Lootable item ids: `bee-essence`, `fire-punch-essence`, `hammer`, `health-elixir
 
 ## Occupied tiles
 
-Every tile of a building, a battle unit or an npc is inside the world, of an occupiable terrain, and holds nothing else.
-A tile is not occupiable either when a terrain nothing can stand on, such as `void`, is both above or below it and to
-its left or right: a corner. E.g.: in a world bordered with `void`, row `1`, column `1` is a corner, while row `1`,
-column `2` is not.
+Every tile of a building, a battle unit or an npc is inside the world, of an occupiable terrain, and holds nothing else
+but decorations.
 
 ## `[[quests]]`
 
@@ -158,6 +168,13 @@ tiles = [
     ["void", "sand", "sand", "void"],
     ["void", "sand", "sand", "void"],
     ["void", "void", "void", "void"],
+]
+
+[[decorations]]
+decorationId = "grass-tufts"
+tiles = [
+    [1, 2],
+    [2, 1], [2, 2],
 ]
 
 [[battleUnits]]
