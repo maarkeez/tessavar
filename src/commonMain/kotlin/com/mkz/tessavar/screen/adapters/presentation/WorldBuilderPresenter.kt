@@ -9,6 +9,7 @@ import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.presentation.WorldBuilderApi
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.BattleUnitDto
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.CatalogDecorationDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.NpcDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.QuestDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.QuestTypeDto
@@ -63,6 +64,7 @@ class WorldBuilderPresenter(
 
     private var tool = WorldBuilderHudView.Tool.PAINT
     private var tab = WorldBuilderHudView.Tab.TERRAIN
+    private var selectedDecorationId: String? = null
     private var selectedBuildingId: String? = null
     private var selectedUnit: Pair<String, String>? = null
     private var selectedNpcId: String? = null
@@ -74,11 +76,15 @@ class WorldBuilderPresenter(
             eventBus.subscribe<WorldBuilderEvent.WorldOpened> {
                 displayWorld()
                 displayTerrains()
+                displayDecorations()
                 displayOccupants()
             },
             eventBus.subscribe<WorldBuilderEvent.WorldResized> { displayWorld() },
-            eventBus.subscribe<WorldBuilderEvent.TerrainSelected> { event -> hudView.selectTerrain(event.terrainId) },
-            eventBus.subscribe<WorldBuilderEvent.TilePainted> { event -> displayPaintedTile(event.row, event.column) },
+            eventBus.subscribe<WorldBuilderEvent.TerrainSelected> { event ->
+                hudView.selectTerrain(event.terrainId)
+                displayDecorations()
+            },
+            eventBus.subscribe<WorldBuilderEvent.TilePainted> { event -> displayTileAndAround(event.row, event.column) },
             eventBus.subscribe<WorldBuilderEvent.AreaFilled> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.EditUndone> {
                 displayWorld()
@@ -101,6 +107,9 @@ class WorldBuilderPresenter(
             eventBus.subscribe<WorldBuilderEvent.WorldImportRejected> { event -> infoView.displayError(importRejectedMessage(event)) },
             eventBus.subscribe<WorldBuilderEvent.OccupantPlaced> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.OccupantErased> { displayWorld() },
+            eventBus.subscribe<WorldBuilderEvent.DecorationPlaced> { event -> displayTileAndAround(event.row, event.column) },
+            eventBus.subscribe<WorldBuilderEvent.DecorationErased> { event -> displayTileAndAround(event.row, event.column) },
+            eventBus.subscribe<WorldBuilderEvent.DecorationFilled> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.NpcRestocked> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.OccupantPlaceRejected> { event -> infoView.displayError(placeRejectedMessage(event)) },
             eventBus.subscribe<WorldBuilderEvent.OccupiedTilePaintRejected> { event ->
@@ -137,7 +146,7 @@ class WorldBuilderPresenter(
 
     private fun displayWorld() {
         val world = worldBuilderApi.searchWorld() ?: return
-        battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles), terrainApi.searchTerrains()))
+        battlefieldView.displayBattlefield(battlefield(world))
         infoView.displaySize(rows = world.rows, columns = world.columns)
         resizeView.displaySize(rows = world.rows, columns = world.columns, allowedSizes = WorldBuilder.MINIMUM_SIZE..WorldBuilder.MAXIMUM_SIZE)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
@@ -438,7 +447,26 @@ class WorldBuilderPresenter(
         hudView.displayTerrains(terrains, selectedTerrainId = world.selectedTerrainId)
     }
 
-    private fun displayPaintedTile(
+    private fun displayDecorations() {
+        val world = worldBuilderApi.searchWorld() ?: return
+        val decorations = worldBuilderApi.searchCatalog().decorations.sortedBy(CatalogDecorationDto::drawOrder)
+        hudView.displayDecorations(
+            decorations.map { decoration ->
+                WorldBuilderHudView.PaletteOption(id = decoration.id, bitmap = battlefieldView.decorationTileBitmap(decorationId = decoration.id, terrainId = world.selectedTerrainId))
+            },
+        )
+        selectedDecorationId = selectedDecorationId ?: decorations.firstOrNull()?.id
+        selectedDecorationId?.let(hudView::selectDecoration)
+    }
+
+    private fun battlefield(world: WorldBuilder.Dto): BattlefieldTerrain =
+        BattlefieldMapper.terrain(
+            battlefieldApi.previewBattlefield(world.tiles),
+            terrainApi.searchTerrains(),
+            BattlefieldMapper.decorations(world, worldBuilderApi.searchCatalog()),
+        )
+
+    private fun displayTileAndAround(
         row: Int,
         column: Int,
     ) {
@@ -447,7 +475,7 @@ class WorldBuilderPresenter(
             (row - 1..row + 1)
                 .flatMap { tileRow -> (column - 1..column + 1).map { tileColumn -> TilePosition(tileRow, tileColumn) } }
                 .filter { position -> position.row in 0 until world.rows && position.column in 0 until world.columns }
-        battlefieldView.updateTerrain(BattlefieldMapper.terrain(battlefieldApi.previewBattlefield(world.tiles), terrainApi.searchTerrains()), positions)
+        battlefieldView.updateTerrain(battlefield(world), positions)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
     }
 
@@ -534,8 +562,19 @@ class WorldBuilderPresenter(
         if (formView.isOpen) return pickTile(row, column)
         when (tool) {
             WorldBuilderHudView.Tool.ERASE -> worldBuilderApi.eraseTile(row = row, column = column)
-            WorldBuilderHudView.Tool.FILL -> if (tab == WorldBuilderHudView.Tab.TERRAIN) worldBuilderApi.fillTile(row = row, column = column)
+            WorldBuilderHudView.Tool.FILL -> fill(row, column)
             WorldBuilderHudView.Tool.PAINT -> place(row, column)
+        }
+    }
+
+    private fun fill(
+        row: Int,
+        column: Int,
+    ) {
+        when (tab) {
+            WorldBuilderHudView.Tab.TERRAIN -> worldBuilderApi.fillTile(row = row, column = column)
+            WorldBuilderHudView.Tab.DECORATIONS -> selectedDecorationId?.let { decorationId -> worldBuilderApi.fillDecoration(decorationId = decorationId, row = row, column = column) }
+            WorldBuilderHudView.Tab.BUILDINGS, WorldBuilderHudView.Tab.UNITS, WorldBuilderHudView.Tab.NPCS -> Unit
         }
     }
 
@@ -545,6 +584,7 @@ class WorldBuilderPresenter(
     ) {
         when (tab) {
             WorldBuilderHudView.Tab.TERRAIN -> worldBuilderApi.paintTile(row = row, column = column)
+            WorldBuilderHudView.Tab.DECORATIONS -> selectedDecorationId?.let { decorationId -> worldBuilderApi.placeDecoration(decorationId = decorationId, row = row, column = column) }
             WorldBuilderHudView.Tab.BUILDINGS -> selectedBuildingId?.let { buildingId -> worldBuilderApi.placeBuilding(buildingId = buildingId, row = row, column = column) }
             WorldBuilderHudView.Tab.UNITS ->
                 selectedUnit?.let { (playerId, unitId) -> worldBuilderApi.placeBattleUnit(unitId = unitId, playerId = playerId, row = row, column = column) }
@@ -560,7 +600,12 @@ class WorldBuilderPresenter(
     override fun tabSelected(tab: WorldBuilderHudView.Tab) {
         this.tab = tab
         hudView.displayTab(tab)
-        if (tab != WorldBuilderHudView.Tab.TERRAIN && tool == WorldBuilderHudView.Tool.FILL) toolSelected(WorldBuilderHudView.Tool.PAINT)
+        if (tab !in WorldBuilderHudView.FILLABLE_TABS && tool == WorldBuilderHudView.Tool.FILL) toolSelected(WorldBuilderHudView.Tool.PAINT)
+    }
+
+    override fun decorationSelected(decorationId: String) {
+        selectedDecorationId = decorationId
+        hudView.selectDecoration(decorationId)
     }
 
     override fun buildingSelected(buildingId: String) {

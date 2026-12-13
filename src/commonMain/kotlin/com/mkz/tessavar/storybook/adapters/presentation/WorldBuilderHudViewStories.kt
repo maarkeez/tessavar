@@ -36,6 +36,14 @@ object WorldBuilderHudViewStories : StoryBinding {
             args = mapOf(TOOL to ValueDto.text(WorldBuilderHudView.Tool.FILL.name)),
         )
 
+    private val decorationsTab =
+        StoryDto(
+            id = "screen-world-builder-hud--decorations-tab",
+            name = "Decorations tab",
+            description = "The card open on the decorations to place, each over the terrain selected, the first framed: Paint shows the Place icon, a pin, and Fill stays enabled.",
+            args = mapOf(TAB to ValueDto.text(WorldBuilderHudView.Tab.DECORATIONS.name), OPEN to ValueDto.boolean(true)),
+        )
+
     private val buildingsTab =
         StoryDto(
             id = "screen-world-builder-hud--buildings-tab",
@@ -68,7 +76,7 @@ object WorldBuilderHudViewStories : StoryBinding {
             description =
                 "Floating over the world in the world builder: a pill with the brush, the option a tapped tile is painted or placed with, " +
                     "and the tools to paint, fill or erase with. Tapping the brush opens a card above it with the palette's tabs " +
-                    "and the terrains, buildings, units or npcs of the tab in two rows. " +
+                    "and the terrains, decorations, buildings, units or npcs of the tab in two rows. " +
                     "open: whether the card is open. canRestock: whether the npc selected stands in the world, so its stock can be chosen.",
             controls =
                 listOf(
@@ -86,7 +94,7 @@ object WorldBuilderHudViewStories : StoryBinding {
                     SELECTED_TERRAIN to ValueDto.text(DEFAULT_TERRAIN),
                     OPEN to ValueDto.boolean(false),
                 ),
-            stories = listOf(default, otherTerrain, fillTool, buildingsTab, unitsTab, npcsTab),
+            stories = listOf(default, otherTerrain, fillTool, decorationsTab, buildingsTab, unitsTab, npcsTab),
         )
 
     private const val FORTRESS = "fortress"
@@ -117,6 +125,8 @@ object WorldBuilderHudViewStories : StoryBinding {
 
                     override fun tabSelected(tab: WorldBuilderHudView.Tab) = context.action("tabSelected", tab.name, setArg = TAB to ValueDto.text(tab.name))
 
+                    override fun decorationSelected(decorationId: String) = context.action("decorationSelected", decorationId)
+
                     override fun buildingSelected(buildingId: String) = context.action("buildingSelected", buildingId)
 
                     override fun unitSelected(
@@ -132,6 +142,12 @@ object WorldBuilderHudViewStories : StoryBinding {
             displayTab(WorldBuilderHudView.Tab.valueOf(args.text(TAB)))
             selectTool(WorldBuilderHudView.Tool.valueOf(args.text(TOOL)))
             displayTerrains(terrains, selectedTerrainId = args.text(SELECTED_TERRAIN))
+            val decorations =
+                context.decorationDrawOrders().keys.map { decorationId ->
+                    WorldBuilderHudView.PaletteOption(id = decorationId, bitmap = battlefieldView.decorationTileBitmap(decorationId, terrainId = args.text(SELECTED_TERRAIN)))
+                }
+            displayDecorations(decorations)
+            decorations.firstOrNull()?.let { decoration -> selectDecoration(decoration.id) }
             val buildings = paletteOptions(context, listOf(FORTRESS, CAMPFIRE)) { buildingId -> "building/$buildingId.png" }
             displayBuildings(buildings)
             buildings.firstOrNull()?.let { building -> selectBuilding(building.id) }

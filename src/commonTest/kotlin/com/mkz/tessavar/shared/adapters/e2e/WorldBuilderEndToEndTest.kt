@@ -1,11 +1,14 @@
 package com.mkz.tessavar.shared.adapters.e2e
 
+import com.mkz.tessavar.screen.adapters.presentation.Corner
+import com.mkz.tessavar.screen.adapters.presentation.DecorationPiece
 import com.mkz.tessavar.screen.adapters.presentation.WorldBuilderHudView
 import com.mkz.tessavar.screen.adapters.presentation.battleUnitBitmapAt
 import com.mkz.tessavar.screen.adapters.presentation.battlefieldView
 import com.mkz.tessavar.screen.adapters.presentation.clickBuildWorld
 import com.mkz.tessavar.screen.adapters.presentation.clickMenuButton
 import com.mkz.tessavar.screen.adapters.presentation.clickMenuOption
+import com.mkz.tessavar.screen.adapters.presentation.clickPaletteSlot
 import com.mkz.tessavar.screen.adapters.presentation.clickPaletteTerrain
 import com.mkz.tessavar.screen.adapters.presentation.clickPaletteUnit
 import com.mkz.tessavar.screen.adapters.presentation.clickRowsStep
@@ -13,6 +16,7 @@ import com.mkz.tessavar.screen.adapters.presentation.clickTab
 import com.mkz.tessavar.screen.adapters.presentation.clickTile
 import com.mkz.tessavar.screen.adapters.presentation.clickTool
 import com.mkz.tessavar.screen.adapters.presentation.clickUndo
+import com.mkz.tessavar.screen.adapters.presentation.decorationPiecesAt
 import com.mkz.tessavar.screen.adapters.presentation.dragPaletteRow
 import com.mkz.tessavar.screen.adapters.presentation.hasBattleUnitAt
 import com.mkz.tessavar.screen.adapters.presentation.isBattlefieldDisplayed
@@ -230,5 +234,22 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             waitUntil { battlefieldView()!!.hasBattleUnitAt(3, 4) }
             battlefieldView()!!.battleUnitBitmapAt(3, 4).shouldNotBeNull()
             cpuRow.isSlotInView(lastUnit) shouldBe true
+        }
+
+    @Test
+    fun `should place the decoration selected on the tapped tile when the Decor tab is displayed`() =
+        sharedViewsTest {
+            // Given
+            startWorldBuilder()
+            val battlefieldView = battlefieldView()!!
+            val hudView = worldBuilderHudView()!!
+            clickTab(hudView, WorldBuilderHudView.Tab.DECORATIONS)
+            clickPaletteSlot(hudView, WorldBuilderHudView.Tab.DECORATIONS, "grass-tufts")
+            // When
+            clickTile(battlefieldView, row = 2, column = 2)
+            // Then
+            waitUntil { battlefieldView.decorationPiecesAt(row = 2, column = 2)?.isNotEmpty() == true }
+            battlefieldView.decorationPiecesAt(row = 2, column = 2)!!.getValue(Corner.SOUTH_EAST) shouldBe listOf(DecorationPiece("grass-tufts", 1))
+            battlefieldView.terrainIdsAt(row = 2, column = 2) shouldBe setOf("sand")
         }
 }

@@ -865,4 +865,93 @@ class WorldBuilderPresenterTest {
         // Then
         infoView.errors.last() shouldBe "The world already has a main quest"
     }
+
+    private fun decorationTiles(battlefield: BattlefieldTerrain): Map<String, Set<TilePosition>> = battlefield.decorations.associate { decoration -> decoration.id to decoration.tiles }
+
+    @Test
+    fun `WorldOpened should display the decorations over the terrain selected, in their draw order, the first selected`() {
+        // When
+        givenWorldCreated()
+        // Then
+        hudView.displayedDecorations shouldBe
+            listOf("grass-tufts", "flowers").map { decorationId -> WorldBuilderHudView.PaletteOption(decorationId, battlefieldView.decorationTileBitmap(decorationId, "sand")) }
+        hudView.selectedDecorationId shouldBe "grass-tufts"
+    }
+
+    @Test
+    fun `TileSelected should place the decoration selected on the tile when the Decor tab is displayed`() {
+        // Given
+        givenWorldCreated()
+        selectTab(WorldBuilderHudView.Tab.DECORATIONS)
+        hudView.delegate!!.decorationSelected("flowers")
+        // When
+        selectTile(row = 2, column = 3)
+        // Then
+        val updatedTerrain = battlefieldView.updatedTerrains.single()
+        decorationTiles(updatedTerrain.battlefield) shouldBe mapOf("flowers" to setOf(TilePosition(2, 3)))
+        updatedTerrain.positions shouldBe (1..3).flatMap { row -> (2..4).map { column -> TilePosition(row, column) } }.toSet()
+        menuView.displayedHistory shouldBe (true to false)
+    }
+
+    @Test
+    fun `TileSelected should fill the area with the decoration selected when Fill is selected on the Decor tab`() {
+        // Given
+        givenWorldCreated()
+        selectTool(WorldBuilderHudView.Tool.FILL)
+        selectTab(WorldBuilderHudView.Tab.DECORATIONS)
+        // When
+        selectTile(row = 2, column = 3)
+        // Then
+        hudView.displayedTool shouldBe WorldBuilderHudView.Tool.FILL
+        decorationTiles(battlefieldView.displayedBattlefields.last()) shouldBe mapOf("grass-tufts" to (0..15).flatMap { row -> (0..15).map { column -> TilePosition(row, column) } }.toSet())
+    }
+
+    @Test
+    fun `TileSelected should take the decoration off the tile when Erase is selected`() {
+        // Given
+        givenWorldCreated()
+        selectTab(WorldBuilderHudView.Tab.DECORATIONS)
+        selectTile(row = 2, column = 3)
+        selectTool(WorldBuilderHudView.Tool.ERASE)
+        // When
+        selectTile(row = 2, column = 3)
+        // Then
+        battlefieldView.updatedTerrains
+            .last()
+            .battlefield.decorations
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `TerrainSelected should display the decorations over the terrain selected, keeping the one selected`() {
+        // Given
+        givenWorldCreated()
+        hudView.delegate!!.decorationSelected("flowers")
+        // When
+        selectTerrain("water")
+        // Then
+        hudView.displayedDecorations shouldBe
+            listOf("grass-tufts", "flowers").map { decorationId -> WorldBuilderHudView.PaletteOption(decorationId, battlefieldView.decorationTileBitmap(decorationId, "water")) }
+        hudView.selectedDecorationId shouldBe "flowers"
+    }
+
+    @Test
+    fun `Import should display the decoration when the world in the file has an unknown decoration`() {
+        // Given
+        givenWorldCreated()
+        // When
+        importFile(WorldFileCodecMother.codec().encode(WorldBuilderMother.file(listOf(listOf("sand")), decorations = listOf(WorldBuilderMother.decoration("mushrooms", 0 to 0)))))
+        // Then
+        infoView.errors.shouldContainExactly("Unknown decoration: mushrooms")
+    }
+
+    @Test
+    fun `Import should display the decoration when it lies out of the world`() {
+        // Given
+        givenWorldCreated()
+        // When
+        importFile(WorldFileCodecMother.codec().encode(WorldBuilderMother.file(listOf(listOf("sand")), decorations = listOf(WorldBuilderMother.decoration("flowers", 0 to 1)))))
+        // Then
+        infoView.errors.shouldContainExactly("flowers lies on a tile out of the world")
+    }
 }

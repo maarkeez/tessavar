@@ -11,6 +11,10 @@ class FakeWorldBuilderHudView : WorldBuilderHudView(MessagesMother.messages()) {
         private set
     var displayedTabs = mutableListOf<Tab>()
         private set
+    var displayedDecorations: List<PaletteOption> = emptyList()
+        private set
+    var selectedDecorationId: String? = null
+        private set
     var displayedBuildings: List<PaletteOption> = emptyList()
         private set
     var displayedUnitRows: List<UnitRow> = emptyList()
@@ -28,6 +32,15 @@ class FakeWorldBuilderHudView : WorldBuilderHudView(MessagesMother.messages()) {
 
     override fun displayTab(tab: Tab) {
         displayedTabs += tab
+    }
+
+    override fun displayDecorations(decorations: List<PaletteOption>) {
+        displayedDecorations = decorations
+        selectedDecorationId = null
+    }
+
+    override fun selectDecoration(decorationId: String) {
+        selectedDecorationId = decorationId
     }
 
     override fun displayBuildings(buildings: List<PaletteOption>) {

@@ -52,7 +52,7 @@ open class WorldBuilderHudView(
         const val CARD_PADDING = 12.0
         const val CARD_RADIUS = 16.0
         const val TAB_HEIGHT = 56.0
-        const val TAB_GAP = 6.0
+        const val TAB_GAP = 3.0
         const val TAB_ICON_SIZE = 32.0
         const val TAB_ICON_CENTER = 20.0
         const val TAB_LABEL_SIZE = HudStyle.CAPTION
@@ -78,6 +78,8 @@ open class WorldBuilderHudView(
         const val BRUSH_IMAGE = "BRUSH_IMAGE"
         const val TAB_ICON = "TAB_ICON"
         const val TAB_UNDERLINE = "TAB_UNDERLINE"
+
+        val FILLABLE_TABS = setOf(Tab.TERRAIN, Tab.DECORATIONS)
 
         val PILL_X = (GAME_WINDOW_SIZE.width - PILL_WIDTH) / 2
         val PILL_Y = GAME_WINDOW_SIZE.height - PILL_BOTTOM - PILL_HEIGHT
@@ -116,7 +118,7 @@ open class WorldBuilderHudView(
 
     enum class Tool { PAINT, FILL, ERASE }
 
-    enum class Tab { TERRAIN, BUILDINGS, UNITS, NPCS }
+    enum class Tab { TERRAIN, DECORATIONS, BUILDINGS, UNITS, NPCS }
 
     enum class ToolIcon { PAINT, PLACE, FILL, ERASE }
 
@@ -142,6 +144,8 @@ open class WorldBuilderHudView(
         fun toolSelected(tool: Tool)
 
         fun terrainSelected(terrainId: String)
+
+        fun decorationSelected(decorationId: String)
 
         fun buildingSelected(buildingId: String)
 
@@ -284,7 +288,7 @@ open class WorldBuilderHudView(
         tabButtons.forEach { (buttonTab, button) -> button.findViewByName(TAB_UNDERLINE)?.visible = buttonTab == tab }
         palettes.forEach { (paletteTab, palette) -> palette.visible = paletteTab == tab }
         toolButtons.getValue(Tool.PAINT).showIcon(if (tab == Tab.TERRAIN) ToolIcon.PAINT else ToolIcon.PLACE)
-        toolButtons.getValue(Tool.FILL).enabled = tab == Tab.TERRAIN
+        toolButtons.getValue(Tool.FILL).enabled = tab in FILLABLE_TABS
         toolButtons.getValue(Tool.FILL).visible = tab != Tab.NPCS
         stockButton.visible = tab == Tab.NPCS
         dimDisabledIcons()
@@ -325,6 +329,11 @@ open class WorldBuilderHudView(
     }
 
     open fun selectTerrain(terrainId: String) = select(Tab.TERRAIN, terrainId)
+
+    open fun displayDecorations(decorations: List<PaletteOption>) =
+        displayPalette(Tab.DECORATIONS, decorations.map { decoration -> decoration.id to decoration.bitmap }, TERRAIN_IMAGE) { decorationId -> delegate?.decorationSelected(decorationId) }
+
+    open fun selectDecoration(decorationId: String) = select(Tab.DECORATIONS, decorationId)
 
     open fun displayBuildings(buildings: List<PaletteOption>) =
         displayPalette(Tab.BUILDINGS, buildings.map { building -> building.id to building.bitmap }, OCCUPANT_IMAGE) { buildingId -> delegate?.buildingSelected(buildingId) }
@@ -461,6 +470,7 @@ open class WorldBuilderHudView(
     private fun tabLabel(tab: Tab): String =
         when (tab) {
             Tab.TERRAIN -> messages[UiMessage.WORLD_BUILDER_HUD_TERRAIN]
+            Tab.DECORATIONS -> messages[UiMessage.WORLD_BUILDER_HUD_DECORATIONS]
             Tab.BUILDINGS -> messages[UiMessage.WORLD_BUILDER_HUD_BUILDINGS]
             Tab.UNITS -> messages[UiMessage.WORLD_BUILDER_HUD_UNITS]
             Tab.NPCS -> messages[UiMessage.WORLD_BUILDER_HUD_NPCS]

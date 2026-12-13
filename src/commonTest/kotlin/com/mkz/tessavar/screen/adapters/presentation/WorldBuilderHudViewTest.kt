@@ -27,6 +27,10 @@ class WorldBuilderHudViewTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
                 paletteSelections += "tab ${tab.name}"
             }
 
+            override fun decorationSelected(decorationId: String) {
+                paletteSelections += "decoration $decorationId"
+            }
+
             override fun buildingSelected(buildingId: String) {
                 paletteSelections += "building $buildingId"
             }
@@ -354,5 +358,47 @@ class WorldBuilderHudViewTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
             clickStock(hudView)
             // Then
             paletteSelections.shouldContainExactly("stock")
+        }
+
+    @Test
+    fun `DisplayTab should keep Fill enabled and show the place icon on Paint when the Decor tab is displayed`() =
+        sharedViewsTest {
+            // Given
+            val hudView = newHudView()
+            // When
+            hudView.displayTab(WorldBuilderHudView.Tab.DECORATIONS)
+            // Then
+            hudView.highlightedTab() shouldBe WorldBuilderHudView.Tab.DECORATIONS
+            hudView.toolIcons().shouldContainExactly(WorldBuilderHudView.ToolIcon.PLACE, WorldBuilderHudView.ToolIcon.FILL, WorldBuilderHudView.ToolIcon.ERASE)
+            hudView.toolIconImage(WorldBuilderHudView.Tool.FILL).isDimmed() shouldBe false
+            hudView.toolButtons.getValue(WorldBuilderHudView.Tool.FILL).enabled shouldBe true
+        }
+
+    @Test
+    fun `SelectDecoration should frame the decoration selected when the decorations are displayed`() =
+        sharedViewsTest {
+            // Given
+            val hudView = newHudView()
+            hudView.displayDecorations(listOf(WorldBuilderHudView.PaletteOption("grass-tufts", sandBitmap), WorldBuilderHudView.PaletteOption("flowers", lavaBitmap)))
+            // When
+            hudView.selectDecoration("flowers")
+            // Then
+            hudView.selectionBorders.keys.shouldContainExactly(WorldBuilderHudView.Tab.DECORATIONS)
+            hudView.highlightedKey(WorldBuilderHudView.Tab.DECORATIONS) shouldBe "flowers"
+        }
+
+    @Test
+    fun `PaletteDecoration should ask to select the decoration and close the card when it is clicked`() =
+        sharedViewsTest {
+            // Given
+            val hudView = newHudView()
+            hudView.displayDecorations(listOf(WorldBuilderHudView.PaletteOption("grass-tufts", sandBitmap)))
+            hudView.displayTab(WorldBuilderHudView.Tab.DECORATIONS)
+            addChild(hudView)
+            // When
+            clickPaletteSlot(hudView, WorldBuilderHudView.Tab.DECORATIONS, "grass-tufts")
+            // Then
+            paletteSelections.shouldContainExactly("decoration grass-tufts")
+            hudView.isCardOpen.shouldBeFalse()
         }
 }

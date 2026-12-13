@@ -101,6 +101,7 @@ enum class UiMessage(
     WORLD_BUILDER_INFO_TITLE("ui.worldBuilderInfo.title"),
     WORLD_BUILDER_INFO_SIZE("ui.worldBuilderInfo.size"),
     WORLD_BUILDER_HUD_TERRAIN("ui.worldBuilderHud.terrain"),
+    WORLD_BUILDER_HUD_DECORATIONS("ui.worldBuilderHud.decorations"),
     WORLD_BUILDER_HUD_BUILDINGS("ui.worldBuilderHud.buildings"),
     WORLD_BUILDER_HUD_UNITS("ui.worldBuilderHud.units"),
     WORLD_BUILDER_HUD_NPCS("ui.worldBuilderHud.npcs"),

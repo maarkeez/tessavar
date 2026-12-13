@@ -305,6 +305,11 @@ open class BattlefieldView(
 
     open fun terrainTileBitmap(terrainId: String): Bitmap = terrainBitmaps.bitmap(terrainId)
 
+    open fun decorationTileBitmap(
+        decorationId: String,
+        terrainId: String,
+    ): Bitmap = terrainBitmaps.tile(TerrainPieces.whole(terrainId), DecorationPieces.whole(decorationId))
+
     internal val isDisplayed: Boolean
         get() = ::battlefieldGrid.isInitialized
 

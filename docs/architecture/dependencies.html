@@ -227,14 +227,14 @@ const DATA = {
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 126, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 143, "importsOut": 470},
+    {"name": "screen", "files": 126, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 143, "importsOut": 472},
     {"name": "shared", "files": 16, "fanIn": 27, "fanOut": 0, "instability": 0.0, "importsIn": 720, "importsOut": 0},
     {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 166},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 12, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 20, "importsOut": 7},
     {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 17, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 18, "instability": 0.9, "importsIn": 12, "importsOut": 22},
-    {"name": "worldBuilder", "files": 33, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 18, "importsOut": 38}
+    {"name": "worldBuilder", "files": 33, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 20, "importsOut": 38}
   ],
   "edges": [
     {"from": "ability", "to": "effect", "weight": 3, "files": 2, "imports": [
@@ -1656,10 +1656,12 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/Messages.kt", "layer": "adapters", "name": "world.domain.World"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "world.domain.World"}
     ]},
-    {"from": "screen", "to": "worldBuilder", "weight": 18, "files": 3, "imports": [
+    {"from": "screen", "to": "worldBuilder", "weight": 20, "files": 4, "imports": [
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldMapper.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.adapters.presentation.WorldBuilderApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder.Dto.BattleUnitDto"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder.Dto.CatalogDecorationDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder.Dto.NpcDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder.Dto.QuestDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderPresenter.kt", "layer": "adapters", "name": "worldBuilder.domain.WorldBuilder.Dto.QuestTypeDto"},

@@ -92,6 +92,7 @@ class FakeBattlefieldView : BattlefieldView(GameSceneResourcesLoader()) {
 
     val terrainBitmaps = mutableMapOf<String, Bitmap>()
     val occupantBitmaps = mutableMapOf<String, Bitmap>()
+    val decorationBitmaps = mutableMapOf<Pair<String, String>, Bitmap>()
 
     override fun setDelegate(delegate: Delegate) {
         this.delegate = delegate
@@ -256,6 +257,11 @@ class FakeBattlefieldView : BattlefieldView(GameSceneResourcesLoader()) {
     override fun occupantBitmap(path: String): Bitmap = occupantBitmaps.getOrPut(path) { Bitmap32(1, 1) }
 
     override fun terrainTileBitmap(terrainId: String): Bitmap = terrainBitmaps.getOrPut(terrainId) { Bitmap32(1, 1) }
+
+    override fun decorationTileBitmap(
+        decorationId: String,
+        terrainId: String,
+    ): Bitmap = decorationBitmaps.getOrPut(decorationId to terrainId) { Bitmap32(1, 1) }
 
     override suspend fun lootDroppedItem(
         row: Int,

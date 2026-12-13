@@ -483,6 +483,11 @@ msgctxt "ui.worldBuilderHud.terrain"
 msgid "Terrain"
 msgstr ""
 
+#. The tab of the palette listing the decorations to place, e.g.: grass tufts. Short for "Decorations", as a tab is about 10 letters wide.
+msgctxt "ui.worldBuilderHud.decorations"
+msgid "Decor"
+msgstr ""
+
 #. The tab of the palette listing the buildings to place.
 msgctxt "ui.worldBuilderHud.buildings"
 msgid "Buildings"

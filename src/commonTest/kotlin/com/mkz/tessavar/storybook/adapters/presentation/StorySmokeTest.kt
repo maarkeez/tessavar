@@ -388,6 +388,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-world-builder-hud--default",
                     "screen-world-builder-hud--other-terrain",
                     "screen-world-builder-hud--fill-tool",
+                    "screen-world-builder-hud--decorations-tab",
                     "screen-world-builder-hud--buildings-tab",
                     "screen-world-builder-hud--units-tab",
                     "screen-world-builder-hud--npcs-tab",
