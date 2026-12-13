@@ -56,7 +56,9 @@ FamiCube has no greens this close together. Matching the lightness steps of the 
 | Light leaves          | `L`           | 56        | 136 | Not drawn yet.                                                      |
 | Dark leaves           | `O`           | 36        | 170 | Not drawn yet.                                                      |
 | Shadows               | `K` `#004e00` | 28        | 136 | Not drawn yet.                                                      |
-| Petals, flower centre | `S`, `T`      | 95, 64    |     | Not drawn yet.                                                      |
+| Petals                | `=` `#ffffff` | 100       |     | Drawn on the flowers. `S`, the closest to the original's mint, looks grey and dull on `N`. |
+| Flower centre         | `A` `#ffbb31` | 80        | 79  | Drawn on the flowers. `T`, the closest to the original, looks grey and dull too. |
+| Shadow of a flower    | `O`           | 36        | 170 | Drawn on the flowers.                                               |
 
 Learned, on the grass tufts:
 
@@ -118,12 +120,23 @@ spreads its objects over a field, and the game draws one full terrain piece on e
 - **Spread them so no row, column or diagonal lines up**, the wrap over the edges included. Let a script propose
   placements, and choose by eye on the 1x field, squinting.
 
+## Flowers
+
+Learned, on the [flowers](../../resources/decoration/flowers.png).
+
+- **A plus sign, smaller than the original's:** 6x6 with petals and centre 2 px wide, and a bud of 4x3, each with a 1 px
+  shadow under its side petals and its lowest one. Two sizes read as a patch of flowers, one as a stamp.
+- **Four per 32x32 tile, 8% of it:** two big and two small. They are the brightest thing on the ground, so a line of
+  them shows more than a line of tufts: keep the two big ones far from a shared row, column or diagonal.
+- **At least 1 empty pixel between them and every grass tuft**, so a tile can hold both and neither covers the other.
+- **Over 5 px tall, yet walkable:** seen flat from above, with only a thin shadow, they don't read as in the way.
+
 ## Walkable ground
 
 Learned, on the grass tufts.
 
-- **Low and open:** marks at most 5 px tall against the hero's 24, one tone, no shadow, no dark base. What has a shadow
-  or a dark base stands up, and reads as something in the way.
+- **Low and open:** marks, flowers aside, at most 5 px tall against the hero's 24, one tone, no shadow, no dark base.
+  What has a shadow or a dark base stands up, and reads as something in the way.
 - **No filled shapes:** flat patches with blade tips on top looked like bushes or lily pads.
 - **Clear feet:** every unit stands on the same spot of the texture. Keep columns 25–31 and 0–6 of rows 10–12 of the
   full terrain piece empty, the 14x3 px under the feet of the hero.
@@ -141,7 +154,8 @@ Learned, on the grass tufts.
 - **Decorations** (grass tufts, flowers) lie on the tiles whoever builds a world places them on, over any terrain (see
   [ADR 0026](../adr/0026-decorations-are-their-own-subdomain-with-no-placing-rules.md)). A decoration is a 512x32 sheet
   too, of 16 decoration pieces on a transparent background, with no base and no border. Its marks stay as clear of the
-  border a terrain has in each piece as the grass tufts do, and none is cut: a lone tile still shows 3 whole tufts.
+  border a terrain has in each piece as the grass tufts do, and none is cut: a lone tile still shows 3 whole tufts, or 2
+  whole flowers.
 
 ## Checklist
 
@@ -152,6 +166,6 @@ Learned, on the grass tufts.
 4. Blades fan out from a low centre, tips up, 2 px thick, 1 px at the root.
 5. No light direction; a shadow only under what stands up, straight down.
 6. A repeated texture: about six marks of similar size and different shapes, no landmark, no line of marks.
-7. Walkable ground: marks at most 5 px tall, no filled shape, the strip under the feet empty.
+7. Walkable ground: marks, flowers aside, at most 5 px tall, no filled shape, the strip under the feet empty.
 8. The same texture in all 16 pieces, no mark cut by a border.
 9. A look at the field at 1x and 2x, with the hero on it, beside today's terrain.

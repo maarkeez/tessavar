@@ -23,6 +23,7 @@ object TerrainTileViewStories : StoryBinding {
     private const val DECORATION = "decoration"
     private const val DECORATED_TERRAIN = "grass"
     private const val GRASS_TUFTS = "grass-tufts"
+    private const val ALL = "all"
 
     private const val SIZE = 3
     private val TILE = TilePosition(row = 1, column = 1)
@@ -79,6 +80,13 @@ object TerrainTileViewStories : StoryBinding {
             description = "The 9 tiles hold grass tufts: they go on from one tile to the next.",
             args = mapOf(TERRAIN to ValueDto.text(DECORATED_TERRAIN), DECORATION to ValueDto.text(GRASS_TUFTS), NEIGHBOURS to ValueDto.int(MAXIMUM_NEIGHBOURS)),
         )
+    private val grassTuftsAndFlowers =
+        StoryDto(
+            id = "screen-terrain-tile--grass-tufts-and-flowers",
+            name = "Grass tufts and flowers",
+            description = "The 9 tiles hold every decoration: the flowers, higher in the draw order, lie over the grass tufts.",
+            args = mapOf(TERRAIN to ValueDto.text(DECORATED_TERRAIN), DECORATION to ValueDto.text(ALL), NEIGHBOURS to ValueDto.int(MAXIMUM_NEIGHBOURS)),
+        )
 
     override fun component(context: StoryContext) =
         ComponentDto(
@@ -88,13 +96,13 @@ object TerrainTileViewStories : StoryBinding {
             description =
                 "The terrain of a tile of the battlefield, the bottom layer of the tile, drawn as four quarters of the terrain pieces at its corners, " +
                     "shown in the middle of the 8 tiles around it. around: the terrain of the tiles around it, or none. neighbours: which of the 8 tiles around have that terrain, " +
-                    "N 1, NE 2, E 4, SE 8, S 16, SW 32, W 64 and NW 128, added up. decoration: what lies over the terrain of the tile in the middle and of those neighbours, or none.",
+                    "N 1, NE 2, E 4, SE 8, S 16, SW 32, W 64 and NW 128, added up. decoration: what lies over the terrain of the tile in the middle and of those neighbours, all of them or none.",
             controls =
                 listOf(
                     ControlDto.pick(TERRAIN, context.terrainIds()),
                     ControlDto.pick(AROUND, listOf(StoryTiles.NONE) + context.terrainIds()),
                     ControlDto.int(NEIGHBOURS, minimum = 0, maximum = MAXIMUM_NEIGHBOURS),
-                    ControlDto.pick(DECORATION, listOf(StoryTiles.NONE) + context.decorationIds()),
+                    ControlDto.pick(DECORATION, listOf(StoryTiles.NONE) + context.decorationIds() + ALL),
                 ),
             args =
                 mapOf(
@@ -103,7 +111,7 @@ object TerrainTileViewStories : StoryBinding {
                     NEIGHBOURS to ValueDto.int(0),
                     DECORATION to ValueDto.text(StoryTiles.NONE),
                 ),
-            stories = listOf(sand, water, sandInACornerOfVoid, waterBesideSand, sandUnderGrass, grassTuftsOnOneTile, grassTuftsOnAField),
+            stories = listOf(sand, water, sandInACornerOfVoid, waterBesideSand, sandUnderGrass, grassTuftsOnOneTile, grassTuftsOnAField, grassTuftsAndFlowers),
         )
 
     override fun render(
@@ -126,7 +134,7 @@ object TerrainTileViewStories : StoryBinding {
         val decorations =
             context
                 .decorationDrawOrders()
-                .filterKeys { id -> id == decorationId }
+                .filterKeys { id -> decorationId == ALL || id == decorationId }
                 .map { (id, drawOrder) -> BattlefieldDecoration(id = id, drawOrder = drawOrder, tiles = aroundPositions + TILE) }
         val terrain = BattlefieldTerrain(rows = SIZE, columns = SIZE, tiles = tiles, drawOrders = context.terrainDrawOrders(), decorations = decorations)
         val terrainBitmaps = TerrainBitmaps(context.resourcesLoader)

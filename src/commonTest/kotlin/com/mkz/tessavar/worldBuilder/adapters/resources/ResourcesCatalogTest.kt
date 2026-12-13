@@ -25,6 +25,9 @@ class ResourcesCatalogTest {
             loaded.npcs shouldContain WorldBuilder.Dto.CatalogNpcDto(id = "alchemist", unitId = null)
             loaded.playerIds.shouldContainExactly("player-one", "player-two")
             loaded.lootableItemIds shouldContain "health-potion"
-            loaded.decorations.shouldContainExactly(WorldBuilder.Dto.CatalogDecorationDto(id = "grass-tufts", drawOrder = 0))
+            loaded.decorations.shouldContainExactly(
+                WorldBuilder.Dto.CatalogDecorationDto(id = "flowers", drawOrder = 1),
+                WorldBuilder.Dto.CatalogDecorationDto(id = "grass-tufts", drawOrder = 0),
+            )
         }
 }

@@ -236,6 +236,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-terrain-tile--sand-under-grass",
                     "screen-terrain-tile--grass-tufts-on-one-tile",
                     "screen-terrain-tile--grass-tufts-on-a-field",
+                    "screen-terrain-tile--grass-tufts-and-flowers",
                     "screen-tile-highlight",
                     "screen-tile-highlight--walking-range",
                     "screen-tile-highlight--cast-range",
