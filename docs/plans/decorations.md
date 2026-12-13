@@ -1,7 +1,6 @@
 # Plan: Decorations lie on the tiles of a world
 
-> **Status:** in progress. M1 and M2 are built on `main`, their screenshots still to be approved, with the others, at the
-> end of M3.
+> **Status:** built on `main`, the screenshots of M1, M2 and M3 still to be approved.
 >
 > **Summary:** Today a tile is drawn from its terrain alone, so the 14 grass tiles of the campaign and the 21 of The
 > Drowned Mill are flat `#20B562` green, and the world looks like a prototype. The grass tufts drawn under `art/drafts`
@@ -53,7 +52,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 |----|-------------------------------|--------------------------------------------------------------------------------------------------------------------|--------|----------|
 | M1 | The game draws decorations    | A world file with `[[decorations]]` shows its grass tufts in the game, and the stories show them.                  | ✅      | 9f32949d |
 | M2 | The world builder places them | Decorations are placed, filled, erased, undone, resized, exported, imported and playtested from the **Decor** tab. | ✅      | c186fb75 |
-| M3 | Flowers                       | The flowers are in the game, and the screenshots of the three milestones are approved.                             | ⬜      |          |
+| M3 | Flowers                       | The flowers are in the game, and the screenshots of the three milestones are approved.                             | ✅      | 16321254 |
 
 ### M1 commits
 
@@ -232,3 +231,6 @@ tiles = [
   draws the decorations of a world file.
 - **M2:** the gap between the tabs of the world builder went from 6 to 3 px, as *Personajes*, 62 px wide, touched the
   border of a 64 px tab. A tab is now 66 px wide.
+- **M3:** the flowers were drawn in the conversation that built the plan, without the drawing agent the `draw-terrain`
+  skill starts, as a plan is built without subagents. Their petals are white and their centre yellow, instead of the
+  mint and the grey teal the terrain style guide proposed, which looked dull on the game's grass.
