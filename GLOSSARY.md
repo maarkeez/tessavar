@@ -1124,6 +1124,9 @@ The part of a building's image drawn on one of its tiles.
 **Terrain piece**:
 The part of a terrain's image drawn where four tiles meet.
 
+**Decoration piece**:
+The part of a decoration's image drawn where four tiles meet.
+
 **Terrain transition**:
 The border drawn between two adjacent tiles of different terrains, by the terrain with the higher draw order.
 _Avoid_: Border, edge
