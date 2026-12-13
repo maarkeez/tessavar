@@ -278,7 +278,7 @@ open class BattlefieldView(
         tileButton.addChild(
             TerrainTileView(terrainBitmaps).apply {
                 name = TERRAIN
-                display(TerrainPieces.of(battlefield, position))
+                display(TerrainPieces.of(battlefield, position), DecorationPieces.of(battlefield, position))
             },
         )
         if (undimmedTiles?.contains(position) == false) tileButton.dim()
@@ -297,7 +297,7 @@ open class BattlefieldView(
         positions.forEach { position ->
             if (position !in battlefield.tiles) return@forEach
             val terrainTileView = createdTiles[position]?.findViewByName(TERRAIN) as? TerrainTileView ?: return@forEach
-            terrainTileView.display(TerrainPieces.of(battlefield, position))
+            terrainTileView.display(TerrainPieces.of(battlefield, position), DecorationPieces.of(battlefield, position))
         }
     }
 

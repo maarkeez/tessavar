@@ -17,10 +17,17 @@ class TerrainTileView(
     internal var displayedPieces: Map<Corner, List<TerrainPiece>> = emptyMap()
         private set
 
-    fun display(pieces: Map<Corner, List<TerrainPiece>>) {
-        val bitmap = terrainBitmaps.tile(pieces)
+    internal var displayedDecorationPieces: Map<Corner, List<DecorationPiece>> = emptyMap()
+        private set
+
+    fun display(
+        pieces: Map<Corner, List<TerrainPiece>>,
+        decorationPieces: Map<Corner, List<DecorationPiece>> = emptyMap(),
+    ) {
+        val bitmap = terrainBitmaps.tile(pieces, decorationPieces)
         terrainImage.bitmap = bitmap.slice()
         terrainImage.scale = BattlefieldView.tileFillingScale(bitmap)
         displayedPieces = pieces
+        displayedDecorationPieces = decorationPieces
     }
 }

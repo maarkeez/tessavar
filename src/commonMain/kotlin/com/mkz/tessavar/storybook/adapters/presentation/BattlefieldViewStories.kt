@@ -1,5 +1,6 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.BattlefieldDecoration
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldHealthBarPreviewView.PreviewOption
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldTerrain
 import com.mkz.tessavar.screen.adapters.presentation.BattlefieldView
@@ -33,6 +34,9 @@ object BattlefieldViewStories : StoryBinding {
     private val DROPPED_ITEM_TILE = TilePosition(row = 3, column = 1)
     private val CHEST_TILE = TilePosition(row = 5, column = 3)
 
+    private const val GRASS_TUFTS = "grass-tufts"
+    private val GRASS_TUFTS_TILES = setOf(TilePosition(row = 0, column = 1), TilePosition(row = 1, column = 0), BATTLE_UNIT_TILE)
+
     private val WALKING_RANGE = listOf(TilePosition(4, 1), TilePosition(4, 3), TilePosition(5, 2), TilePosition(3, 1), TilePosition(5, 3))
     private val CAST_RANGE = listOf(TilePosition(4, 1), TilePosition(4, 3), TilePosition(4, 4), TilePosition(5, 2), TilePosition(5, 3), TilePosition(3, 1))
     private val CAST_GROUP = listOf(TilePosition(4, 3), OTHER_BATTLE_UNIT_TILE, TilePosition(5, 3))
@@ -64,7 +68,12 @@ object BattlefieldViewStories : StoryBinding {
     }
 
     private val map =
-        StoryDto(id = "screen-battlefield--map", name = "Map", description = "The tiny map as the battlefield draws it, with nothing selected.", args = emptyMap())
+        StoryDto(
+            id = "screen-battlefield--map",
+            name = "Map",
+            description = "The tiny map as the battlefield draws it, with nothing selected. Grass tufts lie on the two grass tiles, and on the sand under the battle unit.",
+            args = emptyMap(),
+        )
     private val threeTerrains =
         StoryDto(
             id = "screen-battlefield--three-terrains",
@@ -231,5 +240,6 @@ object BattlefieldViewStories : StoryBinding {
                     .flatMapIndexed { row, letters -> letters.mapIndexed { column, letter -> TilePosition(row, column) to BattlefieldTerrain.Tile(TERRAINS.getValue(letter)) } }
                     .toMap(),
             drawOrders = context.terrainDrawOrders(),
+            decorations = listOf(BattlefieldDecoration(id = GRASS_TUFTS, drawOrder = context.decorationDrawOrders().getValue(GRASS_TUFTS), tiles = GRASS_TUFTS_TILES)),
         )
 }

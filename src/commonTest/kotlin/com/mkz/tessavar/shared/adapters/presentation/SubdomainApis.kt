@@ -15,6 +15,9 @@ import com.mkz.tessavar.battlefield.usecases.services.FakeBattlefieldLoader
 import com.mkz.tessavar.building.adapters.presentation.BuildingApi
 import com.mkz.tessavar.building.domain.Building
 import com.mkz.tessavar.building.usecases.services.FakeBuildingLoader
+import com.mkz.tessavar.decoration.adapters.presentation.DecorationApi
+import com.mkz.tessavar.decoration.domain.Decoration
+import com.mkz.tessavar.decoration.usecases.services.FakeDecorationLoader
 import com.mkz.tessavar.effect.adapters.presentation.EffectApi
 import com.mkz.tessavar.effect.domain.Effect
 import com.mkz.tessavar.effect.usecases.services.FakeEffectLoader
@@ -62,6 +65,7 @@ class SubdomainApis(
     players: List<Player.Dto> = emptyList(),
     private val tiles: List<List<String>> = emptyList(),
     buildings: List<Building.Dto> = emptyList(),
+    decorations: List<Decoration.Dto> = emptyList(),
     deployments: List<Deployment> = emptyList(),
     npcs: List<Npc.Dto> = emptyList(),
     private val quests: List<Quest.Dto> = emptyList(),
@@ -74,6 +78,7 @@ class SubdomainApis(
     val playerApi = PlayerApi(eventBus, FakePlayerLoader(players))
     val battlefieldApi = BattlefieldApi(terrainApi, eventBus, FakeBattlefieldLoader(tiles), TomlBattlefieldEncoder(), TomlBattlefieldDecoder())
     val buildingApi = BuildingApi(battlefieldApi, eventBus, FakeBuildingLoader(buildings))
+    val decorationApi = DecorationApi(eventBus, FakeDecorationLoader(decorations))
     val effectApi = EffectApi(eventBus, FakeEffectLoader(effects))
     val abilityApi = AbilityApi(effectApi, eventBus, FakeAbilityLoader(abilities))
     val lootableItemApi = LootableItemApi(effectApi, eventBus, FakeLootableItemLoader(lootableItems))
@@ -97,6 +102,7 @@ class SubdomainApis(
         unitApi.initialiseUnits()
         lootDropApi.initialiseLootDrops()
         playerApi.initialisePlayers()
+        decorationApi.placeDecorations()
         if (tiles.isNotEmpty()) battlefieldApi.initialiseBattlefield()
         eventBus.dispatch()
         buildingApi.placeBuildings()

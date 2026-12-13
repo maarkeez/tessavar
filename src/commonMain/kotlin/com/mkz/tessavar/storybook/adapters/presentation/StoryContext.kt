@@ -26,6 +26,8 @@ class StoryContext(
         const val ABILITIES_DIRECTORY = "ability"
         const val TERRAIN_DIRECTORY = "terrain"
         val SAMPLE_DRAW_ORDER = listOf("void", "water", "lava", "sand", "grass")
+        const val DECORATION_DIRECTORY = "decoration"
+        val SAMPLE_DECORATION_DRAW_ORDER = listOf("grass-tufts", "flowers")
         const val PORTRAIT_SUFFIX = "_portrait"
         const val IMAGE_EXTENSION = ".png"
         const val ON_DEFEATED_EFFECT_ID = "venom-on-defeat"
@@ -98,11 +100,20 @@ class StoryContext(
 
     fun terrainIds(): List<String> = imageIds(TERRAIN_DIRECTORY)
 
-    fun terrainDrawOrders(): Map<String, Int> =
-        terrainIds()
-            .sortedBy { terrainId -> SAMPLE_DRAW_ORDER.indexOf(terrainId).takeIf { index -> index >= 0 } ?: SAMPLE_DRAW_ORDER.size }
+    fun terrainDrawOrders(): Map<String, Int> = drawOrders(terrainIds(), SAMPLE_DRAW_ORDER)
+
+    fun decorationIds(): List<String> = imageIds(DECORATION_DIRECTORY)
+
+    fun decorationDrawOrders(): Map<String, Int> = drawOrders(decorationIds(), SAMPLE_DECORATION_DRAW_ORDER)
+
+    private fun drawOrders(
+        ids: List<String>,
+        sampleOrder: List<String>,
+    ): Map<String, Int> =
+        ids
+            .sortedBy { id -> sampleOrder.indexOf(id).takeIf { index -> index >= 0 } ?: sampleOrder.size }
             .withIndex()
-            .associate { (drawOrder, terrainId) -> terrainId to drawOrder }
+            .associate { (drawOrder, id) -> id to drawOrder }
 
     private fun imageIds(directory: String): List<String> =
         resourcesLoader

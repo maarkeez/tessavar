@@ -24,8 +24,12 @@ import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.doubles.shouldBeLessThanOrEqual
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.ints.shouldBeLessThan
+import io.kotest.matchers.maps.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import korlibs.korge.tests.ViewsForTesting
 import korlibs.math.geom.Margin
 import korlibs.math.geom.Point
@@ -831,6 +835,40 @@ class BattlefieldViewTest : ViewsForTesting() {
             battlefieldView.terrainPiecesAt(row = 0, column = 1) shouldBe TerrainPieces.of(paintedBattlefield, TilePosition(0, 1))
             battlefieldView.terrainPiecesAt(row = 0, column = 2) shouldBe TerrainPieces.of(battlefield, TilePosition(0, 2))
         }
+
+    @Test
+    fun `DisplayBattlefield should draw the decorations under the battle unit when its tile holds them`() =
+        sharedViewsTest {
+            // Given
+            val battlefieldView = BattlefieldView(loadedResourcesLoader())
+            val battlefield = battlefield(map = ". . .").toTerrain().copy(decorations = listOf(grassTufts(TilePosition(0, 1))))
+            // When
+            battlefieldView.displayBattlefield(battlefield)
+            battlefieldView.displayBattleUnit(row = 0, column = 1, unitId = "hero")
+            // Then
+            battlefieldView.decorationPiecesAt(row = 0, column = 1) shouldBe DecorationPieces.of(battlefield, TilePosition(0, 1))
+            battlefieldView.decorationPiecesAt(row = 0, column = 1).shouldNotBeNull().shouldNotBeEmpty()
+            val layers = battlefieldView.layerNamesAt(row = 0, column = 1)
+            layers.indexOf(BattlefieldView.TERRAIN) shouldBeLessThan layers.indexOf(BattlefieldView.BATTLE_UNIT)
+        }
+
+    @Test
+    fun `UpdateTerrain should draw the decorations again when the terrain is updated`() =
+        sharedViewsTest {
+            // Given
+            val battlefieldView = BattlefieldView(loadedResourcesLoader())
+            val battlefield = battlefield(map = ". . .").toTerrain()
+            battlefieldView.displayBattlefield(battlefield)
+            val bareTile = battlefieldView.terrainBitmapAt(row = 0, column = 1)
+            val decoratedBattlefield = battlefield.copy(decorations = listOf(grassTufts(TilePosition(0, 1))))
+            // When
+            battlefieldView.updateTerrain(decoratedBattlefield, listOf(TilePosition(0, 1)))
+            // Then
+            battlefieldView.decorationPiecesAt(row = 0, column = 1) shouldBe DecorationPieces.of(decoratedBattlefield, TilePosition(0, 1))
+            battlefieldView.terrainBitmapAt(row = 0, column = 1) shouldNotBeSameInstanceAs bareTile
+        }
+
+    private fun grassTufts(vararg tiles: TilePosition) = BattlefieldDecoration(id = "grass-tufts", drawOrder = 0, tiles = tiles.toSet())
 
     @Test
     fun `DisplayDroppedItems should display the item icon below the battle unit when one item lies on the tile`() =

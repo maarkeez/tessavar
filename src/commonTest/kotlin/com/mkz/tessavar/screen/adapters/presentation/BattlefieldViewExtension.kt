@@ -179,6 +179,16 @@ fun BattlefieldView.terrainPiecesAt(
     column: Int,
 ): Map<Corner, List<TerrainPiece>>? = (tile(row, column).findViewByName(BattlefieldView.TERRAIN) as? TerrainTileView)?.displayedPieces
 
+fun BattlefieldView.decorationPiecesAt(
+    row: Int,
+    column: Int,
+): Map<Corner, List<DecorationPiece>>? = (tile(row, column).findViewByName(BattlefieldView.TERRAIN) as? TerrainTileView)?.displayedDecorationPieces
+
+fun BattlefieldView.layerNamesAt(
+    row: Int,
+    column: Int,
+): List<String> = tile(row, column).children.mapNotNull { child -> child.name }
+
 fun BattlefieldView.terrainIdsAt(
     row: Int,
     column: Int,

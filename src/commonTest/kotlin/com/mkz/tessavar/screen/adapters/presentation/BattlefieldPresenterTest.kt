@@ -25,6 +25,8 @@ import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.BattlefieldCreated
 import com.mkz.tessavar.building.domain.BuildingEvent.BuildingPlaced
+import com.mkz.tessavar.decoration.domain.Decoration
+import com.mkz.tessavar.decoration.domain.DecorationMother.decoration
 import com.mkz.tessavar.effect.domain.Effect
 import com.mkz.tessavar.effect.domain.Effect.Dto.EffectApplicationDto
 import com.mkz.tessavar.effect.domain.Effect.Dto.EffectApplicationDto.SourceDto
@@ -149,6 +151,7 @@ class BattlefieldPresenterTest {
             npcApi = apis.npcApi,
             lootDropApi = apis.lootDropApi,
             terrainApi = apis.terrainApi,
+            decorationApi = apis.decorationApi,
             timeline = timeline,
             eventBus = eventBus,
         )
@@ -187,6 +190,23 @@ class BattlefieldPresenterTest {
         eventBus.dispatch()
         // Then
         battlefieldView.displayedBattlefields.shouldContainExactly(BattlefieldMapper.terrain(apis.battlefieldApi.searchBattlefield()!!, apis.terrainApi.searchTerrains()))
+    }
+
+    @Test
+    fun `DisplayBattlefield should display the decorations of the world when the battlefield is displayed`() {
+        // Given
+        val decoratedApis =
+            SubdomainApis(
+                terrains = listOf(terrainThatCanBeOccupied(id = "sand").toDto()),
+                tiles = List(4) { List(4) { "sand" } },
+                decorations = listOf(decoration(id = "grass-tufts", tiles = listOf(Decoration.Dto.TileDto(row = 1, column = 2))).toDto()),
+            ).also(SubdomainApis::initialise)
+        val decoratedBattlefieldView = FakeBattlefieldView()
+        val presenter = exploringPresenter(decoratedApis, decoratedBattlefieldView)
+        // When
+        presenter.displayBattlefield()
+        // Then
+        decoratedBattlefieldView.displayedBattlefields.single().decorations shouldBe listOf(BattlefieldDecoration(id = "grass-tufts", drawOrder = 0, tiles = setOf(position(1, 2))))
     }
 
     @Test
@@ -354,6 +374,7 @@ class BattlefieldPresenterTest {
         npcApi = apis.npcApi,
         lootDropApi = apis.lootDropApi,
         terrainApi = apis.terrainApi,
+        decorationApi = apis.decorationApi,
         timeline = timeline,
         eventBus = apis.eventBus,
     )

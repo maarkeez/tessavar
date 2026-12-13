@@ -11,6 +11,7 @@ import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.BattlefieldCreated
 import com.mkz.tessavar.building.domain.BuildingEvent
+import com.mkz.tessavar.decoration.adapters.presentation.DecorationApi
 import com.mkz.tessavar.effect.adapters.presentation.EffectApi
 import com.mkz.tessavar.lootDrop.adapters.presentation.LootDropApi
 import com.mkz.tessavar.lootDrop.domain.LootDropEvent
@@ -47,6 +48,7 @@ class BattlefieldPresenter(
     private val npcApi: NpcApi,
     private val lootDropApi: LootDropApi,
     private val terrainApi: TerrainApi,
+    private val decorationApi: DecorationApi,
     private val timeline: GameSceneTimeline,
     eventBus: EventBus,
 ) : BattlefieldView.Delegate,
@@ -172,7 +174,8 @@ class BattlefieldPresenter(
 
     fun displayBattlefield() {
         val battlefield = battlefieldApi.searchBattlefield()!!
-        timeline.play { battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefield, terrainApi.searchTerrains())) }
+        val decorations = BattlefieldMapper.decorations(decorationApi.searchDecorations())
+        timeline.play { battlefieldView.displayBattlefield(BattlefieldMapper.terrain(battlefield, terrainApi.searchTerrains(), decorations)) }
     }
 
     fun displayUnit(

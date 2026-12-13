@@ -6,7 +6,11 @@ import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import korlibs.image.bitmap.Bitmap
+import korlibs.image.bitmap.Bitmap32
+import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
+import korlibs.image.format.PNG
+import korlibs.io.file.std.MemoryVfsMix
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
 
@@ -87,6 +91,35 @@ class TerrainTileViewTest : ViewsForTesting() {
             // Then
             terrainTileView.isSmoothed().shouldBeFalse()
         }
+
+    @Test
+    fun `Display should draw the decoration with the higher draw order over the other when a tile holds two`() =
+        sharedViewsTest {
+            // Given
+            val resourcesLoader =
+                GameSceneResourcesLoader(
+                    MemoryVfsMix("terrain/grass.png" to sheet(Colors.GREEN), "decoration/grass-tufts.png" to sheet(Colors.BLUE), "decoration/flowers.png" to sheet(Colors.RED)),
+                ).also { loader -> loader.load() }
+            val terrainTileView = TerrainTileView(TerrainBitmaps(resourcesLoader))
+            val battlefield =
+                BattlefieldTerrain(
+                    rows = 1,
+                    columns = 1,
+                    tiles = mapOf(TilePosition(0, 0) to BattlefieldTerrain.Tile("grass")),
+                    drawOrders = mapOf("grass" to 4),
+                    decorations =
+                        listOf(
+                            BattlefieldDecoration(id = "flowers", drawOrder = 1, tiles = setOf(TilePosition(0, 0))),
+                            BattlefieldDecoration(id = "grass-tufts", drawOrder = 0, tiles = setOf(TilePosition(0, 0))),
+                        ),
+                )
+            // When
+            terrainTileView.display(TerrainPieces.of(battlefield, TilePosition(0, 0)), DecorationPieces.of(battlefield, TilePosition(0, 0)))
+            // Then
+            Corner.entries.flatMap { corner -> quarterPixels(terrainTileView.drawnBitmap(), corner) }.toSet() shouldBe setOf(Colors.RED)
+        }
+
+    private fun sheet(colour: RGBA): ByteArray = PNG.encode(Bitmap32(512, 32, colour.premultiplied))
 
     private fun quarterPixels(
         bitmap: Bitmap,

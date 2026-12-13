@@ -57,7 +57,12 @@ object TerrainPieces {
     private fun BattlefieldTerrain.nearestTerrainId(
         row: Int,
         column: Int,
-    ): String = tiles.getValue(TilePosition(row = row.coerceIn(0, rows - 1), column = column.coerceIn(0, columns - 1))).terrainId
+    ): String = tiles.getValue(nearestTile(row, column)).terrainId
 
     private fun BattlefieldTerrain.drawOrder(terrainId: String): Int = drawOrders[terrainId] ?: throw IllegalStateException("Terrain $terrainId has no draw order")
 }
+
+internal fun BattlefieldTerrain.nearestTile(
+    row: Int,
+    column: Int,
+): TilePosition = TilePosition(row = row.coerceIn(0, rows - 1), column = column.coerceIn(0, columns - 1))

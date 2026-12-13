@@ -7,7 +7,9 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import korlibs.image.bitmap.Bitmap
+import korlibs.image.color.Colors
 import korlibs.image.format.readBitmap
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
@@ -61,6 +63,39 @@ class TerrainBitmapsTest : ViewsForTesting() {
             val tileDrawnAgain = terrainBitmaps.tile(pieces.toMap())
             // Then
             tileDrawnAgain shouldBeSameInstanceAs tile
+        }
+
+    @Test
+    fun `Tile should draw the decoration over the terrain when the tile has a decoration`() =
+        sharedViewsTest {
+            // Given
+            val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
+            val tufts = terrainBitmaps.decorationPiece(decorationId = "grass-tufts", corners = 1)
+            // When
+            val tile = terrainBitmaps.tile(TerrainPieces.whole("grass"), mapOf(Corner.SOUTH_EAST to listOf(DecorationPiece("grass-tufts", 1))))
+            // Then
+            val grass = terrainBitmaps.tile(TerrainPieces.whole("grass"))
+            val half = tile.width / 2
+            (0 until tile.height).forEach { y ->
+                (0 until tile.width).forEach { x ->
+                    val tuft = if (x >= half && y >= half) tufts.getRgba(x - half, y - half) else Colors.TRANSPARENT
+                    tile.getRgba(x, y) shouldBe if (tuft.a == 0) grass.getRgba(x, y) else tuft
+                }
+            }
+            (half until tile.height).any { y -> (half until tile.width).any { x -> tile.getRgba(x, y) != grass.getRgba(x, y) } }.shouldBeTrue()
+        }
+
+    @Test
+    fun `Tile should give another bitmap when the same terrain has another decoration`() =
+        sharedViewsTest {
+            // Given
+            val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
+            val bareTile = terrainBitmaps.tile(TerrainPieces.whole("grass"))
+            // When
+            val decoratedTile = terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.whole("grass-tufts"))
+            // Then
+            decoratedTile shouldNotBeSameInstanceAs bareTile
+            terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.whole("grass-tufts")) shouldBeSameInstanceAs decoratedTile
         }
 
     private fun matchesPiece(

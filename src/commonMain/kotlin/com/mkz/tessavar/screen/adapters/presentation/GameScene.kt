@@ -13,6 +13,8 @@ import com.mkz.tessavar.building.adapters.presentation.BuildingApi
 import com.mkz.tessavar.building.adapters.resources.ResourcesBuildingLoader
 import com.mkz.tessavar.cpuBattleBrain.adapters.presentation.CpuBattleBrainApi
 import com.mkz.tessavar.cpuWanderBrain.adapters.presentation.CpuWanderBrainApi
+import com.mkz.tessavar.decoration.adapters.presentation.DecorationApi
+import com.mkz.tessavar.decoration.adapters.resources.ResourcesDecorationLoader
 import com.mkz.tessavar.effect.adapters.presentation.EffectApi
 import com.mkz.tessavar.effect.adapters.resources.ResourcesEffectLoader
 import com.mkz.tessavar.inventory.adapters.presentation.InventoryApi
@@ -124,6 +126,7 @@ class GameScene(
         val playerApi = PlayerApi(eventBus, ResourcesPlayerLoader())
         val battlefieldApi = BattlefieldApi(terrainApi, eventBus, ResourcesBattlefieldLoader(worldFile), TomlBattlefieldEncoder(), TomlBattlefieldDecoder())
         val buildingApi = BuildingApi(battlefieldApi, eventBus, ResourcesBuildingLoader(worldFile))
+        val decorationApi = DecorationApi(eventBus, ResourcesDecorationLoader(worldFile))
         val effectApi = EffectApi(eventBus, ResourcesEffectLoader())
         val abilityApi = AbilityApi(effectApi, eventBus, ResourcesAbilityLoader())
         val lootableItemApi = LootableItemApi(effectApi, eventBus, ResourcesLootableItemLoader())
@@ -179,6 +182,7 @@ class GameScene(
         playerApi.init()
         battlefieldApi.init()
         buildingApi.init()
+        decorationApi.init()
         battleUnitApi.init()
         npcApi.init()
         questApi.init()
@@ -203,6 +207,7 @@ class GameScene(
                 npcApi,
                 lootDropApi,
                 terrainApi,
+                decorationApi,
                 timeline,
                 eventBus,
             )

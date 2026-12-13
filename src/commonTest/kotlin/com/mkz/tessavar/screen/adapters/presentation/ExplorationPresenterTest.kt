@@ -402,6 +402,7 @@ class ExplorationPresenterTest {
             npcApi = apis.npcApi,
             lootDropApi = apis.lootDropApi,
             terrainApi = apis.terrainApi,
+            decorationApi = apis.decorationApi,
             timeline = timeline,
             eventBus = apis.eventBus,
         )
