@@ -3,6 +3,9 @@ package com.mkz.tessavar.worldBuilder.domain
 import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderError.TileNotFound
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.AreaFilled
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationErased
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationFilled
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationPlaced
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.EditRedone
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.EditUndone
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.NpcRestocked
@@ -21,6 +24,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejecte
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImported
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldOpened
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldResized
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.decoration
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -57,6 +61,7 @@ class WorldBuilderTest {
                 buildings = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
+                decorations = emptyList(),
                 quests = emptyList(),
                 unplayableReasons = newWorldReasons,
             )
@@ -260,6 +265,7 @@ class WorldBuilderTest {
                 buildings = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
+                decorations = emptyList(),
                 quests = emptyList(),
                 unplayableReasons = newWorldReasons,
             )
@@ -435,6 +441,7 @@ class WorldBuilderTest {
                 buildings = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
+                decorations = emptyList(),
                 quests = emptyList(),
                 unplayableReasons = newWorldReasons,
             )
@@ -601,7 +608,7 @@ class WorldBuilderTest {
         // Given
         val worldBuilder = newWorld().placeBuilding(buildingId = "fortress", row = 2, column = 2, catalog, isOccupiable).pullEvents().second
         // When
-        val (events, erased) = worldBuilder.erase(row = 3, column = 3).pullEvents()
+        val (events, erased) = worldBuilder.erase(row = 3, column = 3, catalog).pullEvents()
         // Then
         erased.toDto().buildings.shouldBeEmpty()
         events.shouldContainExactly(OccupantErased(occupantId = "fortress-1", row = 3, column = 3))
@@ -615,7 +622,7 @@ class WorldBuilderTest {
     @Test
     fun `WorldBuilder should announce nothing when the erased tile is vacant`() {
         // When
-        val (events, _) = newWorld().erase(row = 3, column = 3).pullEvents()
+        val (events, _) = newWorld().erase(row = 3, column = 3, catalog).pullEvents()
         // Then
         events.shouldBeEmpty()
     }
@@ -659,6 +666,9 @@ class WorldBuilderTest {
                 .placeBattleUnit(unitId = "knight", playerId = "player-one", row = 1, column = 1, isOccupiable)
                 .placeNpc(npcId = "alchemist", row = 5, column = 5, isOccupiable)
                 .placeBuilding(buildingId = "fortress", row = 2, column = 2, catalog, isOccupiable)
+                .placeDecoration(decorationId = "grass-tufts", row = 2, column = 2, catalog)
+                .placeDecoration(decorationId = "grass-tufts", row = 3, column = 2, catalog)
+                .placeDecoration(decorationId = "flowers", row = 2, column = 3, catalog)
                 .pullEvents()
                 .second
         // When
@@ -667,6 +677,7 @@ class WorldBuilderTest {
         resized.battleUnits.map(WorldBuilder.Dto.BattleUnitDto::id).shouldContainExactly("knight-1")
         resized.npcs.shouldBeEmpty()
         resized.buildings.shouldBeEmpty()
+        resized.decorations.shouldContainExactly(decoration("grass-tufts", 2 to 2))
     }
 
     @Test
@@ -841,8 +852,8 @@ class WorldBuilderTest {
         val quest = worldBuilder.toDto().quests.single()
         val withTasks = worldBuilder.editQuest(quest.copy(tasks = listOf(WorldBuilderMother.defeatTask("rat"), WorldBuilderMother.talkTask())))
         // When
-        val oneErased = withTasks.erase(row = 1, column = 1)
-        val bothErased = oneErased.erase(row = 2, column = 2)
+        val oneErased = withTasks.erase(row = 1, column = 1, catalog)
+        val bothErased = oneErased.erase(row = 2, column = 2, catalog)
         // Then
         oneErased
             .toDto()
@@ -879,7 +890,7 @@ class WorldBuilderTest {
                 .editQuest(mainQuest.copy(tasks = listOf(WorldBuilderMother.talkTask("alchemist"), WorldBuilderMother.defeatTask())))
                 .editQuest(sideQuest.copy(questGiverNpcId = "alchemist"))
         // When
-        val erased = withQuests.erase(row = 1, column = 1).toDto()
+        val erased = withQuests.erase(row = 1, column = 1, catalog).toDto()
         // Then
         erased.quests.map(WorldBuilder.Dto.QuestDto::id).shouldContainExactly(mainQuest.id)
         erased.quests
@@ -921,5 +932,180 @@ class WorldBuilderTest {
             WorldBuilder.Dto.UnplayableReasonDto.NO_START_TILES,
             WorldBuilder.Dto.UnplayableReasonDto.QUEST_WITHOUT_TASKS,
         )
+    }
+
+    @Test
+    fun `WorldBuilder should place a decoration on any terrain, under an occupant too`() {
+        // Given
+        val worldBuilder =
+            newWorld()
+                .selectTerrain("void")
+                .paint(row = 0, column = 0, isOccupiable)
+                .placeBattleUnit(unitId = "knight", playerId = "player-one", row = 1, column = 1, isOccupiable)
+                .pullEvents()
+                .second
+        // When
+        val (events, decorated) =
+            worldBuilder
+                .placeDecoration(decorationId = "flowers", row = 1, column = 1, catalog)
+                .placeDecoration(decorationId = "flowers", row = 0, column = 0, catalog)
+                .pullEvents()
+        // Then
+        decorated.toDto().decorations.shouldContainExactly(decoration("flowers", 0 to 0, 1 to 1))
+        decorated.toDto().battleUnits shouldBe worldBuilder.toDto().battleUnits
+        events.shouldContainExactly(DecorationPlaced(decorationId = "flowers", row = 1, column = 1), DecorationPlaced(decorationId = "flowers", row = 0, column = 0))
+    }
+
+    @Test
+    fun `WorldBuilder should place two different decorations on one tile, and announce nothing when one is placed again`() {
+        // Given
+        val worldBuilder =
+            newWorld()
+                .placeDecoration(decorationId = "grass-tufts", row = 2, column = 3, catalog)
+                .placeDecoration(decorationId = "flowers", row = 2, column = 3, catalog)
+                .pullEvents()
+                .second
+        // When
+        val (events, placedAgain) = worldBuilder.placeDecoration(decorationId = "flowers", row = 2, column = 3, catalog).pullEvents()
+        // Then
+        placedAgain.toDto().decorations.shouldContainExactly(decoration("flowers", 2 to 3), decoration("grass-tufts", 2 to 3))
+        events.shouldBeEmpty()
+    }
+
+    @Test
+    fun `WorldBuilder should announce nothing when the decoration placed or filled is not in the catalog`() {
+        // Given
+        val worldBuilder = newWorld()
+        // When
+        val (events, _) =
+            worldBuilder
+                .placeDecoration(decorationId = "mushrooms", row = 2, column = 3, catalog)
+                .fillDecoration(decorationId = "mushrooms", row = 2, column = 3, catalog)
+                .pullEvents()
+        // Then
+        events.shouldBeEmpty()
+    }
+
+    @Test
+    fun `WorldBuilder should fail when a decoration is placed or filled out of the world`() {
+        // Given
+        val worldBuilder = newWorld()
+        // When
+        val place = { worldBuilder.placeDecoration(decorationId = "flowers", row = 16, column = 0, catalog) }
+        val fill = { worldBuilder.fillDecoration(decorationId = "flowers", row = 0, column = -1, catalog) }
+        // Then
+        shouldThrow<TileNotFound> { place() }
+        shouldThrow<TileNotFound> { fill() }
+    }
+
+    @Test
+    fun `WorldBuilder should place the decoration on the connected area of one terrain, as one edit, when it is filled`() {
+        // Given
+        val worldBuilder = worldOf("sand sand lava", "lava lava sand").placeDecoration(decorationId = "flowers", row = 0, column = 0, catalog).pullEvents().second
+        // When
+        val (events, filled) = worldBuilder.fillDecoration(decorationId = "flowers", row = 0, column = 1, catalog).pullEvents()
+        val (eventsFilledAgain, _) = filled.fillDecoration(decorationId = "flowers", row = 0, column = 1, catalog).pullEvents()
+        // Then
+        filled.toDto().decorations.shouldContainExactly(decoration("flowers", 0 to 0, 0 to 1))
+        filled
+            .undo()
+            .toDto()
+            .decorations
+            .shouldContainExactly(decoration("flowers", 0 to 0))
+        events.shouldContainExactly(DecorationFilled(decorationId = "flowers", row = 0, column = 1, tileCount = 1))
+        eventsFilledAgain.shouldBeEmpty()
+    }
+
+    @Test
+    fun `WorldBuilder should keep the decoration when another terrain is painted under it`() {
+        // Given
+        val worldBuilder = newWorld().placeDecoration(decorationId = "flowers", row = 2, column = 3, catalog)
+        // When
+        val painted = worldBuilder.selectTerrain("water").paint(row = 2, column = 3, isOccupiable)
+        val filled = painted.selectTerrain("lava").fill(row = 0, column = 0, isOccupiable)
+        // Then
+        painted.toDto().decorations.shouldContainExactly(decoration("flowers", 2 to 3))
+        filled.toDto().decorations.shouldContainExactly(decoration("flowers", 2 to 3))
+    }
+
+    @Test
+    fun `WorldBuilder should erase the occupant first, then the decorations from the highest draw order, when a tile is erased again and again`() {
+        // Given
+        val worldBuilder =
+            newWorld()
+                .placeDecoration(decorationId = "flowers", row = 1, column = 1, catalog)
+                .placeDecoration(decorationId = "grass-tufts", row = 1, column = 1, catalog)
+                .placeBattleUnit(unitId = "rat", playerId = "player-two", row = 1, column = 1, isOccupiable)
+                .pullEvents()
+                .second
+        // When
+        val (events, erased) = (1..4).fold(worldBuilder) { world, _ -> world.erase(row = 1, column = 1, catalog) }.pullEvents()
+        // Then
+        events.shouldContainExactly(
+            OccupantErased(occupantId = "rat-1", row = 1, column = 1),
+            DecorationErased(decorationId = "flowers", row = 1, column = 1),
+            DecorationErased(decorationId = "grass-tufts", row = 1, column = 1),
+        )
+        erased.toDto().decorations.shouldBeEmpty()
+    }
+
+    @Test
+    fun `WorldBuilder should bring the decoration back when undoing its erase`() {
+        // Given
+        val erased = newWorld().placeDecoration(decorationId = "flowers", row = 1, column = 1, catalog).erase(row = 1, column = 1, catalog)
+        // When
+        val undone = erased.undo()
+        // Then
+        undone.toDto().decorations.shouldContainExactly(decoration("flowers", 1 to 1))
+        undone
+            .redo()
+            .toDto()
+            .decorations
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `WorldBuilder should import the decorations of a world file, the tiles of a decoration listed twice put together`() {
+        // Given
+        val file =
+            WorldBuilderMother.file(
+                tiles = List(4) { List(4) { "sand" } },
+                decorations = listOf(decoration("grass-tufts", 3 to 1), decoration("flowers", 0 to 0), decoration("grass-tufts", 1 to 2, 3 to 1)),
+            )
+        // When
+        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable)
+        // Then
+        imported.toDto().decorations.shouldContainExactly(decoration("flowers", 0 to 0), decoration("grass-tufts", 1 to 2, 3 to 1))
+        imported.toWorldFile(World.CURRENT_VERSION).decorations shouldBe imported.toDto().decorations
+    }
+
+    @Test
+    fun `WorldBuilder should reject the import with the decoration when the game does not have it`() {
+        // Given
+        val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, decorations = listOf(decoration("mushrooms", 0 to 0)))
+        // When
+        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
+        // Then
+        events.shouldContainExactly(WorldImportRejected(reason = Reason.UNKNOWN_DECORATION, decorationId = "mushrooms"))
+    }
+
+    @Test
+    fun `WorldBuilder should reject the import with the decoration when one of its tiles is out of the world`() {
+        // Given
+        val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, decorations = listOf(decoration("flowers", 0 to 0, 4 to 0)))
+        // When
+        val (events, _) = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents()
+        // Then
+        events.shouldContainExactly(WorldImportRejected(reason = Reason.DECORATION_OUT_OF_WORLD, decorationId = "flowers"))
+    }
+
+    @Test
+    fun `WorldBuilder should drop the decorations the game no longer has when it is restored`() {
+        // Given
+        val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, decorations = listOf(decoration("mushrooms", 0 to 0), decoration("flowers", 0 to 1)))
+        // When
+        val restored = WorldBuilder.restore(file, catalog)
+        // Then
+        restored.toDto().decorations.shouldContainExactly(decoration("flowers", 0 to 1))
     }
 }

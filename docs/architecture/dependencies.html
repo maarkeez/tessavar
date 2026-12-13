@@ -228,13 +228,13 @@ const DATA = {
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
     {"name": "screen", "files": 126, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 143, "importsOut": 470},
-    {"name": "shared", "files": 16, "fanIn": 27, "fanOut": 0, "instability": 0.0, "importsIn": 718, "importsOut": 0},
+    {"name": "shared", "files": 16, "fanIn": 27, "fanOut": 0, "instability": 0.0, "importsIn": 720, "importsOut": 0},
     {"name": "storybook", "files": 115, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 166},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 12, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 20, "importsOut": 7},
     {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 17, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 18, "instability": 0.9, "importsIn": 12, "importsOut": 22},
-    {"name": "worldBuilder", "files": 31, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 18, "importsOut": 36}
+    {"name": "worldBuilder", "files": 33, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 18, "importsOut": 38}
   ],
   "edges": [
     {"from": "ability", "to": "effect", "weight": 3, "files": 2, "imports": [
@@ -1987,7 +1987,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/worldBuilder/adapters/resources/TomlWorldFileCodec.kt", "layer": "adapters", "name": "battlefield.usecases.queries.ExportBattlefield"},
       {"file": "com/mkz/tessavar/worldBuilder/adapters/resources/TomlWorldFileCodec.kt", "layer": "adapters", "name": "battlefield.usecases.queries.ParseBattlefield"}
     ]},
-    {"from": "worldBuilder", "to": "shared", "weight": 22, "files": 21, "imports": [
+    {"from": "worldBuilder", "to": "shared", "weight": 24, "files": 23, "imports": [
       {"file": "com/mkz/tessavar/worldBuilder/adapters/presentation/WorldBuilderApi.kt", "layer": "adapters", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/adapters/resources/ResourcesCatalog.kt", "layer": "adapters", "name": "shared.adapters.resources.ResourcesBundle"},
       {"file": "com/mkz/tessavar/worldBuilder/adapters/resources/ResourcesCatalog.kt", "layer": "adapters", "name": "shared.adapters.toml.readTomlSections"},
@@ -1995,13 +1995,15 @@ const DATA = {
       {"file": "com/mkz/tessavar/worldBuilder/domain/WorldBuilderEvent.kt", "layer": "domain", "name": "shared.domain.DomainEvent"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/AddQuest.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/EditQuest.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
-      {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/EraseOccupant.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/EraseTile.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/FillDecoration.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/FillTile.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/ImportWorld.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/OpenWorld.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/PaintTile.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/PlaceBattleUnit.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/PlaceBuilding.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
+      {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/PlaceDecoration.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/PlaceNpc.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/RedoEdit.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/worldBuilder/usecases/commands/RemoveQuest.kt", "layer": "usecases", "name": "shared.domain.EventBus"},

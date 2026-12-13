@@ -8,13 +8,15 @@ import com.mkz.tessavar.worldBuilder.adapters.storage.NativeStorageWorldBuilderR
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderRepository
 import com.mkz.tessavar.worldBuilder.usecases.commands.AddQuest
 import com.mkz.tessavar.worldBuilder.usecases.commands.EditQuest
-import com.mkz.tessavar.worldBuilder.usecases.commands.EraseOccupant
+import com.mkz.tessavar.worldBuilder.usecases.commands.EraseTile
+import com.mkz.tessavar.worldBuilder.usecases.commands.FillDecoration
 import com.mkz.tessavar.worldBuilder.usecases.commands.FillTile
 import com.mkz.tessavar.worldBuilder.usecases.commands.ImportWorld
 import com.mkz.tessavar.worldBuilder.usecases.commands.OpenWorld
 import com.mkz.tessavar.worldBuilder.usecases.commands.PaintTile
 import com.mkz.tessavar.worldBuilder.usecases.commands.PlaceBattleUnit
 import com.mkz.tessavar.worldBuilder.usecases.commands.PlaceBuilding
+import com.mkz.tessavar.worldBuilder.usecases.commands.PlaceDecoration
 import com.mkz.tessavar.worldBuilder.usecases.commands.PlaceNpc
 import com.mkz.tessavar.worldBuilder.usecases.commands.RedoEdit
 import com.mkz.tessavar.worldBuilder.usecases.commands.RemoveQuest
@@ -49,7 +51,9 @@ class WorldBuilderApi(
     val placeBuilding = PlaceBuilding(worldBuilderRepository, catalog, terrainApi.searchTerrainById, eventBus)
     val placeBattleUnit = PlaceBattleUnit(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val placeNpc = PlaceNpc(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
-    val eraseOccupant = EraseOccupant(worldBuilderRepository, eventBus)
+    val placeDecoration = PlaceDecoration(worldBuilderRepository, catalog, eventBus)
+    val fillDecoration = FillDecoration(worldBuilderRepository, catalog, eventBus)
+    val eraseTile = EraseTile(worldBuilderRepository, catalog, eventBus)
     val restockNpc = RestockNpc(worldBuilderRepository, eventBus)
     val addQuest = AddQuest(worldBuilderRepository, eventBus)
     val removeQuest = RemoveQuest(worldBuilderRepository, eventBus)

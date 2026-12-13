@@ -678,6 +678,16 @@ msgctxt "ui.worldBuilder.misplacedOccupant"
 msgid "{occupant} does not stand on a free tile it can stand on"
 msgstr "{occupant} no está sobre una casilla libre donde pueda estar"
 
+#. Displayed when an imported world names a decoration the game does not have. {decoration}: the id of the decoration, as written in the file.
+msgctxt "ui.worldBuilder.unknownDecoration"
+msgid "Unknown decoration: {decoration}"
+msgstr "Adorno desconocido: {decoration}"
+
+#. Displayed when a decoration of an imported world lies on a tile the world does not have. {decoration}: the id of the decoration, as written in the file.
+msgctxt "ui.worldBuilder.decorationOutOfWorld"
+msgid "{decoration} lies on a tile out of the world"
+msgstr "{decoration} está en una casilla fuera del mundo"
+
 #. Opens the quests of the world.
 msgctxt "ui.worldBuilderMenu.quests"
 msgid "Quests"

@@ -54,6 +54,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
         val reason: Reason,
         val terrainId: String? = null,
         val occupantId: String? = null,
+        val decorationId: String? = null,
     ) : WorldBuilderEvent {
         enum class Reason {
             NOT_A_WORLD,
@@ -63,6 +64,8 @@ sealed interface WorldBuilderEvent : DomainEvent {
             UNKNOWN_OCCUPANT,
             DUPLICATE_OCCUPANT,
             MISPLACED_OCCUPANT,
+            UNKNOWN_DECORATION,
+            DECORATION_OUT_OF_WORLD,
         }
     }
 
@@ -87,6 +90,25 @@ sealed interface WorldBuilderEvent : DomainEvent {
 
     data class OccupantErased(
         val occupantId: String,
+        val row: Int,
+        val column: Int,
+    ) : WorldBuilderEvent
+
+    data class DecorationPlaced(
+        val decorationId: String,
+        val row: Int,
+        val column: Int,
+    ) : WorldBuilderEvent
+
+    data class DecorationFilled(
+        val decorationId: String,
+        val row: Int,
+        val column: Int,
+        val tileCount: Int,
+    ) : WorldBuilderEvent
+
+    data class DecorationErased(
+        val decorationId: String,
         val row: Int,
         val column: Int,
     ) : WorldBuilderEvent

@@ -3,10 +3,12 @@ package com.mkz.tessavar.worldBuilder.adapters.resources
 import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.decoration
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 
@@ -106,6 +108,46 @@ class TomlWorldFileCodecTest {
     fun `TomlWorldFileCodec should read nothing when the file has no world version`() {
         // When
         val file = codec.decode("[battlefield]\ntiles = [[\"sand\"]]\n")
+        // Then
+        file.shouldBeNull()
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should write the decorations by id, their tiles sorted with a line per row, and read them back`() {
+        // Given
+        val file =
+            WorldBuilderMother.file(
+                tiles = listOf(listOf("sand")),
+                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "campfire-1", buildingId = "campfire", row = 0, column = 0)),
+                battleUnits = listOf(WorldBuilder.Dto.BattleUnitDto(id = "rat-1", unitId = "rat", playerId = "player-two", row = 3, column = 4)),
+                decorations = listOf(decoration("grass-tufts", 3 to 3, 2 to 4, 2 to 3), decoration("flowers", 10 to 2)),
+            )
+        // When
+        val text = codec.encode(file)
+        // Then
+        text.shouldContain(
+            "column = 0\n\n[[decorations]]\ndecorationId = \"flowers\"\ntiles = [\n    [10, 2],\n]\n\n" +
+                "[[decorations]]\ndecorationId = \"grass-tufts\"\ntiles = [\n    [2, 3], [2, 4],\n    [3, 3],\n]\n\n[[battleUnits]]\n",
+        )
+        val decoded = codec.decode(text)!!
+        decoded.decorations shouldBe listOf(decoration("flowers", 10 to 2), decoration("grass-tufts", 2 to 3, 2 to 4, 3 to 3))
+        decoded.keptSections shouldBe ""
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should write no table when a decoration has no tiles`() {
+        // Given
+        val file = WorldBuilderMother.file(tiles = listOf(listOf("sand")), decorations = listOf(decoration("flowers")))
+        // When
+        val text = codec.encode(file)
+        // Then
+        text.shouldNotContain("decorations")
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should read nothing when a tile of a decoration is not a row and a column`() {
+        // When
+        val file = codec.decode("version = 2\n\n[battlefield]\ntiles = [[\"sand\"]]\n\n[[decorations]]\ndecorationId = \"flowers\"\ntiles = [[0]]\n")
         // Then
         file.shouldBeNull()
     }

@@ -2,6 +2,9 @@ package com.mkz.tessavar.worldBuilder.domain
 
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderError.TileNotFound
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.AreaFilled
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationErased
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationFilled
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.DecorationPlaced
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.EditRedone
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.EditUndone
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.NpcRestocked
@@ -28,6 +31,7 @@ data class WorldBuilder private constructor(
     private val tiles: Tiles,
     private val details: Details,
     private val occupants: Occupants,
+    private val decorations: Decorations,
     private val selectedTerrainId: TerrainId,
     private val events: Set<WorldBuilderEvent>,
     private val undone: List<Snapshot> = emptyList(),
@@ -54,6 +58,7 @@ data class WorldBuilder private constructor(
                 tiles = Tiles(tiles.map { row -> row.map(::TerrainId) }),
                 details = Details.of(file),
                 occupants = Occupants.of(file, catalog),
+                decorations = Decorations.of(file, catalog),
                 selectedTerrainId = TerrainId(DEFAULT_TERRAIN_ID),
                 events = emptySet(),
             )
@@ -67,6 +72,7 @@ data class WorldBuilder private constructor(
                 tiles = tiles,
                 details = Details(name = "", author = "", keptSections = "", quests = emptyList()),
                 occupants = Occupants(buildings = emptyList(), battleUnits = emptyList(), npcs = emptyList()),
+                decorations = Decorations(emptyMap()),
                 selectedTerrainId = TerrainId(DEFAULT_TERRAIN_ID),
                 events = setOf(WorldOpened(rows = tiles.rows, columns = tiles.columns)),
             )
@@ -90,6 +96,7 @@ data class WorldBuilder private constructor(
             buildings = occupants.buildings.map(PlacedBuilding::toDto),
             battleUnits = occupants.battleUnits.map(PlacedBattleUnit::toDto),
             npcs = occupants.npcs.map(PlacedNpc::toDto),
+            decorations = decorations.toDto(),
             quests = details.quests,
             unplayableReasons = unplayableReasons(),
         )
@@ -103,6 +110,7 @@ data class WorldBuilder private constructor(
             buildings = occupants.buildings.map(PlacedBuilding::toDto),
             battleUnits = occupants.battleUnits.map(PlacedBattleUnit::toDto),
             npcs = occupants.npcs.map(PlacedNpc::toDto),
+            decorations = decorations.toDto(),
             quests = details.quests,
             keptSections = details.keptSections,
         )
@@ -117,6 +125,7 @@ data class WorldBuilder private constructor(
             WorldResized(rows = rows, columns = columns),
             editedTiles = tiles.resize(rows = rows, columns = columns, fillTerrainId = TerrainId(DEFAULT_TERRAIN_ID)),
             editedOccupants = occupants.within(rows = rows, columns = columns),
+            editedDecorations = decorations.within(rows = rows, columns = columns),
             editedDetails =
                 details.copy(
                     quests =
@@ -182,11 +191,15 @@ data class WorldBuilder private constructor(
         unknownOccupant(file, catalog)?.let { (reason, id) -> return rejectImport(reason, occupantId = id) }
         val importedOccupants = Occupants.of(file, catalog)
         importedOccupants.misplacedOccupantId(importedTiles, isOccupiable)?.let { occupantId -> return rejectImport(Reason.MISPLACED_OCCUPANT, occupantId = occupantId) }
+        unknownDecorationId(file, catalog)?.let { decorationId -> return rejectImport(Reason.UNKNOWN_DECORATION, decorationId = decorationId) }
+        val importedDecorations = Decorations.of(file, catalog)
+        importedDecorations.idOutOf(importedTiles)?.let { decorationId -> return rejectImport(Reason.DECORATION_OUT_OF_WORLD, decorationId = decorationId) }
         return edit(
             WorldImported(rows = importedTiles.rows, columns = importedTiles.columns),
             editedTiles = importedTiles,
             editedDetails = Details.of(file),
             editedOccupants = importedOccupants,
+            editedDecorations = importedDecorations,
         )
     }
 
@@ -239,11 +252,43 @@ data class WorldBuilder private constructor(
         return place(npcId, row, column, listOf(row to column), others, isOccupiable) { others.copy(npcs = others.npcs + npc) }
     }
 
+    fun placeDecoration(
+        decorationId: String,
+        row: Int,
+        column: Int,
+        catalog: Dto.CatalogDto,
+    ): WorldBuilder {
+        if (!catalog.hasDecoration(decorationId)) return this
+        if (tiles.terrainId(row, column) == null) throw TileNotFound()
+        val position = row to column
+        if (decorations.isOn(decorationId, position)) return this
+        return edit(DecorationPlaced(decorationId = decorationId, row = row, column = column), editedDecorations = decorations.place(decorationId, setOf(position)))
+    }
+
+    fun fillDecoration(
+        decorationId: String,
+        row: Int,
+        column: Int,
+        catalog: Dto.CatalogDto,
+    ): WorldBuilder {
+        if (!catalog.hasDecoration(decorationId)) return this
+        if (tiles.terrainId(row, column) == null) throw TileNotFound()
+        val bareTiles = tiles.connectedArea(row, column).filterNot { position -> decorations.isOn(decorationId, position) }.toSet()
+        if (bareTiles.isEmpty()) return this
+        return edit(
+            DecorationFilled(decorationId = decorationId, row = row, column = column, tileCount = bareTiles.size),
+            editedDecorations = decorations.place(decorationId, bareTiles),
+        )
+    }
+
+    private fun Dto.CatalogDto.hasDecoration(decorationId: String): Boolean = this.decorations.any { decoration -> decoration.id == decorationId }
+
     fun erase(
         row: Int,
         column: Int,
+        catalog: Dto.CatalogDto,
     ): WorldBuilder {
-        val (occupantId, remaining) = occupants.erase(row, column) ?: return this
+        val (occupantId, remaining) = occupants.erase(row, column) ?: return eraseTopmostDecoration(row, column, catalog)
         val erasedNpcId = occupants.npcs.firstOrNull { npc -> npc.id == occupantId }?.id
         val erasedUnitId =
             occupants.battleUnits
@@ -263,6 +308,19 @@ data class WorldBuilder private constructor(
                     )
                 }
         return edit(OccupantErased(occupantId = occupantId, row = row, column = column), editedOccupants = remaining, editedDetails = details.copy(quests = quests))
+    }
+
+    private fun eraseTopmostDecoration(
+        row: Int,
+        column: Int,
+        catalog: Dto.CatalogDto,
+    ): WorldBuilder {
+        val position = row to column
+        val topmost =
+            catalog.decorations
+                .filter { decoration -> decorations.isOn(decoration.id, position) }
+                .maxByOrNull(Dto.CatalogDecorationDto::drawOrder) ?: return this
+        return edit(DecorationErased(decorationId = topmost.id, row = row, column = column), editedDecorations = decorations.erase(topmost.id, position))
     }
 
     fun addQuest(type: Dto.QuestTypeDto): WorldBuilder {
@@ -371,14 +429,23 @@ data class WorldBuilder private constructor(
         return null
     }
 
+    private fun unknownDecorationId(
+        file: Dto.WorldFileDto,
+        catalog: Dto.CatalogDto,
+    ): String? =
+        file.decorations
+            .firstOrNull { decoration -> !catalog.hasDecoration(decoration.decorationId) }
+            ?.decorationId
+
     fun undo(): WorldBuilder {
         val earlier = undone.lastOrNull() ?: return this
         return copy(
             tiles = earlier.tiles,
             details = earlier.details,
             occupants = earlier.occupants,
+            decorations = earlier.decorations,
             undone = undone.dropLast(1),
-            redone = redone + Snapshot(tiles, details, occupants),
+            redone = redone + Snapshot(tiles, details, occupants, decorations),
             events = events + EditUndone(rows = earlier.tiles.rows, columns = earlier.tiles.columns),
         )
     }
@@ -389,7 +456,8 @@ data class WorldBuilder private constructor(
             tiles = later.tiles,
             details = later.details,
             occupants = later.occupants,
-            undone = undone + Snapshot(tiles, details, occupants),
+            decorations = later.decorations,
+            undone = undone + Snapshot(tiles, details, occupants, decorations),
             redone = redone.dropLast(1),
             events = events + EditRedone(rows = later.tiles.rows, columns = later.tiles.columns),
         )
@@ -400,12 +468,14 @@ data class WorldBuilder private constructor(
         editedTiles: Tiles = tiles,
         editedDetails: Details = details,
         editedOccupants: Occupants = occupants,
+        editedDecorations: Decorations = decorations,
     ): WorldBuilder =
         copy(
             tiles = editedTiles,
             details = editedDetails,
             occupants = editedOccupants,
-            undone = (undone + Snapshot(tiles, details, occupants)).takeLast(UNDO_STEPS),
+            decorations = editedDecorations,
+            undone = (undone + Snapshot(tiles, details, occupants, decorations)).takeLast(UNDO_STEPS),
             redone = emptyList(),
             events = events + event,
         )
@@ -414,7 +484,8 @@ data class WorldBuilder private constructor(
         reason: Reason,
         terrainId: String? = null,
         occupantId: String? = null,
-    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, occupantId = occupantId))
+        decorationId: String? = null,
+    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, occupantId = occupantId, decorationId = decorationId))
 
     private data class Details(
         val name: String,
@@ -431,6 +502,7 @@ data class WorldBuilder private constructor(
         val tiles: Tiles,
         val details: Details,
         val occupants: Occupants,
+        val decorations: Decorations,
     )
 
     private data class Occupants(
@@ -503,6 +575,61 @@ data class WorldBuilder private constructor(
             }
             return null
         }
+    }
+
+    @JvmInline
+    private value class Decorations(
+        val value: Map<String, Set<Pair<Int, Int>>>,
+    ) {
+        companion object {
+            fun of(
+                file: Dto.WorldFileDto,
+                catalog: Dto.CatalogDto,
+            ): Decorations {
+                val decorationIds = catalog.decorations.map(Dto.CatalogDecorationDto::id).toSet()
+                return file.decorations
+                    .filter { decoration -> decoration.decorationId in decorationIds }
+                    .fold(Decorations(emptyMap())) { decorations, decoration ->
+                        decorations.place(decoration.decorationId, decoration.tiles.map { tile -> tile.row to tile.column }.toSet())
+                    }
+            }
+        }
+
+        fun isOn(
+            decorationId: String,
+            position: Pair<Int, Int>,
+        ): Boolean = position in value[decorationId].orEmpty()
+
+        fun place(
+            decorationId: String,
+            positions: Set<Pair<Int, Int>>,
+        ) = Decorations(value + (decorationId to value[decorationId].orEmpty() + positions))
+
+        fun erase(
+            decorationId: String,
+            position: Pair<Int, Int>,
+        ) = Decorations(value + (decorationId to value[decorationId].orEmpty() - position))
+
+        fun within(
+            rows: Int,
+            columns: Int,
+        ) = Decorations(value.mapValues { (_, positions) -> positions.filter { (row, column) -> row < rows && column < columns }.toSet() })
+
+        fun idOutOf(tiles: Tiles): String? =
+            value.entries
+                .firstOrNull { (_, positions) -> positions.any { (row, column) -> tiles.terrainId(row, column) == null } }
+                ?.key
+
+        fun toDto(): List<Dto.DecorationDto> =
+            value.entries
+                .filter { (_, positions) -> positions.isNotEmpty() }
+                .sortedBy { (decorationId, _) -> decorationId }
+                .map { (decorationId, positions) ->
+                    Dto.DecorationDto(
+                        decorationId = decorationId,
+                        tiles = positions.sortedWith(compareBy({ (row, _) -> row }, { (_, column) -> column })).map { (row, column) -> Dto.TileDto(row = row, column = column) },
+                    )
+                }
     }
 
     private data class PlacedBuilding(
@@ -628,6 +755,7 @@ data class WorldBuilder private constructor(
         val buildings: List<BuildingDto>,
         val battleUnits: List<BattleUnitDto>,
         val npcs: List<NpcDto>,
+        val decorations: List<DecorationDto>,
         val quests: List<QuestDto>,
         val unplayableReasons: List<UnplayableReasonDto>,
     ) {
@@ -639,6 +767,7 @@ data class WorldBuilder private constructor(
             val buildings: List<BuildingDto>,
             val battleUnits: List<BattleUnitDto>,
             val npcs: List<NpcDto>,
+            val decorations: List<DecorationDto>,
             val quests: List<QuestDto>,
             val keptSections: String,
         )
@@ -717,12 +846,23 @@ data class WorldBuilder private constructor(
             val stock: List<String>,
         )
 
+        data class DecorationDto(
+            val decorationId: String,
+            val tiles: List<TileDto>,
+        )
+
         data class CatalogDto(
             val buildings: List<CatalogBuildingDto>,
             val unitIds: List<String>,
             val npcs: List<CatalogNpcDto>,
             val playerIds: List<String>,
             val lootableItemIds: List<String>,
+            val decorations: List<CatalogDecorationDto>,
+        )
+
+        data class CatalogDecorationDto(
+            val id: String,
+            val drawOrder: Int,
         )
 
         data class CatalogBuildingDto(

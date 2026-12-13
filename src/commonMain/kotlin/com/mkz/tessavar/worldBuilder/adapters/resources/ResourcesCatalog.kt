@@ -10,7 +10,15 @@ import kotlinx.serialization.Serializable
 class ResourcesCatalog(
     private val root: VfsFile = ResourcesBundle.root,
 ) : Catalog {
-    private var catalog = WorldBuilder.Dto.CatalogDto(buildings = emptyList(), unitIds = emptyList(), npcs = emptyList(), playerIds = emptyList(), lootableItemIds = emptyList())
+    private var catalog =
+        WorldBuilder.Dto.CatalogDto(
+            buildings = emptyList(),
+            unitIds = emptyList(),
+            npcs = emptyList(),
+            playerIds = emptyList(),
+            lootableItemIds = emptyList(),
+            decorations = emptyList(),
+        )
 
     override suspend fun initResources() {
         catalog =
@@ -23,6 +31,7 @@ class ResourcesCatalog(
                 npcs = root["npc"].readTomlSections<NpcDefinition>().map { (id, npc) -> WorldBuilder.Dto.CatalogNpcDto(id = id, unitId = npc.unitId) },
                 playerIds = tomlNames(root["player"]),
                 lootableItemIds = tomlNames(root["lootableItem"]),
+                decorations = root["decoration"].readTomlSections<DecorationDefinition>().map { (id, decoration) -> WorldBuilder.Dto.CatalogDecorationDto(id = id, drawOrder = decoration.drawOrder) },
             )
     }
 
@@ -43,6 +52,11 @@ class ResourcesCatalog(
     data class BuildingDefinition(
         val rows: Int,
         val columns: Int,
+    )
+
+    @Serializable
+    data class DecorationDefinition(
+        val drawOrder: Int,
     )
 
     @Serializable

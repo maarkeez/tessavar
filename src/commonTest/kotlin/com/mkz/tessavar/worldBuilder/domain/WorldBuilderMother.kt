@@ -12,6 +12,7 @@ object WorldBuilderMother {
         buildings: List<WorldBuilder.Dto.BuildingDto> = emptyList(),
         battleUnits: List<WorldBuilder.Dto.BattleUnitDto> = emptyList(),
         npcs: List<WorldBuilder.Dto.NpcDto> = emptyList(),
+        decorations: List<WorldBuilder.Dto.DecorationDto> = emptyList(),
         quests: List<WorldBuilder.Dto.QuestDto> = emptyList(),
     ) = WorldBuilder.Dto.WorldFileDto(
         version = version,
@@ -21,6 +22,7 @@ object WorldBuilderMother {
         buildings = buildings,
         battleUnits = battleUnits,
         npcs = npcs,
+        decorations = decorations,
         quests = quests,
         keptSections = keptSections,
     )
@@ -32,7 +34,13 @@ object WorldBuilderMother {
             npcs = listOf(WorldBuilder.Dto.CatalogNpcDto(id = "alchemist", unitId = null), WorldBuilder.Dto.CatalogNpcDto(id = "viking", unitId = "viking")),
             playerIds = listOf("player-one", "player-two"),
             lootableItemIds = listOf("health-potion", "mana-potion"),
+            decorations = listOf(WorldBuilder.Dto.CatalogDecorationDto(id = "flowers", drawOrder = 1), WorldBuilder.Dto.CatalogDecorationDto(id = "grass-tufts", drawOrder = 0)),
         )
+
+    fun decoration(
+        decorationId: String,
+        vararg tiles: Pair<Int, Int>,
+    ) = WorldBuilder.Dto.DecorationDto(decorationId = decorationId, tiles = tiles.map { (row, column) -> WorldBuilder.Dto.TileDto(row = row, column = column) })
 
     fun quest(
         id: String = "the-keep",

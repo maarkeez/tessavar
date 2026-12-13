@@ -12,7 +12,7 @@ class TomlWorldFileCodec(
     private val parseBattlefield: ParseBattlefield,
     private val exportBattlefield: ExportBattlefield,
 ) : WorldFileCodec {
-    private val editedTables = setOf("[battlefield]", "[[buildings]]", "[[battleUnits]]", "[[npcs]]", "[[quests]]", "[[quests.tasks]]", "[quests.reward]")
+    private val editedTables = setOf("[battlefield]", "[[buildings]]", "[[decorations]]", "[[battleUnits]]", "[[npcs]]", "[[quests]]", "[[quests.tasks]]", "[quests.reward]")
     private val tableHeader = Regex("""^\[\[?\s*[A-Za-z0-9_.\-]+\s*\]\]?\s*(#.*)?$""")
 
     override fun decode(text: String): WorldBuilder.Dto.WorldFileDto? {
@@ -41,6 +41,12 @@ class TomlWorldFileCodec(
             } catch (_: IllegalArgumentException) {
                 return null
             }
+        val decorations =
+            try {
+                occupants.decorations.map { decoration -> WorldBuilder.Dto.DecorationDto(decorationId = decoration.decorationId, tiles = decoration.tiles.map(::tileOf)) }
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
         return WorldBuilder.Dto.WorldFileDto(
             version = version,
             name = header.name,
@@ -52,6 +58,7 @@ class TomlWorldFileCodec(
                     WorldBuilder.Dto.BattleUnitDto(id = battleUnit.id, unitId = battleUnit.unitId, playerId = battleUnit.playerId, row = battleUnit.row, column = battleUnit.column)
                 },
             npcs = occupants.npcs.map { npc -> WorldBuilder.Dto.NpcDto(id = npc.id, row = npc.row, column = npc.column, stock = npc.stock) },
+            decorations = decorations,
             quests = quests,
             keptSections = keptSections(text),
         )
@@ -69,6 +76,10 @@ class TomlWorldFileCodec(
                     "column" to "${building.column}",
                 )
             } +
+                file.decorations
+                    .filter { decoration -> decoration.tiles.isNotEmpty() }
+                    .sortedBy(WorldBuilder.Dto.DecorationDto::decorationId)
+                    .map(::decorationTable) +
                 file.battleUnits.map { battleUnit ->
                     table(
                         "[[battleUnits]]",
@@ -99,6 +110,7 @@ class TomlWorldFileCodec(
         buildings = emptyList(),
         battleUnits = emptyList(),
         npcs = emptyList(),
+        decorations = emptyList(),
         quests = emptyList(),
         keptSections = "",
     )
@@ -140,6 +152,16 @@ class TomlWorldFileCodec(
         return listOf(questTable) + taskTables + table("[quests.reward]", *rewardKeys.toTypedArray())
     }
 
+    private fun decorationTable(decoration: WorldBuilder.Dto.DecorationDto): String {
+        val rows =
+            decoration.tiles
+                .sortedWith(compareBy(WorldBuilder.Dto.TileDto::row, WorldBuilder.Dto.TileDto::column))
+                .groupBy(WorldBuilder.Dto.TileDto::row)
+                .values
+                .joinToString("") { rowTiles -> rowTiles.joinToString(", ", prefix = "    ", postfix = ",\n") { tile -> "[${tile.row}, ${tile.column}]" } }
+        return table("[[decorations]]", "decorationId" to quoted(decoration.decorationId), "tiles" to "[\n$rows]")
+    }
+
     private fun tiles(tiles: List<WorldBuilder.Dto.TileDto>): String = tiles.joinToString(", ", prefix = "[", postfix = "]") { tile -> "[${tile.row}, ${tile.column}]" }
 
     private fun list(values: List<String>): String = values.joinToString(", ", prefix = "[", postfix = "]", transform = ::quoted)
@@ -167,6 +189,7 @@ class TomlWorldFileCodec(
         val buildings: List<BuildingPlacement> = emptyList(),
         val battleUnits: List<BattleUnitPlacement> = emptyList(),
         val npcs: List<NpcPlacement> = emptyList(),
+        val decorations: List<DecorationPlacement> = emptyList(),
         val quests: List<QuestDefinition> = emptyList(),
     )
 
@@ -232,6 +255,12 @@ class TomlWorldFileCodec(
     data class RewardDefinition(
         val gold: Int = 0,
         val lootableItemIds: List<String> = emptyList(),
+    )
+
+    @Serializable
+    data class DecorationPlacement(
+        val decorationId: String,
+        val tiles: List<List<Int>>,
     )
 
     @Serializable

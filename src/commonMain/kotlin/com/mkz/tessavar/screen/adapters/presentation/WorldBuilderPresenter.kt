@@ -523,6 +523,8 @@ class WorldBuilderPresenter(
             Reason.UNKNOWN_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.DUPLICATE_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_DUPLICATE_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.MISPLACED_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_MISPLACED_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
+            Reason.UNKNOWN_DECORATION -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_DECORATION, "decoration" to event.decorationId.orEmpty()]
+            Reason.DECORATION_OUT_OF_WORLD -> messages[UiMessage.WORLD_BUILDER_DECORATION_OUT_OF_WORLD, "decoration" to event.decorationId.orEmpty()]
         }
 
     override fun tileSelected(
@@ -531,7 +533,7 @@ class WorldBuilderPresenter(
     ) {
         if (formView.isOpen) return pickTile(row, column)
         when (tool) {
-            WorldBuilderHudView.Tool.ERASE -> worldBuilderApi.eraseOccupant(row = row, column = column)
+            WorldBuilderHudView.Tool.ERASE -> worldBuilderApi.eraseTile(row = row, column = column)
             WorldBuilderHudView.Tool.FILL -> if (tab == WorldBuilderHudView.Tab.TERRAIN) worldBuilderApi.fillTile(row = row, column = column)
             WorldBuilderHudView.Tool.PAINT -> place(row, column)
         }
