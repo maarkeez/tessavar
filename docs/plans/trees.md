@@ -1,6 +1,6 @@
 # Plan: Trees stand alone or share tiles as a forest
 
-> **Status:** built on `main`, the screenshots of M2 and M3 still to be approved.
+> **Status:** done.
 >
 > **Summary:** Today the only buildings are the fortress and the campfire, and the woodland tree drawn under
 > `art/drafts` has no place in the game. Two buildings can't share a tile, so 2x2 trees placed side by side leave holes:
