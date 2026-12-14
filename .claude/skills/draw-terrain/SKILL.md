@@ -11,8 +11,9 @@ into a design, have a drawing agent draw it, show its sheets to the user, pass o
 keep the approved art.
 
 Terrains and what grows or lies on them only. For a person, use the
-[`draw-character` skill](../draw-character/SKILL.md). For anything else (a building, an item, a creature), say the style
-guide does not cover it, and offer to draw it with the [`pixel-art` skill](../pixel-art/SKILL.md).
+[`draw-character` skill](../draw-character/SKILL.md); for a tree, the [`draw-tree` skill](../draw-tree/SKILL.md). For
+anything else (another building, an item, a creature), say the style guide does not cover it, and offer to draw it with
+the [`pixel-art` skill](../pixel-art/SKILL.md).
 
 ## 1. Learn the style
 

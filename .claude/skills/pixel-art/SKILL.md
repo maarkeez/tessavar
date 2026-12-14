@@ -67,6 +67,8 @@ exported.
    [`draw-character` skill](../draw-character/SKILL.md) draws one with the user from idea to commit.
    For a terrain or a decoration on it, read the [ALttP terrain style](../../../docs/art/alttp-terrain-style.md); the
    [`draw-terrain` skill](../draw-terrain/SKILL.md) does the same for those.
+   For a tree, read the [ALttP tree style](../../../docs/art/alttp-tree-style.md); the
+   [`draw-tree` skill](../draw-tree/SKILL.md) draws one.
 2. **Start the source**: `pixel new art/unit/goblin.aseprite --size 16x16 --layer outline --layer shade --layer base`,
    or `pixel layer add` on an existing one. Its PNG is exported right away, so the game can display it.
 3. **Draw** layer by layer, most of it in one `pixel apply` script, which saves once and only when every line
