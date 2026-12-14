@@ -357,6 +357,10 @@ _Avoid_: Dimensions
 **Campfire**:
 A building whose definition marks it as one, which the party cooks next to.
 
+**Tree**:
+A building whose definition marks it as one, which can share its tiles with other trees.
+_Avoid_: Forest, wood
+
 ### CPU battle brain
 
 **CPU battle brain**:
@@ -1492,7 +1496,8 @@ Giving a tile of the world the selected terrain.
 _Avoid_: Draw, set
 
 **Fill**:
-Painting the whole connected area of one terrain, or placing a decoration on all of it.
+Painting the whole connected area of one terrain, placing a decoration on all of it, or placing trees over it, around
+what stands there.
 _Avoid_: Bucket, flood
 
 #### Placing
@@ -1515,7 +1520,7 @@ Replacing the world with one read from a world file.
 _Avoid_: Load, parse
 
 **Rejected**:
-Said of a paint or an import that leaves the world as it was, as it breaks the rules of the battlefield.
+Said of an edit or an import that leaves the world as it was, as it breaks the rules of the world.
 
 #### History
 
