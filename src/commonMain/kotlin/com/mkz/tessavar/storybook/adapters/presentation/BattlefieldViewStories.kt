@@ -24,6 +24,7 @@ object BattlefieldViewStories : StoryBinding {
             "WSSSSL",
             "WWSSVL",
         )
+    private val WOODLAND_MAP = List(6) { "GGGGGG" }
     private val TERRAINS = mapOf('S' to "sand", 'G' to "grass", 'W' to "water", 'L' to "lava", 'V' to "void")
     private val THREE_TERRAINS_TILE = TilePosition(row = 1, column = 1)
 
@@ -36,6 +37,20 @@ object BattlefieldViewStories : StoryBinding {
 
     private const val GRASS_TUFTS = "grass-tufts"
     private val GRASS_TUFTS_TILES = setOf(TilePosition(row = 0, column = 1), TilePosition(row = 1, column = 0), BATTLE_UNIT_TILE)
+
+    private const val TREE = "woodland-tree"
+    private val LONE_TREE = TilePosition(row = 0, column = 4)
+    private val FOREST =
+        listOf(
+            TilePosition(row = 1, column = 1),
+            TilePosition(row = 2, column = 0),
+            TilePosition(row = 2, column = 2),
+            TilePosition(row = 3, column = 1),
+            TilePosition(row = 3, column = 3),
+            TilePosition(row = 4, column = 0),
+            TilePosition(row = 4, column = 2),
+        )
+    private val WOODLAND_BATTLE_UNIT_TILE = TilePosition(row = 2, column = 4)
 
     private val WALKING_RANGE = listOf(TilePosition(4, 1), TilePosition(4, 3), TilePosition(5, 2), TilePosition(3, 1), TilePosition(5, 3))
     private val CAST_RANGE = listOf(TilePosition(4, 1), TilePosition(4, 3), TilePosition(4, 4), TilePosition(5, 2), TilePosition(5, 3), TilePosition(3, 1))
@@ -50,6 +65,7 @@ object BattlefieldViewStories : StoryBinding {
 
     private const val NONE = "none"
 
+    private const val MAP_CONTROL = "map"
     private const val LAYER = "layer"
     private const val SELECTED_TILE = "selectedTile"
     private const val HEALTH_PREVIEW = "healthPreview"
@@ -58,6 +74,8 @@ object BattlefieldViewStories : StoryBinding {
     private const val DROPPED_ITEM = "droppedItem"
     private const val REPLAY = "replay"
     private const val REPLAY_MAXIMUM = 9
+
+    private enum class StoryMap { TINY, WOODLAND }
 
     private enum class Layer {
         NONE,
@@ -129,6 +147,16 @@ object BattlefieldViewStories : StoryBinding {
             args = mapOf(LAYER to ValueDto.text(Layer.HEALTH_BLINK.name), HEALTH_PREVIEW to ValueDto.text(PreviewOption.TWO_OUT_OF_THREE.name)),
         )
 
+    private val trees =
+        StoryDto(
+            id = "screen-battlefield--trees",
+            name = "Trees",
+            description =
+                "The woodland: a tree standing alone, and a forest, the same tree planted in staggered rows. Trees share their tiles, " +
+                    "each drawn over the ones behind it, and the battle unit stands between them.",
+            args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.WOODLAND.name)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-battlefield",
@@ -136,11 +164,13 @@ object BattlefieldViewStories : StoryBinding {
             title = "Battlefield",
             description =
                 "The map of the game, dragged to scroll, with its battle units, npcs, buildings and dropped items. " +
+                    "map: the tiny map with everything on it, or a woodland with only trees and the battle unit, without layers. " +
                     "layer: what is drawn over the tiles. selectedTile: `row,column`, or none. healthPreview: what a cast leaves, " +
                     "or the health left blinked. replay: changed to play the health blink again.",
             controls =
                 listOf(
-                    ControlDto.enum(LAYER, Layer.entries.map { layer -> layer.name }),
+                    ControlDto.enum(MAP_CONTROL, StoryMap.entries.map { map -> map.name }),
+                    ControlDto.pick(LAYER, Layer.entries.map { layer -> layer.name }),
                     ControlDto.text(SELECTED_TILE),
                     ControlDto.pick(HEALTH_PREVIEW, PreviewOption.entries.map { option -> option.name }),
                     ControlDto.pick(UNIT, context.unitIds()),
@@ -150,6 +180,7 @@ object BattlefieldViewStories : StoryBinding {
                 ),
             args =
                 mapOf(
+                    MAP_CONTROL to ValueDto.text(StoryMap.TINY.name),
                     LAYER to ValueDto.text(Layer.NONE.name),
                     SELECTED_TILE to ValueDto.text(NONE),
                     HEALTH_PREVIEW to ValueDto.text(PreviewOption.FULL.name),
@@ -158,7 +189,7 @@ object BattlefieldViewStories : StoryBinding {
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
                     REPLAY to ValueDto.int(0),
                 ),
-            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink),
+            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees),
         )
 
     override fun render(
@@ -174,14 +205,21 @@ object BattlefieldViewStories : StoryBinding {
                     ) = context.action("tileSelected", row, column, setArg = SELECTED_TILE to ValueDto.text("$row,$column"))
                 },
             )
-            displayBattlefield(terrain(MAP, context))
+            val selected = selectedTile(args.text(SELECTED_TILE))
+            if (StoryMap.valueOf(args.text(MAP_CONTROL)) == StoryMap.WOODLAND) {
+                displayBattlefield(terrain(WOODLAND_MAP, grassTuftsTiles = emptySet(), context))
+                (FOREST + LONE_TREE).sortedWith(compareBy(TilePosition::row, TilePosition::column)).forEach { tree -> displayBuilding(tree.row, tree.column, TREE) }
+                displayBattleUnit(WOODLAND_BATTLE_UNIT_TILE.row, WOODLAND_BATTLE_UNIT_TILE.column, args.text(UNIT))
+                selected?.let { tile -> displayTileSelection(tile.row, tile.column) }
+                return@apply
+            }
+            displayBattlefield(terrain(MAP, GRASS_TUFTS_TILES, context))
             displayBuilding(BUILDING_TILE.row, BUILDING_TILE.column, BUILDING)
             args.text(NPC).takeUnless { npcId -> npcId == NONE }?.let { npcId -> displayNpc(NPC_TILE.row, NPC_TILE.column, npcId, unitId = null) }
             displayBattleUnit(BATTLE_UNIT_TILE.row, BATTLE_UNIT_TILE.column, args.text(UNIT))
             displayBattleUnit(OTHER_BATTLE_UNIT_TILE.row, OTHER_BATTLE_UNIT_TILE.column, OTHER_UNIT)
             displayDroppedItems(DROPPED_ITEM_TILE.row, DROPPED_ITEM_TILE.column, listOf(args.text(DROPPED_ITEM)))
             displayDroppedItems(CHEST_TILE.row, CHEST_TILE.column, List(CHEST_ITEMS) { args.text(DROPPED_ITEM) })
-            val selected = selectedTile(args.text(SELECTED_TILE))
             when (Layer.valueOf(args.text(LAYER))) {
                 Layer.NONE -> Unit
                 Layer.WALKING_RANGE -> {
@@ -230,6 +268,7 @@ object BattlefieldViewStories : StoryBinding {
 
     private fun terrain(
         map: List<String>,
+        grassTuftsTiles: Set<TilePosition>,
         context: StoryContext,
     ): BattlefieldTerrain =
         BattlefieldTerrain(
@@ -240,6 +279,6 @@ object BattlefieldViewStories : StoryBinding {
                     .flatMapIndexed { row, letters -> letters.mapIndexed { column, letter -> TilePosition(row, column) to BattlefieldTerrain.Tile(TERRAINS.getValue(letter)) } }
                     .toMap(),
             drawOrders = context.terrainDrawOrders(),
-            decorations = listOf(BattlefieldDecoration(id = GRASS_TUFTS, drawOrder = context.decorationDrawOrders().getValue(GRASS_TUFTS), tiles = GRASS_TUFTS_TILES)),
+            decorations = listOf(BattlefieldDecoration(id = GRASS_TUFTS, drawOrder = context.decorationDrawOrders().getValue(GRASS_TUFTS), tiles = grassTuftsTiles)),
         )
 }

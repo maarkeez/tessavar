@@ -1,6 +1,6 @@
 # World file reference
 
-> A world file is a TOML file under `resources/world/` holding one world of Tessavar: its battlefield, buildings,
+> A world file is a TOML file under `resources/world/` holding one world of Tessavar: its battlefield, buildings, trees,
 > decorations, battle units, npcs and quests.
 
 ## Overview
@@ -55,7 +55,32 @@ One table per building. A building of the catalog can stand any number of times 
 | `row`        | `int`    | none    | Yes      | The row of its top left tile.                                                      |
 | `column`     | `int`    | none    | Yes      | The column of its top left tile.                                                   |
 
-A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles, `campfire` 1 × 1.
+A building covers the rows and columns its catalog file gives it: `fortress` is 4 × 4 tiles, `campfire` 1 × 1. A tree
+goes in [`[[trees]]`](#trees) instead: a world with one in `[[buildings]]`, or another building in `[[trees]]`, does not
+load.
+
+## `[[trees]]`
+
+One table per kind of tree, holding every tree of that kind in the world. A tree is a building whose catalog file says
+`tree = true`.
+
+| Key          | Type      | Default | Required | Description                                                                     |
+|--------------|-----------|---------|----------|---------------------------------------------------------------------------------|
+| `buildingId` | `string`  | none    | Yes      | The kind of tree, from `resources/building/`. Accepted values: `woodland-tree`. |
+| `tiles`      | `int[][]` | none    | Yes      | The top left tile of each tree, as `[row, column]`.                             |
+
+`woodland-tree` is 2 × 2 tiles. Trees share their tiles with each other, of any kind, each drawn over the ones behind it:
+the rows further down are in front, and then the columns further right. A forest is many trees in staggered rows, e.g.:
+
+```toml
+[[trees]]
+buildingId = "woodland-tree"
+tiles = [
+    [1, 1], [1, 3], [1, 5],
+    [2, 2], [2, 4],
+    [9, 12],
+]
+```
 
 ## `[[decorations]]`
 
@@ -102,7 +127,7 @@ Lootable item ids: `bee-essence`, `fire-punch-essence`, `hammer`, `health-elixir
 ## Occupied tiles
 
 Every tile of a building, a battle unit or an npc is inside the world, of an occupiable terrain, and holds nothing else
-but decorations.
+but decorations. Only trees share their tiles, and only with other trees: no two have the same top left tile.
 
 Every tile of a quest, be it a start tile or a tile to visit, is inside the world, of an occupiable terrain, and holds no
 building, so the party can step on it. A battle unit or an npc can stand there when the world starts.
@@ -157,6 +182,13 @@ One table per task, in the order they are done. Every quest has at least one tas
 A world file is playable when it holds a battle unit of `player-one`, a battle unit of `player-two`, exactly one main
 quest with start tiles, and a task in every quest. `WorldResourcesTest` rejects a world file under `resources/world/` that
 is not playable.
+
+## Changing a world of the game
+
+A save keeps which tiles are occupied, and a world's buildings are read from its file. So a commit that adds trees or
+other buildings to a world under `resources/world/`, or moves or removes them, also raises `Save.SAVE_VERSION`, which
+makes every earlier save incompatible ([ADR 0011](../adr/0011-no-save-migrations.md)). Otherwise an earlier save would
+show the new ones and let the units walk through them.
 
 ## Example
 

@@ -121,6 +121,7 @@ open class BattlefieldView(
     private var delegate: Delegate? = null
 
     private val terrainBitmaps = TerrainBitmaps(resourcesLoader)
+    private val buildingPieces = mutableMapOf<String, Map<TilePosition, Bitmap>>()
     internal lateinit var battlefieldAnimator: Animator
 
     private val blinks = mutableMapOf<TilePosition, MutableList<Job>>()
@@ -382,20 +383,23 @@ open class BattlefieldView(
         column: Int,
         buildingId: String,
     ) {
-        val buildingBitmap = resourcesLoader.bitmapOrNull("building/$buildingId.png") ?: return
-        for (buildingRow in 0 until buildingBitmap.height / TILE_PIXEL_SIZE) {
-            for (buildingColumn in 0 until buildingBitmap.width / TILE_PIXEL_SIZE) {
-                val tileButton = tile(row + buildingRow, column + buildingColumn)
-                val terrainIndex = tileButton.children.indexOfFirst { child -> child.name == TERRAIN }
-                val pieceBitmap =
-                    buildingBitmap.crop(buildingColumn * TILE_PIXEL_SIZE, buildingRow * TILE_PIXEL_SIZE, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE)
-                tileButton.addImage(pieceBitmap, BUILDING)
-                val pieceView = tileButton.findViewByName(BUILDING)!!
-                pieceView.removeFromParent()
-                tileButton.addChildAt(pieceView, terrainIndex + 1)
-            }
+        buildingPieces(buildingId).forEach { (piece, pieceBitmap) ->
+            val tileButton = tile(row + piece.row, column + piece.column)
+            val topmostIndex = tileButton.children.indexOfLast { child -> child.name == TERRAIN || child.name == BUILDING }
+            tileButton.addImage(pieceBitmap, BUILDING)
+            val pieceView = tileButton.children.last()
+            pieceView.removeFromParent()
+            tileButton.addChildAt(pieceView, topmostIndex + 1)
         }
     }
+
+    private fun buildingPieces(buildingId: String): Map<TilePosition, Bitmap> =
+        buildingPieces.getOrPut(buildingId) {
+            val buildingBitmap = resourcesLoader.bitmapOrNull("building/$buildingId.png") ?: return emptyMap()
+            (0 until buildingBitmap.height / TILE_PIXEL_SIZE)
+                .flatMap { row -> (0 until buildingBitmap.width / TILE_PIXEL_SIZE).map { column -> TilePosition(row, column) } }
+                .associateWith { piece -> buildingBitmap.crop(piece.column * TILE_PIXEL_SIZE, piece.row * TILE_PIXEL_SIZE, TILE_PIXEL_SIZE, TILE_PIXEL_SIZE) }
+        }
 
     open fun displayDroppedItems(
         row: Int,

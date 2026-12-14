@@ -3,6 +3,7 @@ package com.mkz.tessavar.shared.adapters.e2e
 import com.mkz.tessavar.GAME_WINDOW_SIZE
 import com.mkz.tessavar.screen.adapters.presentation.DecorationPiece
 import com.mkz.tessavar.screen.adapters.presentation.battlefieldView
+import com.mkz.tessavar.screen.adapters.presentation.buildingPiecesAt
 import com.mkz.tessavar.screen.adapters.presentation.callToActionView
 import com.mkz.tessavar.screen.adapters.presentation.clickConfirmation
 import com.mkz.tessavar.screen.adapters.presentation.clickMenuButton
@@ -79,5 +80,15 @@ class PlaytestEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
                 .flatten()
                 .map(DecorationPiece::decorationId)
                 .toSet() shouldBe setOf("grass-tufts")
+        }
+
+    @Test
+    fun `should draw the trees of the world when it is playtested`() =
+        sharedViewsTest {
+            // When
+            playtestTheCampaign(addedSections = "\n[[trees]]\nbuildingId = \"woodland-tree\"\ntiles = [[1, 6], [2, 7]]\n")
+            // Then
+            val piecesPerTile = listOf(1 to 6, 2 to 7, 3 to 8).map { (row, column) -> battlefieldView()!!.buildingPiecesAt(row, column).size }
+            piecesPerTile shouldBe listOf(1, 2, 1)
         }
 }

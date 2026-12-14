@@ -115,6 +115,16 @@ fun BattlefieldView.hasBuildingAt(
     return isDisplayed && BattlefieldView.BUILDING in layerNames && layerNames.indexOf(BattlefieldView.BUILDING) == layerNames.indexOf(BattlefieldView.TERRAIN) + 1
 }
 
+fun BattlefieldView.buildingPiecesAt(
+    row: Int,
+    column: Int,
+): List<Bitmap> =
+    tileOrNull(row, column)
+        ?.children
+        ?.filter { child -> child.name == BattlefieldView.BUILDING }
+        ?.map { piece -> (piece as Image).bitmap.base }
+        .orEmpty()
+
 fun BattlefieldView.isBlinkingAt(
     row: Int,
     column: Int,

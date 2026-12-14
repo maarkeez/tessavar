@@ -29,6 +29,7 @@ import io.kotest.matchers.maps.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import korlibs.korge.tests.ViewsForTesting
 import korlibs.math.geom.Margin
@@ -350,6 +351,25 @@ class BattlefieldViewTest : ViewsForTesting() {
             battlefieldView.hasBuildingAt(row = 0, column = 1).shouldBeFalse()
             battlefieldView.hasBuildingAt(row = 1, column = 5).shouldBeFalse()
             battlefieldView.hasBuildingAt(row = 5, column = 1).shouldBeFalse()
+        }
+
+    @Test
+    fun `DisplayBuilding should draw the later tree over the earlier one when they share a tile`() =
+        sharedViewsTest {
+            // Given
+            val battlefieldView = BattlefieldView(loadedResourcesLoader())
+            battlefieldView.displayBattlefield(battlefield(rows = 4, columns = 4).toTerrain())
+            battlefieldView.displayBattleUnit(row = 1, column = 1, unitId = "hero")
+            // When
+            battlefieldView.displayBuilding(row = 0, column = 0, buildingId = "woodland-tree")
+            battlefieldView.displayBuilding(row = 1, column = 1, buildingId = "woodland-tree")
+            // Then
+            val topLeftPiece = battlefieldView.buildingPiecesAt(row = 0, column = 0).single()
+            val bottomRightPiece = battlefieldView.buildingPiecesAt(row = 2, column = 2).single()
+            val (back, front) = battlefieldView.buildingPiecesAt(row = 1, column = 1)
+            back shouldBeSameInstanceAs bottomRightPiece
+            front shouldBeSameInstanceAs topLeftPiece
+            battlefieldView.hasBattleUnitAt(row = 1, column = 1).shouldBeTrue()
         }
 
     @Test
