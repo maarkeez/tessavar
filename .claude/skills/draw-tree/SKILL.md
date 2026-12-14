@@ -20,7 +20,7 @@ guide does not cover it, and offer to draw it with the [`pixel-art` skill](../pi
 Read the [ALttP tree style](../../../docs/art/alttp-tree-style.md) in full, and the
 [`pixel-art` skill](../pixel-art/SKILL.md) for the tool and the asset rules. Look at the
 [index of the reference sheet](../../../docs/art/alttp-tree-reference-index.png), and at the trees there are: the
-[woodland tree](../../../art/drafts/woodland-tree.png), and any other under `art/drafts/` or `art/building/`.
+[woodland tree](../../../resources/building/woodland-tree.png), and any other under `art/drafts/` or `art/building/`.
 
 **When the user brings a new reference image**, measure it before any drawing. Work from its pixels, not from how it
 looks: its size, its colours with their lightness and hue, the box of every tree, the silhouette row by row, the centre
@@ -72,7 +72,7 @@ It belongs to the same family as <the reference trees; the trees of the game>, b
 Read first:
 1. docs/art/alttp-tree-style.md, in full, and follow it. It ends with a checklist.
 2. docs/art/alttp-tree-reference-index.png and art/drafts/tree-reference.png, the reference trees, and
-   <art/drafts/woodland-tree.png, ...>, the trees it stands beside. Compare with them, but do not import, trace or
+   <resources/building/woodland-tree.png, ...>, the trees it stands beside. Compare with them, but do not import, trace or
    recolour their pixels<, except: ...>.
 3. .claude/skills/pixel-art/SKILL.md, and draw with tools/pixel-art/pixel (--help on it and on each command).
 4. .claude/skills/draw-tree/tree_sheet.py --help: it checks the asset rules, and draws the review sheets.
@@ -144,9 +144,10 @@ Ask which one when the user has not said:
   change.
 - **In the game**, as a building: copy the source to `art/building/<id>.aseprite`, then `tools/pixel-art/pixel export
   art/building/<id>.aseprite`, which writes `resources/building/<id>.png`. A new one also needs
-  `resources/building/<id>.toml`, with its `rows` and `columns`, its place in `ResourcesCatalogTest`, and its id in the
-  accepted values of the [world file reference](../../../docs/contributing/world-file.md). It stands in no world until
-  somebody places it in the world builder.
+  `resources/building/<id>.toml`, with its `rows`, its `columns` and `tree = true`, which lets it share its tiles with
+  other trees, its place in `ResourcesCatalogTest`, and its id in the accepted values of the
+  [world file reference](../../../docs/contributing/world-file.md). It stands in no world until somebody places it in the
+  world builder.
 
 Then:
 

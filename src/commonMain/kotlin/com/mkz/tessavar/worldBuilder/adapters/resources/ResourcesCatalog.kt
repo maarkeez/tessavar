@@ -24,9 +24,10 @@ class ResourcesCatalog(
         catalog =
             WorldBuilder.Dto.CatalogDto(
                 buildings =
-                    root["building"].readTomlSections<BuildingDefinition>().map { (id, building) ->
-                        WorldBuilder.Dto.CatalogBuildingDto(id = id, rows = building.rows, columns = building.columns)
-                    },
+                    root["building"]
+                        .readTomlSections<BuildingDefinition>()
+                        .filterValues { building -> !building.tree }
+                        .map { (id, building) -> WorldBuilder.Dto.CatalogBuildingDto(id = id, rows = building.rows, columns = building.columns) },
                 unitIds = tomlNames(root["unit"]),
                 npcs = root["npc"].readTomlSections<NpcDefinition>().map { (id, npc) -> WorldBuilder.Dto.CatalogNpcDto(id = id, unitId = npc.unitId) },
                 playerIds = tomlNames(root["player"]),
@@ -52,6 +53,7 @@ class ResourcesCatalog(
     data class BuildingDefinition(
         val rows: Int,
         val columns: Int,
+        val tree: Boolean = false,
     )
 
     @Serializable

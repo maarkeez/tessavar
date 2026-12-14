@@ -152,7 +152,7 @@ class WorldResourcesTest {
             buildingLoader.initResources()
             // Then
             buildingLoader.loadBuildings().filter(Building.Dto::campfire) shouldBe
-                listOf(Building.Dto(id = "campfire-1", buildingId = "campfire", row = 10, column = 4, rows = 1, columns = 1, campfire = true))
+                listOf(Building.Dto(id = "campfire-1", buildingId = "campfire", row = 10, column = 4, rows = 1, columns = 1, campfire = true, tree = false))
         }
 
     @Test

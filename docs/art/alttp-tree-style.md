@@ -31,7 +31,7 @@ Rows and columns below count from the top left corner of a tree.
 ## What makes the family
 
 Learned. A new tree keeps the left column and is free in the right one: the reference tree and the game's
-[woodland tree](../../art/drafts/woodland-tree.png) share the first and differ in all of the second.
+[woodland tree](../../resources/building/woodland-tree.png) share the first and differ in all of the second.
 
 | Keep                                                                  | Free                                                                  |
 |-----------------------------------------------------------------------|-----------------------------------------------------------------------|
@@ -166,7 +166,7 @@ ground](alttp-terrain-style.md):
 
 ## A tree for the game
 
-Learned, on the [woodland tree](../../art/drafts/woodland-tree.png), a draft the game does not use yet.
+Learned, on the [woodland tree](../../resources/building/woodland-tree.png), the first tree of the game.
 
 ### Size
 

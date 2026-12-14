@@ -13,26 +13,34 @@ data class Building private constructor(
     private val buildingId: String,
     private val area: Area,
     private val campfire: Boolean,
+    private val tree: Boolean,
     private val events: Set<DomainEvent>,
 ) {
     companion object {
-        fun place(dto: Dto): Building {
+        fun place(
+            dto: Dto,
+            tilesOfTrees: Set<PositionDto> = emptySet(),
+        ): Building {
             val area = Area(row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns)
+            val tilesToOccupy = area.tiles() - tilesOfTrees
             return Building(
                 id = Id(dto.id),
                 buildingId = dto.buildingId,
                 area = area,
                 campfire = dto.campfire,
+                tree = dto.tree,
                 events =
-                    setOf(
+                    setOfNotNull(
                         BuildingPlaced(id = dto.id, buildingId = dto.buildingId, row = dto.row, column = dto.column),
-                        RequestOccupyTiles(occupantId = dto.id, tiles = area.tiles()),
+                        RequestOccupyTiles(occupantId = dto.id, tiles = tilesToOccupy).takeIf { tilesToOccupy.isNotEmpty() },
                     ),
             )
         }
     }
 
     fun isCampfire(): Boolean = campfire
+
+    fun tiles(): List<PositionDto> = area.tiles()
 
     fun isAdjacentTo(
         row: Int,
@@ -52,6 +60,7 @@ data class Building private constructor(
             rows = area.rows,
             columns = area.columns,
             campfire = campfire,
+            tree = tree,
         )
 
     @JvmInline private value class Id(
@@ -84,5 +93,6 @@ data class Building private constructor(
         val rows: Int,
         val columns: Int,
         val campfire: Boolean,
+        val tree: Boolean,
     )
 }

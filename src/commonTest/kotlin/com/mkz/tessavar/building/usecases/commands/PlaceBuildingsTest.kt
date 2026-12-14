@@ -2,6 +2,7 @@ package com.mkz.tessavar.building.usecases.commands
 
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.RequestOccupyTiles
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.position
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import com.mkz.tessavar.building.adapters.storage.InMemoryBuildingRepository
 import com.mkz.tessavar.building.domain.Building
@@ -78,6 +79,31 @@ class PlaceBuildingsTest {
         // Then
         result.exceptionOrNull().shouldBeTypeOf<BuildingError.BuildingTileNotVacant>()
         buildingRepository.searchById("fortress").shouldBeNull()
+    }
+
+    @Test
+    fun `should place the trees after the buildings, from back to front, each occupying the tiles no tree occupies yet`() {
+        // Given
+        queries.battlefieldRepository.create(battlefield(". . . .\n. . . .\n. . . ."))
+        val tower = building(id = "tower-1", buildingId = "tower", row = 0, column = 3).toDto()
+
+        fun tree(
+            row: Int,
+            column: Int,
+        ) = building(id = "woodland-tree-$row-$column", buildingId = "woodland-tree", row = row, column = column, rows = 2, columns = 2, tree = true).toDto()
+        // When
+        placeBuildings(tree(1, 1), tree(1, 0), tree(0, 0), tower)
+        // Then
+        eventBus.shouldHavePublishedEvents(
+            BuildingPlaced(id = "tower-1", buildingId = "tower", row = 0, column = 3),
+            RequestOccupyTiles(occupantId = "tower-1", tiles = listOf(position(0, 3))),
+            BuildingPlaced(id = "woodland-tree-0-0", buildingId = "woodland-tree", row = 0, column = 0),
+            RequestOccupyTiles(occupantId = "woodland-tree-0-0", tiles = tilesOf(row = 0, column = 0, rows = 2, columns = 2)),
+            BuildingPlaced(id = "woodland-tree-1-0", buildingId = "woodland-tree", row = 1, column = 0),
+            RequestOccupyTiles(occupantId = "woodland-tree-1-0", tiles = listOf(position(2, 0), position(2, 1))),
+            BuildingPlaced(id = "woodland-tree-1-1", buildingId = "woodland-tree", row = 1, column = 1),
+            RequestOccupyTiles(occupantId = "woodland-tree-1-1", tiles = listOf(position(1, 2), position(2, 2))),
+        )
     }
 
     @Test

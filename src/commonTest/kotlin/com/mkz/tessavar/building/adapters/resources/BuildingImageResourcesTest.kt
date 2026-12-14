@@ -27,7 +27,7 @@ class BuildingImageResourcesTest {
                     "$buildingId: ${image.width}x${image.height} instead of ${expectedWidth}x$expectedHeight"
                 }
             // Then
-            catalog.keys.shouldContainAll("campfire", "fortress")
+            catalog.keys.shouldContainAll("campfire", "fortress", "woodland-tree")
             mismatches.shouldBeEmpty()
         }
 
