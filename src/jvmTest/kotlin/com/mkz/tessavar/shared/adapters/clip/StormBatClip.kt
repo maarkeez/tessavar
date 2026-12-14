@@ -55,11 +55,11 @@ class StormBatClip : OpenGlViewsForTesting() {
     private val saveSlotKey = "save.slot1"
     private val questId = "storm-in-a-bottle"
 
-    private val northOfTheAlchemistRow = 20
-    private val northOfTheAlchemistColumn = 18
-    private val pondColumn = 17
-    private val northOfThePondRow = 18
-    private val southOfThePondRow = 19
+    private val northOfTheAlchemistRow = 26
+    private val northOfTheAlchemistColumn = 19
+    private val pondColumn = 18
+    private val northOfThePondRow = 24
+    private val southOfThePondRow = 25
     private val soakHold = 1500.milliseconds
     private val battleTimeout = 30.seconds
 

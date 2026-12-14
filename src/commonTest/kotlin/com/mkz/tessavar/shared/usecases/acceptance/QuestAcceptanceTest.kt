@@ -127,8 +127,8 @@ class QuestAcceptanceTest {
     }
 
     private fun talkToTheElder() {
-        teleportTheHero(row = 14, column = 10)
-        teleportTheHero(row = 16, column = 9)
+        teleportTheHero(row = 18, column = 11)
+        teleportTheHero(row = 22, column = 10)
         npcApi.talkToAdjacentNpc()
         eventBus.dispatch()
         partyApi.finishTalk()
@@ -151,7 +151,7 @@ class QuestAcceptanceTest {
     fun `The main quest should start when the leader walks onto the village entrance`() =
         scenarioTest(::setUp) {
             // When
-            teleportTheHero(row = 14, column = 10)
+            teleportTheHero(row = 18, column = 11)
             // Then
             mainQuest().progress.status shouldBe StatusDto.ACTIVE
             mainQuest().progress.currentTaskIndex shouldBe 0

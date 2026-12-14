@@ -86,9 +86,9 @@ class PlaytestEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
     fun `should draw the trees of the world when it is playtested`() =
         sharedViewsTest {
             // When
-            playtestTheCampaign(addedSections = "\n[[trees]]\nbuildingId = \"woodland-tree\"\ntiles = [[1, 6], [2, 7]]\n")
+            playtestTheCampaign(addedSections = "\n[[trees]]\nbuildingId = \"woodland-tree\"\ntiles = [[3, 7], [4, 8]]\n")
             // Then
-            val piecesPerTile = listOf(1 to 6, 2 to 7, 3 to 8).map { (row, column) -> battlefieldView()!!.buildingPiecesAt(row, column).size }
+            val piecesPerTile = listOf(3 to 7, 4 to 8, 5 to 9).map { (row, column) -> battlefieldView()!!.buildingPiecesAt(row, column).size }
             piecesPerTile shouldBe listOf(1, 2, 1)
         }
 }

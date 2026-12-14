@@ -50,7 +50,7 @@ class CookAcceptanceTest {
     private val unitApi = UnitApi(eventBus, AcceptanceUnitLoader())
     private val playerApi = PlayerApi(eventBus, ResourcesPlayerLoader())
     private val battlefieldApi = BattlefieldApi(terrainApi, eventBus, ResourcesBattlefieldLoader(), TomlBattlefieldEncoder(), TomlBattlefieldDecoder())
-    private val campfire = Building.Dto(id = "campfire-1", buildingId = "campfire", row = 2, column = 2, rows = 1, columns = 1, campfire = true, tree = false)
+    private val campfire = Building.Dto(id = "campfire-1", buildingId = "campfire", row = 4, column = 3, rows = 1, columns = 1, campfire = true, tree = false)
     private val buildingApi = BuildingApi(battlefieldApi, eventBus, FakeBuildingLoader(listOf(campfire)))
     private val effectApi = EffectApi(eventBus, ResourcesEffectLoader())
     private val abilityApi = AbilityApi(effectApi, eventBus, ResourcesAbilityLoader())
@@ -98,8 +98,8 @@ class CookAcceptanceTest {
         unitId: String,
         lootableItemId: String,
     ) {
-        lootDropApi.dropItemWithoutRolling(unitId = unitId, lootableItemId = lootableItemId, row = 3, column = 1)
-        inventoryApi.storeLootedItem(battleUnitId = hero, lootableItemId = lootableItemId, row = 3, column = 1)
+        lootDropApi.dropItemWithoutRolling(unitId = unitId, lootableItemId = lootableItemId, row = 5, column = 2)
+        inventoryApi.storeLootedItem(battleUnitId = hero, lootableItemId = lootableItemId, row = 5, column = 2)
         eventBus.dispatch()
     }
 

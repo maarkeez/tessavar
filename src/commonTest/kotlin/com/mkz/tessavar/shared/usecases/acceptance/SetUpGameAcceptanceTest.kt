@@ -86,19 +86,19 @@ class SetUpGameAcceptanceTest {
         scenarioTest(::setUp) {
             // Given
             val currentPosition = battlefieldApi.searchPosition(playerOneKnightBattleUnitId)!!
-            require(currentPosition.row == 2 && currentPosition.column == 1)
+            require(currentPosition.row == 4 && currentPosition.column == 2)
             require(battleApi.searchBattle()!!.currentPlayerId == playerOneId)
             battleUnitApi.walkBattleUnitInBattle(
                 battleUnitId = playerOneKnightBattleUnitId,
-                walkToRow = 2,
-                walkToColumn = 2,
+                walkToRow = 4,
+                walkToColumn = 3,
             )
             // When
             eventBus.dispatch()
             // Then
-            val previousTileOccupantId = battlefieldApi.searchOccupant(row = 2, column = 1)
+            val previousTileOccupantId = battlefieldApi.searchOccupant(row = 4, column = 2)
             previousTileOccupantId.shouldBeNull()
-            val newTileOccupantId = battlefieldApi.searchOccupant(row = 2, column = 2)
+            val newTileOccupantId = battlefieldApi.searchOccupant(row = 4, column = 3)
             newTileOccupantId shouldBe playerOneKnightBattleUnitId
         }
 

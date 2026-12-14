@@ -54,8 +54,8 @@ import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
-private const val HERBALIST_ROW = 2
-private const val HERBALIST_COLUMN = 2
+private const val HERBALIST_ROW = 4
+private const val HERBALIST_COLUMN = 3
 
 class InventoryEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
     @Test
@@ -103,12 +103,12 @@ class InventoryEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
         clickConfirmation(requireNotNull(stage.callToActionView()))
         waitUntil { stage.menuView()?.isShown() == true }
         val save = requireNotNull(storage.getOrNull("save.slot1")) { "Nothing is saved in the slot" }
-        save shouldContain """"id":"herbalist","row":16,"column":15"""
-        save shouldContain """"occupantId":"herbalist","row":16,"column":15"""
+        save shouldContain """"id":"herbalist","row":22,"column":16"""
+        save shouldContain """"occupantId":"herbalist","row":22,"column":16"""
         storage["save.slot1"] =
             save
-                .replace(""""id":"herbalist","row":16,"column":15""", """"id":"herbalist","row":$HERBALIST_ROW,"column":$HERBALIST_COLUMN""")
-                .replace(""""occupantId":"herbalist","row":16,"column":15""", """"occupantId":"herbalist","row":$HERBALIST_ROW,"column":$HERBALIST_COLUMN""")
+                .replace(""""id":"herbalist","row":22,"column":16""", """"id":"herbalist","row":$HERBALIST_ROW,"column":$HERBALIST_COLUMN""")
+                .replace(""""occupantId":"herbalist","row":22,"column":16""", """"occupantId":"herbalist","row":$HERBALIST_ROW,"column":$HERBALIST_COLUMN""")
         clickLoadGame(requireNotNull(stage.menuView()))
         waitUntil { stage.saveSlotsView()?.isShown() == true }
         clickSlot(requireNotNull(stage.saveSlotsView()), 1)

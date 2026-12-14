@@ -62,24 +62,24 @@ private data class RouteStep(
     val column: Int,
 )
 
-const val KNIGHT_START_ROW = 2
-const val KNIGHT_START_COLUMN = 1
+const val KNIGHT_START_ROW = 4
+const val KNIGHT_START_COLUMN = 2
 
 private val ROUTE_TO_BATTLE =
     listOf(
-        RouteStep(Direction.EAST, row = 2, column = 2),
-        RouteStep(Direction.EAST, row = 2, column = 3),
-        RouteStep(Direction.EAST, row = 2, column = 4),
-        RouteStep(Direction.EAST, row = 2, column = 5),
-        RouteStep(Direction.EAST, row = 2, column = 6),
-        RouteStep(Direction.EAST, row = 2, column = 7),
+        RouteStep(Direction.EAST, row = 4, column = 3),
+        RouteStep(Direction.EAST, row = 4, column = 4),
+        RouteStep(Direction.EAST, row = 4, column = 5),
+        RouteStep(Direction.EAST, row = 4, column = 6),
+        RouteStep(Direction.EAST, row = 4, column = 7),
+        RouteStep(Direction.EAST, row = 4, column = 8),
     )
 
-const val LEADER_ROW_IN_BATTLE = 2
-const val LEADER_COLUMN_IN_BATTLE = 7
+const val LEADER_ROW_IN_BATTLE = 4
+const val LEADER_COLUMN_IN_BATTLE = 8
 
-const val BAT_ROW_IN_BATTLE = 2
-const val BAT_COLUMN_IN_BATTLE = 8
+const val BAT_ROW_IN_BATTLE = 4
+const val BAT_COLUMN_IN_BATTLE = 9
 
 suspend fun ViewsForTesting.startNewBattle() {
     startNewGame()

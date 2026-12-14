@@ -71,23 +71,23 @@ import korlibs.korge.service.storage.InmemoryStorage
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
 
-private const val FARMER_ROW = 1
-private const val FARMER_COLUMN = 1
-private const val ELDER_ROW = 16
-private const val ELDER_COLUMN = 8
-private const val BLACKSMITH_ROW = 21
-private const val BLACKSMITH_COLUMN = 5
+private const val FARMER_ROW = 3
+private const val FARMER_COLUMN = 2
+private const val ELDER_ROW = 22
+private const val ELDER_COLUMN = 9
+private const val BLACKSMITH_ROW = 27
+private const val BLACKSMITH_COLUMN = 6
 
-private const val NORTH_OF_THE_ENTRANCE_ROW = 13
-private const val ENTRANCE_COLUMN = 10
+private const val NORTH_OF_THE_ENTRANCE_ROW = 17
+private const val ENTRANCE_COLUMN = 11
 
 class QuestEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
     private val swordAbilityIndex = 0
     private val saveSlotKey = "save.slot1"
     private val gateBat = """"id":"gate-bat","unitId":"bat""""
     private val gateBatAsTheGoatWizard = """"id":"gate-bat","unitId":"goat-wizard""""
-    private val farmerInTheSave = """"id":"farmer","row":8,"column":12"""
-    private val farmerOnTheBattlefieldInTheSave = """"occupantId":"farmer","row":8,"column":12"""
+    private val farmerInTheSave = """"id":"farmer","row":12,"column":13"""
+    private val farmerOnTheBattlefieldInTheSave = """"occupantId":"farmer","row":12,"column":13"""
     private val batsQuestStarted = """"questId":"bats-in-the-meadow","status":"ACTIVE","currentTaskIndex":0,"currentTaskDefeats":0"""
     private val batsQuest = "bats-in-the-meadow"
     private val knightOnTheBattlefieldInTheSave = """"occupantId":"hero","row":$KNIGHT_START_ROW,"column":$KNIGHT_START_COLUMN"""

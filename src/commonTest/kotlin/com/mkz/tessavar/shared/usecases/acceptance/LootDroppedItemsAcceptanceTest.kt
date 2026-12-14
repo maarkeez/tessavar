@@ -81,9 +81,9 @@ class LootDroppedItemsAcceptanceTest {
         scenarioTest(::setUp) {
             // Given
             require(battleApi.searchBattle()!!.currentPlayerId == playerOneId)
-            require(battlefieldApi.searchPosition(playerOneKnightBattleUnitId) == PositionDto(row = 2, column = 1))
-            lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 2, column = 2)
-            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 2, walkToColumn = 3)
+            require(battlefieldApi.searchPosition(playerOneKnightBattleUnitId) == PositionDto(row = 4, column = 2))
+            lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 4, column = 3)
+            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 4, walkToColumn = 4)
             // When
             eventBus.dispatch()
             // Then
@@ -96,8 +96,8 @@ class LootDroppedItemsAcceptanceTest {
         scenarioTest(::setUp) {
             // Given
             require(battleApi.searchBattle()!!.currentPlayerId == playerOneId)
-            lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 2, column = 3)
-            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 2, walkToColumn = 3)
+            lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 4, column = 4)
+            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 4, walkToColumn = 4)
             // When
             eventBus.dispatch()
             // Then
@@ -109,25 +109,25 @@ class LootDroppedItemsAcceptanceTest {
     fun `should drop the reward items that do not fit on the tile of the knight when a reward is requested`() =
         scenarioTest(::setUp) {
             // Given
-            eventBus.publish(RequestGrantReward(playerOneKnightBattleUnitId, gold = 150, lootableItemIds = List(13) { "health-potion" }, row = 2, column = 1))
+            eventBus.publish(RequestGrantReward(playerOneKnightBattleUnitId, gold = 150, lootableItemIds = List(13) { "health-potion" }, row = 4, column = 2))
             // When
             eventBus.dispatch()
             // Then
             inventoryApi.searchInventoryByBattleUnitId(playerOneKnightBattleUnitId)!!.gold shouldBe 180
             inventoryApi.searchInventoryByBattleUnitId(playerOneKnightBattleUnitId)!!.storedItems shouldBe List(12) { "health-potion" }
-            lootDropApi.searchDroppedItems() shouldBe mapOf(LootDrop.Dto.PositionDto(row = 2, column = 1) to listOf("health-potion"))
+            lootDropApi.searchDroppedItems() shouldBe mapOf(LootDrop.Dto.PositionDto(row = 4, column = 2) to listOf("health-potion"))
         }
 
     @Test
     fun `should store a dropped reward item and clear its tile when the knight walks back onto it with storage space left in its inventory`() =
         scenarioTest(::setUp) {
             // Given
-            eventBus.publish(RequestGrantReward(playerOneKnightBattleUnitId, gold = 0, lootableItemIds = List(13) { "health-potion" }, row = 2, column = 1))
+            eventBus.publish(RequestGrantReward(playerOneKnightBattleUnitId, gold = 0, lootableItemIds = List(13) { "health-potion" }, row = 4, column = 2))
             eventBus.dispatch()
             inventoryApi.discardItem(battleUnitId = playerOneKnightBattleUnitId, lootableItemId = "health-potion")
-            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 2, walkToColumn = 2)
+            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 4, walkToColumn = 3)
             eventBus.dispatch()
-            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 2, walkToColumn = 1)
+            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 4, walkToColumn = 2)
             // When
             eventBus.dispatch()
             // Then
@@ -140,12 +140,12 @@ class LootDroppedItemsAcceptanceTest {
         scenarioTest(::setUp) {
             // Given
             require(battleApi.searchBattle()!!.currentPlayerId == playerOneId)
-            repeat(13) { lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 2, column = 2) }
-            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 2, walkToColumn = 2)
+            repeat(13) { lootDropApi.dropItemWithoutRolling(unitId = "rat", lootableItemId = "health-potion", row = 4, column = 3) }
+            battleUnitApi.walkBattleUnitInBattle(battleUnitId = playerOneKnightBattleUnitId, walkToRow = 4, walkToColumn = 3)
             // When
             eventBus.dispatch()
             // Then
             inventoryApi.searchInventoryByBattleUnitId(playerOneKnightBattleUnitId)!!.storedItems shouldBe List(12) { "health-potion" }
-            lootDropApi.searchDroppedItems() shouldBe mapOf(LootDrop.Dto.PositionDto(row = 2, column = 2) to listOf("health-potion"))
+            lootDropApi.searchDroppedItems() shouldBe mapOf(LootDrop.Dto.PositionDto(row = 4, column = 3) to listOf("health-potion"))
         }
 }
