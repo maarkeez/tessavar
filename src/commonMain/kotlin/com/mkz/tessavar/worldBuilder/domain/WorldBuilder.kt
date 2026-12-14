@@ -19,6 +19,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestTilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TreesFilled
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected.Reason
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImported
@@ -248,6 +249,31 @@ data class WorldBuilder private constructor(
         if (treeThere != null) return rejectPlace(tree.row, tree.column, OccupantPlaceRejected.Reason.NOT_VACANT)
         val others = occupants.copy(trees = emptyList())
         return place(tree.id, tree.row, tree.column, tree.tiles(), others, isOccupiable, freeTiles = details.questTiles()) { occupants.plant(listOf(tree)) }
+    }
+
+    fun fillTrees(
+        buildingId: String,
+        row: Int,
+        column: Int,
+        catalog: Dto.CatalogDto,
+        isOccupiable: (terrainId: String) -> Boolean,
+    ): WorldBuilder {
+        val size = catalog.buildings.firstOrNull { building -> building.id == buildingId && building.tree } ?: return this
+        val terrainId = tiles.terrainId(row, column) ?: throw TileNotFound()
+        if (!isOccupiable(terrainId.value)) return rejectPlace(row, column, OccupantPlaceRejected.Reason.NOT_OCCUPIABLE, terrainId.value)
+        val freeTiles = tiles.connectedArea(row, column) - occupants.tilesWithoutTrees() - details.questTiles()
+        val candidates =
+            freeTiles
+                .sortedWith(compareBy({ (treeRow, _) -> treeRow }, { (_, treeColumn) -> treeColumn }))
+                .map { (treeRow, treeColumn) -> PlacedTree(buildingId = buildingId, row = treeRow, column = treeColumn, rows = size.rows, columns = size.columns) }
+                .filter { tree -> freeTiles.containsAll(tree.tiles()) }
+        val (staggered, between) = candidates.partition { tree -> (tree.row + tree.column) % 2 == 0 }
+        val takenTopLeftTiles = occupants.trees.map { tree -> tree.row to tree.column }.toSet()
+        val treeTiles = occupants.trees.flatMap(PlacedTree::tiles).toMutableSet()
+        val planted =
+            (staggered + between).filter { tree -> (tree.row to tree.column) !in takenTopLeftTiles && treeTiles.addAll(tree.tiles()) }
+        if (planted.isEmpty()) return this
+        return edit(TreesFilled(buildingId = buildingId, row = row, column = column, treeCount = planted.size), editedOccupants = occupants.plant(planted))
     }
 
     fun placeBattleUnit(
@@ -597,6 +623,8 @@ data class WorldBuilder private constructor(
             buildings.map { building -> building.id to building.tiles() } +
                 battleUnits.map { battleUnit -> battleUnit.id to listOf(battleUnit.row to battleUnit.column) } +
                 npcs.map { npc -> npc.id to listOf(npc.row to npc.column) }
+
+        fun tilesWithoutTrees(): Set<Pair<Int, Int>> = footprints().flatMap { (_, tiles) -> tiles }.toSet()
 
         fun isVacant(
             row: Int,

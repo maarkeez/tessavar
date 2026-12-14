@@ -11,6 +11,7 @@ import com.mkz.tessavar.worldBuilder.usecases.commands.EditQuest
 import com.mkz.tessavar.worldBuilder.usecases.commands.EraseTile
 import com.mkz.tessavar.worldBuilder.usecases.commands.FillDecoration
 import com.mkz.tessavar.worldBuilder.usecases.commands.FillTile
+import com.mkz.tessavar.worldBuilder.usecases.commands.FillTrees
 import com.mkz.tessavar.worldBuilder.usecases.commands.ImportWorld
 import com.mkz.tessavar.worldBuilder.usecases.commands.OpenWorld
 import com.mkz.tessavar.worldBuilder.usecases.commands.PaintTile
@@ -49,6 +50,7 @@ class WorldBuilderApi(
     val paintTile = PaintTile(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val fillTile = FillTile(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val placeBuilding = PlaceBuilding(worldBuilderRepository, catalog, terrainApi.searchTerrainById, eventBus)
+    val fillTrees = FillTrees(worldBuilderRepository, catalog, terrainApi.searchTerrainById, eventBus)
     val placeBattleUnit = PlaceBattleUnit(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val placeNpc = PlaceNpc(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val placeDecoration = PlaceDecoration(worldBuilderRepository, catalog, eventBus)

@@ -92,6 +92,13 @@ sealed interface WorldBuilderEvent : DomainEvent {
         }
     }
 
+    data class TreesFilled(
+        val buildingId: String,
+        val row: Int,
+        val column: Int,
+        val treeCount: Int,
+    ) : WorldBuilderEvent
+
     data class OccupantErased(
         val occupantId: String,
         val row: Int,

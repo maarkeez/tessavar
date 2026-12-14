@@ -20,6 +20,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestTilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TreesFilled
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected.Reason
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImported
@@ -653,6 +654,79 @@ class WorldBuilderTest {
             ).map { rejected -> rejected.pullEvents().first }
         // Then
         rejections.forEach { events -> events.shouldContainExactly(notVacant) }
+    }
+
+    private fun WorldBuilder.fillTrees(
+        row: Int,
+        column: Int,
+        buildingId: String = "woodland-tree",
+    ): WorldBuilder = fillTrees(buildingId = buildingId, row = row, column = column, catalog, isOccupiable)
+
+    private fun worldOf(
+        tiles: List<List<String>>,
+        quests: List<WorldBuilder.Dto.QuestDto> = emptyList(),
+    ): WorldBuilder = WorldBuilder.restore(WorldBuilderMother.file(tiles, quests = quests), catalog)
+
+    private fun WorldBuilder.tilesOfTrees(): Set<Pair<Int, Int>> =
+        toDto().trees.flatMap { tree -> listOf(tree.row to tree.column, tree.row to tree.column + 1, tree.row + 1 to tree.column, tree.row + 1 to tree.column + 1) }.toSet()
+
+    @Test
+    fun `FillTrees should cover the connected area of one terrain with trees in staggered rows, as one edit`() {
+        // Given
+        val worldBuilder = worldOf(List(3) { List(4) { "sand" } + "lava" + List(2) { "sand" } })
+        // When
+        val (events, filled) = worldBuilder.fillTrees(row = 2, column = 3).pullEvents()
+        // Then
+        filled.toDto().trees shouldBe trees("woodland-tree", 0 to 0, 0 to 2, 1 to 0, 1 to 1, 1 to 2)
+        events.shouldContainExactly(TreesFilled(buildingId = "woodland-tree", row = 2, column = 3, treeCount = 5))
+        filled
+            .undo()
+            .toDto()
+            .trees
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `FillTrees should place trees around the occupants and the tiles a quest uses, keeping the trees already there`() {
+        // Given
+        val quest = WorldBuilderMother.quest(startTiles = listOf(WorldBuilder.Dto.TileDto(row = 0, column = 0)), tasks = listOf(WorldBuilderMother.visitTask(5 to 5)))
+        val worldBuilder =
+            worldOf(List(8) { List(8) { "sand" } }, quests = listOf(quest))
+                .placeBuilding(buildingId = "fortress", row = 2, column = 2, catalog, isOccupiable)
+                .placeBattleUnit(unitId = "rat", playerId = "player-two", row = 0, column = 7, isOccupiable)
+                .placeNpc(npcId = "alchemist", row = 7, column = 0, isOccupiable)
+                .placeTrees("pine-tree", 4 to 3)
+                .pullEvents()
+                .second
+        // When
+        val filled = worldBuilder.fillTrees(row = 1, column = 1)
+        // Then
+        val takenTiles = setOf(0 to 0, 5 to 5, 2 to 2, 2 to 3, 3 to 2, 3 to 3, 0 to 7, 7 to 0)
+        val everyTile = (0..7).flatMap { row -> (0..7).map { column -> row to column } }.toSet()
+        filled.tilesOfTrees() shouldBe everyTile - takenTiles
+        filled.toDto().trees.filter { tree -> tree.buildingId == "pine-tree" } shouldBe trees("pine-tree", 4 to 3)
+    }
+
+    @Test
+    fun `FillTrees should announce nothing when no tree fits or the area is full of trees`() {
+        // Given
+        val strip = worldOf(listOf(List(5) { "sand" }, List(5) { "void" }))
+        val full = worldOf(List(5) { List(5) { "sand" } }).fillTrees(row = 0, column = 0).pullEvents().second
+        // When
+        val (stripEvents, _) = strip.fillTrees(row = 0, column = 2).pullEvents()
+        val (fullEvents, same) = full.fillTrees(row = 4, column = 4).pullEvents()
+        // Then
+        stripEvents.shouldBeEmpty()
+        fullEvents.shouldBeEmpty()
+        same shouldBe full
+    }
+
+    @Test
+    fun `FillTrees should be rejected when nothing can stand on the terrain of the area`() {
+        // When
+        val (events, _) = worldOf(List(3) { List(3) { "void" } }).fillTrees(row = 1, column = 1).pullEvents()
+        // Then
+        events.shouldContainExactly(OccupantPlaceRejected(row = 1, column = 1, reason = OccupantPlaceRejected.Reason.NOT_OCCUPIABLE, terrainId = "void"))
     }
 
     @Test
