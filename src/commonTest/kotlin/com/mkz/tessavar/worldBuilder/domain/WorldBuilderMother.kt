@@ -64,6 +64,17 @@ object WorldBuilderMother {
     fun defeatTask(unitId: String = "rat") =
         WorldBuilder.Dto.TaskDto(type = WorldBuilder.Dto.TaskTypeDto.DEFEAT, unitId = unitId, requiredDefeats = 1, npcId = null, tiles = emptyList(), text = "Defeat a rat", line = null)
 
+    fun visitTask(vararg tiles: Pair<Int, Int>) =
+        WorldBuilder.Dto.TaskDto(
+            type = WorldBuilder.Dto.TaskTypeDto.VISIT,
+            unitId = null,
+            requiredDefeats = null,
+            npcId = null,
+            tiles = tiles.map { (row, column) -> WorldBuilder.Dto.TileDto(row = row, column = column) },
+            text = "Reach the gate",
+            line = null,
+        )
+
     fun talkTask(npcId: String = "alchemist") =
         WorldBuilder.Dto.TaskDto(type = WorldBuilder.Dto.TaskTypeDto.TALK, unitId = null, requiredDefeats = null, npcId = npcId, tiles = emptyList(), text = "Talk", line = null)
 }

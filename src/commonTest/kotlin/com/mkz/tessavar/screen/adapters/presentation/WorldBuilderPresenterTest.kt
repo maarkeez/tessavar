@@ -866,6 +866,42 @@ class WorldBuilderPresenterTest {
         infoView.errors.last() shouldBe "The world already has a main quest"
     }
 
+    private fun pickStartTile(
+        row: Int,
+        column: Int,
+    ) {
+        openQuests()
+        form().actionSelected(WorldBuilderQuestForms.ADD_MAIN)
+        eventBus.dispatch()
+        form().toggled(WorldBuilderQuestForms.START_TILES)
+        selectTile(row, column)
+        form().formClosed()
+        form().formClosed()
+    }
+
+    @Test
+    fun `OccupantPlaceRejected should display why when a quest uses the tile`() {
+        // Given
+        pickStartTile(row = 3, column = 4)
+        selectTab(WorldBuilderHudView.Tab.BUILDINGS)
+        // When
+        selectTile(row = 3, column = 4)
+        // Then
+        infoView.errors.last() shouldBe "A quest uses this tile, so it must stay free"
+        battlefieldView.displayedBuildings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `QuestTilePaintRejected should display why when a terrain nothing can stand on is painted on a tile a quest uses`() {
+        // Given
+        pickStartTile(row = 3, column = 4)
+        selectTerrain("lava")
+        // When
+        selectTile(row = 3, column = 4)
+        // Then
+        infoView.errors.last() shouldBe "A quest uses this tile, so it must stay free"
+    }
+
     private fun decorationTiles(battlefield: BattlefieldTerrain): Map<String, Set<TilePosition>> = battlefield.decorations.associate { decoration -> decoration.id to decoration.tiles }
 
     @Test

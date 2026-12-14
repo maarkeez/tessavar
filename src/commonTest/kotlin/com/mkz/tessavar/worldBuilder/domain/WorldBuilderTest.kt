@@ -17,6 +17,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestAdded
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestEdited
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestTilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
@@ -820,6 +821,57 @@ class WorldBuilderTest {
             .startTiles
             .shouldContainExactly(WorldBuilder.Dto.TileDto(row = 2, column = 3))
         events.shouldContainExactly(QuestEdited(questId = quest.id))
+    }
+
+    private fun worldWithQuestTiles(): WorldBuilder {
+        val file =
+            WorldBuilderMother.file(
+                tiles = List(8) { List(8) { "sand" } },
+                quests =
+                    listOf(
+                        WorldBuilderMother.quest(
+                            startTiles = listOf(WorldBuilder.Dto.TileDto(row = 1, column = 1)),
+                            tasks = listOf(WorldBuilderMother.defeatTask(), WorldBuilderMother.visitTask(5 to 5)),
+                        ),
+                    ),
+            )
+        return newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents().second
+    }
+
+    @Test
+    fun `WorldBuilder should reject placing a building when it would stand on a tile a quest uses`() {
+        // Given
+        val worldBuilder = worldWithQuestTiles()
+        // When
+        val (startEvents, onStart) = worldBuilder.placeBuilding(buildingId = "fortress", row = 0, column = 0, catalog, isOccupiable).pullEvents()
+        val (visitEvents, onVisit) = worldBuilder.placeBuilding(buildingId = "fortress", row = 5, column = 5, catalog, isOccupiable).pullEvents()
+        // Then
+        onStart.toDto().buildings.shouldBeEmpty()
+        onVisit.toDto().buildings.shouldBeEmpty()
+        startEvents.shouldContainExactly(OccupantPlaceRejected(row = 0, column = 0, reason = OccupantPlaceRejected.Reason.QUEST_TILE))
+        visitEvents.shouldContainExactly(OccupantPlaceRejected(row = 5, column = 5, reason = OccupantPlaceRejected.Reason.QUEST_TILE))
+    }
+
+    @Test
+    fun `WorldBuilder should place a battle unit when its tile is one a quest uses`() {
+        // When
+        val (events, _) = worldWithQuestTiles().placeBattleUnit(unitId = "rat", playerId = "player-two", row = 5, column = 5, isOccupiable).pullEvents()
+        // Then
+        events.shouldContainExactly(OccupantPlaced(occupantId = "rat-1", row = 5, column = 5))
+    }
+
+    @Test
+    fun `WorldBuilder should reject painting or filling a terrain nothing can stand on when a quest uses one of the tiles`() {
+        // Given
+        val worldBuilder = worldWithQuestTiles().selectTerrain("void").pullEvents().second
+        // When
+        val (paintEvents, painted) = worldBuilder.paint(row = 1, column = 1, isOccupiable).pullEvents()
+        val (fillEvents, filled) = worldBuilder.fill(row = 7, column = 0, isOccupiable).pullEvents()
+        // Then
+        painted.toDto().tiles[1][1] shouldBe "sand"
+        filled.toDto().tiles[7][0] shouldBe "sand"
+        paintEvents.shouldContainExactly(QuestTilePaintRejected(row = 1, column = 1, terrainId = "void"))
+        fillEvents.shouldContainExactly(QuestTilePaintRejected(row = 7, column = 0, terrainId = "void"))
     }
 
     @Test

@@ -657,6 +657,11 @@ msgctxt "ui.worldBuilder.notVacant"
 msgid "Something already stands there"
 msgstr ""
 
+#. Displayed when a building, or a terrain nothing can stand on, is put on a start tile of a quest or a tile one of its tasks asks to visit.
+msgctxt "ui.worldBuilder.questTile"
+msgid "A quest uses this tile, so it must stay free"
+msgstr ""
+
 #. Displayed when a building placed would stand partly out of the world.
 msgctxt "ui.worldBuilder.outOfWorld"
 msgid "It does not fit in the world"

@@ -138,6 +138,7 @@ enum class UiMessage(
     WORLD_BUILDER_NOT_OCCUPIABLE("ui.worldBuilder.notOccupiable"),
     WORLD_BUILDER_OCCUPIED_TILE("ui.worldBuilder.occupiedTile"),
     WORLD_BUILDER_NOT_VACANT("ui.worldBuilder.notVacant"),
+    WORLD_BUILDER_QUEST_TILE("ui.worldBuilder.questTile"),
     WORLD_BUILDER_OUT_OF_WORLD("ui.worldBuilder.outOfWorld"),
     WORLD_BUILDER_UNKNOWN_OCCUPANT("ui.worldBuilder.unknownOccupant"),
     WORLD_BUILDER_DUPLICATE_OCCUPANT("ui.worldBuilder.duplicateOccupant"),

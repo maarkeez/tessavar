@@ -16,6 +16,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestAdded
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestEdited
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestRemoved
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.QuestTilePaintRejected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TerrainSelected
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.TilePainted
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImportRejected
@@ -153,6 +154,9 @@ data class WorldBuilder private constructor(
         if (occupants.misplacedOccupantId(paintedTiles, isOccupiable) != null) {
             return copy(events = events + OccupiedTilePaintRejected(row = row, column = column, terrainId = terrainId))
         }
+        if (!isOccupiable(terrainId) && (row to column) in details.questTiles()) {
+            return copy(events = events + QuestTilePaintRejected(row = row, column = column, terrainId = terrainId))
+        }
         return edit(TilePainted(row = row, column = column, terrainId = terrainId), editedTiles = paintedTiles)
     }
 
@@ -168,6 +172,9 @@ data class WorldBuilder private constructor(
         val filledTiles = tiles.paint(area, selectedTerrainId)
         if (occupants.misplacedOccupantId(filledTiles, isOccupiable) != null) {
             return copy(events = events + OccupiedTilePaintRejected(row = row, column = column, terrainId = terrainId))
+        }
+        if (!isOccupiable(terrainId) && details.questTiles().any { position -> position in area }) {
+            return copy(events = events + QuestTilePaintRejected(row = row, column = column, terrainId = terrainId))
         }
         return edit(AreaFilled(row = row, column = column, terrainId = terrainId, tileCount = area.size), editedTiles = filledTiles)
     }
@@ -223,7 +230,7 @@ data class WorldBuilder private constructor(
         val takenIds = occupants.buildings.map(PlacedBuilding::id).toSet()
         val id = generateSequence(1) { number -> number + 1 }.map { number -> "$buildingId-$number" }.first { id -> id !in takenIds }
         val building = PlacedBuilding(id = id, buildingId = buildingId, row = row, column = column, rows = size.rows, columns = size.columns)
-        return place(building.id, row, column, building.tiles(), occupants, isOccupiable) { occupants.copy(buildings = occupants.buildings + building) }
+        return place(building.id, row, column, building.tiles(), occupants, isOccupiable, freeTiles = details.questTiles()) { occupants.copy(buildings = occupants.buildings + building) }
     }
 
     fun placeBattleUnit(
@@ -390,12 +397,14 @@ data class WorldBuilder private constructor(
         footprint: List<Pair<Int, Int>>,
         others: Occupants,
         isOccupiable: (terrainId: String) -> Boolean,
+        freeTiles: Set<Pair<Int, Int>> = emptySet(),
         placed: () -> Occupants,
     ): WorldBuilder {
         footprint.forEach { (footprintRow, footprintColumn) ->
             val terrainId = tiles.terrainId(footprintRow, footprintColumn) ?: return rejectPlace(row, column, OccupantPlaceRejected.Reason.OUT_OF_WORLD)
             if (!isOccupiable(terrainId.value)) return rejectPlace(row, column, OccupantPlaceRejected.Reason.NOT_OCCUPIABLE, terrainId.value)
             if (!others.isVacant(footprintRow, footprintColumn)) return rejectPlace(row, column, OccupantPlaceRejected.Reason.NOT_VACANT)
+            if ((footprintRow to footprintColumn) in freeTiles) return rejectPlace(row, column, OccupantPlaceRejected.Reason.QUEST_TILE)
         }
         return edit(OccupantPlaced(occupantId = occupantId, row = row, column = column), editedOccupants = placed())
     }
@@ -495,7 +504,11 @@ data class WorldBuilder private constructor(
     ) {
         companion object {
             fun of(file: Dto.WorldFileDto) = Details(name = file.name, author = file.author, keptSections = file.keptSections, quests = file.quests)
+
+            fun tilesOf(quest: Dto.QuestDto): Set<Pair<Int, Int>> = (quest.startTiles + quest.tasks.flatMap(Dto.TaskDto::tiles)).map { tile -> tile.row to tile.column }.toSet()
         }
+
+        fun questTiles(): Set<Pair<Int, Int>> = quests.flatMap(::tilesOf).toSet()
     }
 
     private data class Snapshot(

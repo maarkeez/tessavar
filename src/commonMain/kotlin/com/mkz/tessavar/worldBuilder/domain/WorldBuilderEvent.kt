@@ -85,6 +85,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
             OUT_OF_WORLD,
             NOT_OCCUPIABLE,
             NOT_VACANT,
+            QUEST_TILE,
         }
     }
 
@@ -119,6 +120,12 @@ sealed interface WorldBuilderEvent : DomainEvent {
     ) : WorldBuilderEvent
 
     data class OccupiedTilePaintRejected(
+        val row: Int,
+        val column: Int,
+        val terrainId: String,
+    ) : WorldBuilderEvent
+
+    data class QuestTilePaintRejected(
         val row: Int,
         val column: Int,
         val terrainId: String,

@@ -115,6 +115,7 @@ class WorldBuilderPresenter(
             eventBus.subscribe<WorldBuilderEvent.OccupiedTilePaintRejected> { event ->
                 infoView.displayError(messages[UiMessage.WORLD_BUILDER_OCCUPIED_TILE, "terrain" to messages.terrainName(event.terrainId)])
             },
+            eventBus.subscribe<WorldBuilderEvent.QuestTilePaintRejected> { infoView.displayError(messages[UiMessage.WORLD_BUILDER_QUEST_TILE]) },
         )
 
     init {
@@ -436,6 +437,7 @@ class WorldBuilderPresenter(
             WorldBuilderEvent.OccupantPlaceRejected.Reason.NOT_OCCUPIABLE ->
                 messages[UiMessage.WORLD_BUILDER_NOT_OCCUPIABLE, "terrain" to messages.terrainName(event.terrainId.orEmpty())]
             WorldBuilderEvent.OccupantPlaceRejected.Reason.NOT_VACANT -> messages[UiMessage.WORLD_BUILDER_NOT_VACANT]
+            WorldBuilderEvent.OccupantPlaceRejected.Reason.QUEST_TILE -> messages[UiMessage.WORLD_BUILDER_QUEST_TILE]
         }
 
     private fun displayTerrains() {
