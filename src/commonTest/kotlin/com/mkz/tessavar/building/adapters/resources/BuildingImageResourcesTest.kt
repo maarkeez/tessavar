@@ -11,7 +11,7 @@ import kotlin.test.Test
 
 class BuildingImageResourcesTest {
     @Test
-    fun `should find the image of every building of the catalog in the resources, of 16 pixels per tile`() =
+    fun `should find the image of every building of the catalog in the resources, of 32 pixels per tile`() =
         runTest {
             // Given
             val catalog = ResourcesBundle.root["building"].readTomlFiles<BuildingDefinition>()
@@ -32,6 +32,6 @@ class BuildingImageResourcesTest {
         }
 
     private companion object {
-        const val TILE_PIXEL_SIZE = 16
+        const val TILE_PIXEL_SIZE = 32
     }
 }

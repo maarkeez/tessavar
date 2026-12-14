@@ -214,8 +214,8 @@ Learned, on the [woodland tree](../../art/drafts/woodland-tree.png), a draft the
   does not look like a way through. A flat base as wide as the block closes that gap too, but brings the pyramid back.
 - **A tree is a building:** units walk on decorations, and a building keeps them off its tiles. Every tile of its block
   is taken, so nobody walks behind a crown.
-- **Buildings are still drawn at 16 px per tile** and shown at 4x, in `BattlefieldView` and checked by
-  `BuildingImageResourcesTest`: both must take 32 px per tile before a tree is in the game.
+- **Buildings are drawn at 32 px per tile** and shown at 2x, the hero's pixel size: a tree of 2x2 tiles is 64x64.
+  `BuildingImageResourcesTest` checks it.
 
 ### Asset rules
 

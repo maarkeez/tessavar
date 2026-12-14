@@ -39,7 +39,7 @@ art. In short:
   transparent. See [ADR 0005](docs/adr/0005-famicube-palette-and-outline.md).
 - **Outline**: battle units, npcs, portraits, lootable items, buildings and the chest are outlined with `#151515`.
 - **Sizes**: battle units and npcs are 16x16 or 32x32, with a 32x32 portrait; items, abilities and effects are 16x16;
-  buildings are 16 pixels per tile; terrain transition strips are 256x16.
+  buildings are 32 pixels per tile; terrain transition strips are 256x16.
 - **Sources**: every image has a layered Aseprite source under `art/`, mirroring `resources/`: `art/unit/hero.aseprite`
   is exported to `resources/unit/hero.png`. Send both. See
   [ADR 0006](docs/adr/0006-aseprite-sources-drawn-with-the-pixel-tool.md).

@@ -148,11 +148,6 @@ Ask which one when the user has not said:
   accepted values of the [world file reference](../../../docs/contributing/world-file.md). It stands in no world until
   somebody places it in the world builder.
 
-  Check first that buildings are drawn at 32 px per tile. While `TILE_PIXEL_SIZE` is 16 in `BattlefieldView` and in
-  `BuildingImageResourcesTest`, a 64x64 tree covers 4x4 tiles at twice the hero's pixel size. Changing it to 32 means
-  scaling the images of the other buildings by 2, so they look the same, and correcting the size the [`pixel-art`
-  skill](../pixel-art/SKILL.md) and [CONTRIBUTING](../../../CONTRIBUTING.md) give: tell the user before doing it.
-
 Then:
 
 1. Fold what this tree taught into the [style guide](../../../docs/art/alttp-tree-style.md): the gaps the agent reported

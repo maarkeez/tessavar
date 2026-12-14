@@ -76,7 +76,7 @@ open class BattlefieldView(
         private val ANIMATED_LAYERS = setOf(BLINK, HEALTH_BLINK, LOOTED_ITEM)
 
         const val TILE_SIZE = 64
-        const val TILE_PIXEL_SIZE = 16
+        const val TILE_PIXEL_SIZE = 32
         const val VISIBLE_TILES = 6
         const val VIEWPORT_WIDTH = TILE_SIZE * VISIBLE_TILES
         const val VIEWPORT_HEIGHT = TILE_SIZE * VISIBLE_TILES
