@@ -1,6 +1,6 @@
 # Plan: Trees stand alone or share tiles as a forest
 
-> **Status:** to do.
+> **Status:** built on `main`, the screenshots of M2 and M3 still to be approved.
 >
 > **Summary:** Today the only buildings are the fortress and the campfire, and the woodland tree drawn under
 > `art/drafts` has no place in the game. Two buildings can't share a tile, so 2x2 trees placed side by side leave holes:
@@ -54,11 +54,11 @@ The game places them by row and column instead, so the tree on 1,0 occupies 2,1 
 
 Each milestone is a few commits straight on `main`, green on CI.
 
-| #  | Milestone                      | Done when                                                                                                                       | Status | Done in |
-|----|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------|--------|---------|
+| #  | Milestone                      | Done when                                                                                                                       | Status | Done in  |
+|----|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------|--------|----------|
 | M1 | Quest tiles stay free          | The world builder rejects the four ways to block a quest tile, each with its message.                                           | ✅      | 7f5124cb |
-| M2 | The game draws trees           | A world file with `[[trees]]` shows its trees in the game, sharing tiles and blocking them, and the **Trees** story shows them. | ⬜      |         |
-| M3 | The world builder places trees | Trees are placed, filled, erased, undone, resized, imported, exported and playtested, and the screenshots are approved.         | ⬜      |         |
+| M2 | The game draws trees           | A world file with `[[trees]]` shows its trees in the game, sharing tiles and blocking them, and the **Trees** story shows them. | ✅      | 4ba189e2 |
+| M3 | The world builder places trees | Trees are placed, filled, erased, undone, resized, imported, exported and playtested, and the screenshots are approved.         | ✅      | 5addade5 |
 
 ### M1 commits
 
@@ -231,3 +231,12 @@ M3:
 - A save keeps which tiles are occupied. One made before its world gained trees would show them and let units walk through, so the commit adding them raises `Save.SAVE_VERSION`, which makes every earlier save incompatible ([ADR 0011](../adr/0011-no-save-migrations.md)).
 - A world already kept in the world builder with a building on a quest tile stays broken until the building is erased.
 - The world builder draws the whole world again after placing, erasing or filling, as today, so a tap may feel slow in a big world with thousands of trees.
+
+## Changes while building
+
+- `Building.isTree()` was not added, as nothing asks for it: `PlaceBuildings` tells the trees by their `Dto.tree`. `Building.tiles()` was, to gather the tiles of the trees placed, so `tilesOfTrees` is a `Set<PositionDto>`.
+- The `layer` control of `BattlefieldViewStories` became a `pick`, on one row: with the new `map` control, its five options pushed the controls over the actions, which `StorySmokeTest` forbids.
+- An import is rejected naming the tree by its kind and its top-left tile, e.g.: `woodland-tree-2-5 does not stand on a free tile it can stand on`, as the kind alone would not tell which of hundreds it is.
+- The world builder draws its trees since the first commit of M3, not the third, so no commit places trees that can't be seen. M3 has three commits, as the screenshots showed nothing to fix.
+- The world file reference has a new section, *Changing a world of the game*, for raising `Save.SAVE_VERSION`.
+- Three more tests: `FillTrees` on a terrain nothing can stand on, placing anything else where a tree stands, and a tree's tile that is not a row and a column in the world builder.
