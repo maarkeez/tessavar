@@ -56,7 +56,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 
 | #  | Milestone                      | Done when                                                                                                                       | Status | Done in |
 |----|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | Quest tiles stay free          | The world builder rejects the four ways to block a quest tile, each with its message.                                           | ⬜      |         |
+| M1 | Quest tiles stay free          | The world builder rejects the four ways to block a quest tile, each with its message.                                           | ✅      | 7f5124cb |
 | M2 | The game draws trees           | A world file with `[[trees]]` shows its trees in the game, sharing tiles and blocking them, and the **Trees** story shows them. | ⬜      |         |
 | M3 | The world builder places trees | Trees are placed, filled, erased, undone, resized, imported, exported and playtested, and the screenshots are approved.         | ⬜      |         |
 
