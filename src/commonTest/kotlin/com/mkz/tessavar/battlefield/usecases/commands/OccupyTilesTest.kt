@@ -4,6 +4,7 @@ import com.mkz.tessavar.battlefield.adapters.storage.InMemoryBattlefieldReposito
 import com.mkz.tessavar.battlefield.domain.BattlefieldError
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.TileOccupied
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import com.mkz.tessavar.shared.domain.FakeEventBus
 import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
 import com.mkz.tessavar.shared.domain.shouldNotHavePublishedEvents
@@ -18,11 +19,11 @@ class OccupyTilesTest {
     private val occupyTiles = OccupyTiles(battlefieldRepository, eventBus)
 
     @Test
-    fun `should occupy every tile of the area when they are vacant`() {
+    fun `should occupy every tile when they are vacant`() {
         // Given
         battlefieldRepository.create(battlefield(". . .\n. . ."))
         // When
-        occupyTiles(row = 0, column = 1, rows = 2, columns = 2, occupantId = "fortress")
+        occupyTiles(tilesOf(row = 0, column = 1, rows = 2, columns = 2), occupantId = "fortress")
         // Then
         val storedBattlefield = battlefieldRepository.search()!!
         storedBattlefield.occupant(row = 0, column = 1) shouldBe "fortress"
@@ -41,7 +42,7 @@ class OccupyTilesTest {
         // Given
         battlefieldRepository.create(battlefield(". . .\n. . K", occupants = mapOf('K' to "knight")))
         // When
-        val result = runCatching { occupyTiles(row = 0, column = 1, rows = 2, columns = 2, occupantId = "fortress") }
+        val result = runCatching { occupyTiles(tilesOf(row = 0, column = 1, rows = 2, columns = 2), occupantId = "fortress") }
         // Then
         result.exceptionOrNull().shouldBeTypeOf<BattlefieldError.TileIsOccupied>()
         battlefieldRepository.search()!!.occupant(row = 0, column = 1).shouldBeNull()
@@ -51,7 +52,7 @@ class OccupyTilesTest {
     @Test
     fun `should not occupy any tile when no battlefield exists`() {
         // When
-        occupyTiles(row = 0, column = 0, rows = 2, columns = 2, occupantId = "fortress")
+        occupyTiles(tilesOf(row = 0, column = 0, rows = 2, columns = 2), occupantId = "fortress")
         // Then
         battlefieldRepository.search().shouldBeNull()
         eventBus.shouldNotHavePublishedEvents()

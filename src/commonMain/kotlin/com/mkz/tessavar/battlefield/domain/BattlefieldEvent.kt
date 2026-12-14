@@ -1,5 +1,6 @@
 package com.mkz.tessavar.battlefield.domain
 
+import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
 import com.mkz.tessavar.effect.domain.Effect.Dto.EffectApplicationDto
 import com.mkz.tessavar.shared.domain.DomainEvent
 
@@ -20,10 +21,7 @@ sealed interface BattlefieldEvent : DomainEvent {
 
     data class RequestOccupyTiles(
         val occupantId: String,
-        val row: Int,
-        val column: Int,
-        val rows: Int,
-        val columns: Int,
+        val tiles: List<PositionDto>,
     ) : BattlefieldEvent
 
     data class RequestMoveOccupant(

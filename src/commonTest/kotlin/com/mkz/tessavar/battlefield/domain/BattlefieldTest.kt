@@ -1,6 +1,7 @@
 package com.mkz.tessavar.battlefield.domain
 
 import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -137,7 +138,7 @@ class BattlefieldTest {
         // Given
         val battlefield = BattlefieldMother.battlefield()
         // When
-        val occupiedBattlefield = battlefield.occupyTiles(row = 1, column = 0, rows = 2, columns = 2, occupantId = "fortress")
+        val occupiedBattlefield = battlefield.occupyTiles(tilesOf(row = 1, column = 0, rows = 2, columns = 2), occupantId = "fortress")
         // Then
         occupiedBattlefield.occupant(row = 1, column = 0) shouldBe "fortress"
         occupiedBattlefield.occupant(row = 1, column = 1) shouldBe "fortress"
@@ -159,7 +160,7 @@ class BattlefieldTest {
         // Given
         val battlefield = BattlefieldMother.battlefield()
         // When
-        val occupiedBattlefield = battlefield.occupyTiles(row = 1, column = 1, rows = 2, columns = 2, occupantId = "fortress")
+        val occupiedBattlefield = battlefield.occupyTiles(tilesOf(row = 1, column = 1, rows = 2, columns = 2), occupantId = "fortress")
         // Then
         occupiedBattlefield.position("fortress") shouldBe PositionDto(row = 1, column = 1)
     }
@@ -174,7 +175,7 @@ class BattlefieldTest {
                 .pullEvents()
                 .second
         // When
-        val result = runCatching { battlefield.occupyTiles(row = 0, column = 0, rows = 2, columns = 2, occupantId = "fortress") }
+        val result = runCatching { battlefield.occupyTiles(tilesOf(row = 0, column = 0, rows = 2, columns = 2), occupantId = "fortress") }
         // Then
         result.exceptionOrNull().shouldBeTypeOf<BattlefieldError.TileIsOccupied>()
         battlefield.occupant(row = 0, column = 0).shouldBeNull()
@@ -185,7 +186,7 @@ class BattlefieldTest {
         // Given
         val battlefield = BattlefieldMother.battlefield()
         // When
-        val result = runCatching { battlefield.occupyTiles(row = 2, column = 2, rows = 2, columns = 2, occupantId = "fortress") }
+        val result = runCatching { battlefield.occupyTiles(tilesOf(row = 2, column = 2, rows = 2, columns = 2), occupantId = "fortress") }
         // Then
         result.exceptionOrNull().shouldBeTypeOf<BattlefieldError.TileNotFound>()
     }

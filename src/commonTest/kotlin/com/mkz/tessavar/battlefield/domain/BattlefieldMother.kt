@@ -43,6 +43,13 @@ object BattlefieldMother {
         column: Int = Random.nextInt(0, 100),
     ) = Battlefield.Dto.PositionDto(row = row, column = column)
 
+    fun tilesOf(
+        row: Int,
+        column: Int,
+        rows: Int,
+        columns: Int,
+    ): List<Battlefield.Dto.PositionDto> = (row until row + rows).flatMap { tileRow -> (column until column + columns).map { tileColumn -> position(row = tileRow, column = tileColumn) } }
+
     fun terrainOccupancy(tiles: List<List<String>>): Map<String, Boolean> =
         tiles
             .flatten()

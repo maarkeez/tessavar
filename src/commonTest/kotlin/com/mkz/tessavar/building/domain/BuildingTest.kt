@@ -1,6 +1,7 @@
 package com.mkz.tessavar.building.domain
 
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -25,7 +26,7 @@ class BuildingTest {
         // Then
         events.shouldContainExactly(
             BuildingEvent.BuildingPlaced(id = "fortress-1", buildingId = "fortress", row = 17, column = 13),
-            BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress-1", row = 17, column = 13, rows = 4, columns = 4),
+            BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress-1", tiles = tilesOf(row = 17, column = 13, rows = 4, columns = 4)),
         )
     }
 

@@ -2,6 +2,7 @@ package com.mkz.tessavar.building.usecases.commands
 
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.RequestOccupyTiles
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import com.mkz.tessavar.building.adapters.storage.InMemoryBuildingRepository
 import com.mkz.tessavar.building.domain.Building
 import com.mkz.tessavar.building.domain.BuildingError
@@ -38,9 +39,9 @@ class PlaceBuildingsTest {
         buildingRepository.searchById("tower-1")?.toDto() shouldBe tower
         eventBus.shouldHavePublishedEvents(
             BuildingPlaced(id = "fortress-1", buildingId = "fortress", row = 0, column = 0),
-            RequestOccupyTiles(occupantId = "fortress-1", row = 0, column = 0, rows = 2, columns = 2),
+            RequestOccupyTiles(occupantId = "fortress-1", tiles = tilesOf(row = 0, column = 0, rows = 2, columns = 2)),
             BuildingPlaced(id = "tower-1", buildingId = "tower", row = 2, column = 2),
-            RequestOccupyTiles(occupantId = "tower-1", row = 2, column = 2, rows = 1, columns = 1),
+            RequestOccupyTiles(occupantId = "tower-1", tiles = tilesOf(row = 2, column = 2, rows = 1, columns = 1)),
         )
     }
 

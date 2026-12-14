@@ -3,6 +3,7 @@ package com.mkz.tessavar.battlefield.adapters.events
 import com.mkz.tessavar.battlefield.adapters.storage.InMemoryBattlefieldRepository
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import com.mkz.tessavar.battlefield.usecases.commands.OccupyTiles
 import com.mkz.tessavar.shared.adapters.events.InMemoryEventBus
 import io.kotest.matchers.shouldBe
@@ -18,10 +19,10 @@ class OnRequestOccupyTilesTest {
         )
 
     @Test
-    fun `should occupy every tile of the area when it is requested`() {
+    fun `should occupy every tile when it is requested`() {
         // Given
         battlefieldRepository.create(battlefield(". . .\n. . ."))
-        eventBus.publish(BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress", row = 0, column = 0, rows = 2, columns = 3))
+        eventBus.publish(BattlefieldEvent.RequestOccupyTiles(occupantId = "fortress", tiles = tilesOf(row = 0, column = 0, rows = 2, columns = 3)))
         // When
         eventBus.dispatch()
         // Then

@@ -11,12 +11,6 @@ class OnRequestOccupyTiles(
 ) {
     val subscription =
         eventBus.subscribe<RequestOccupyTiles> { event ->
-            occupyTiles(
-                row = event.row,
-                column = event.column,
-                rows = event.rows,
-                columns = event.columns,
-                occupantId = event.occupantId,
-            )
+            occupyTiles(tiles = event.tiles, occupantId = event.occupantId)
         }
 }

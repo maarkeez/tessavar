@@ -3,6 +3,7 @@ package com.mkz.tessavar.battlefield.usecases.queries
 import com.mkz.tessavar.battlefield.adapters.storage.InMemoryBattlefieldRepository
 import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.OccupantDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
+import com.mkz.tessavar.battlefield.domain.BattlefieldMother.tilesOf
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import kotlin.test.Test
@@ -17,7 +18,7 @@ class SearchBattlefieldSnapshotTest {
         battlefieldRepository.create(
             battlefield(rows = 3, columns = 3)
                 .occupy(row = 0, column = 0, occupantId = "knight-1")
-                .occupyTiles(row = 2, column = 0, rows = 1, columns = 2, occupantId = "house")
+                .occupyTiles(tilesOf(row = 2, column = 0, rows = 1, columns = 2), occupantId = "house")
                 .pullEvents()
                 .second,
         )

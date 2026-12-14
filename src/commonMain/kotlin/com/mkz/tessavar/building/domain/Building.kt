@@ -1,5 +1,6 @@
 package com.mkz.tessavar.building.domain
 
+import com.mkz.tessavar.battlefield.domain.Battlefield.Dto.PositionDto
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent.RequestOccupyTiles
 import com.mkz.tessavar.building.domain.BuildingError.BuildingSizeNotPositive
 import com.mkz.tessavar.building.domain.BuildingEvent.BuildingPlaced
@@ -15,18 +16,20 @@ data class Building private constructor(
     private val events: Set<DomainEvent>,
 ) {
     companion object {
-        fun place(dto: Dto): Building =
-            Building(
+        fun place(dto: Dto): Building {
+            val area = Area(row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns)
+            return Building(
                 id = Id(dto.id),
                 buildingId = dto.buildingId,
-                area = Area(row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns),
+                area = area,
                 campfire = dto.campfire,
                 events =
                     setOf(
                         BuildingPlaced(id = dto.id, buildingId = dto.buildingId, row = dto.row, column = dto.column),
-                        RequestOccupyTiles(occupantId = dto.id, row = dto.row, column = dto.column, rows = dto.rows, columns = dto.columns),
+                        RequestOccupyTiles(occupantId = dto.id, tiles = area.tiles()),
                     ),
             )
+        }
     }
 
     fun isCampfire(): Boolean = campfire
@@ -64,6 +67,8 @@ data class Building private constructor(
         init {
             if (rows < 1 || columns < 1) throw BuildingSizeNotPositive()
         }
+
+        fun tiles(): List<PositionDto> = (row until row + rows).flatMap { areaRow -> (column until column + columns).map { areaColumn -> PositionDto(row = areaRow, column = areaColumn) } }
 
         fun contains(
             row: Int,

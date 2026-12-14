@@ -55,13 +55,9 @@ data class Battlefield private constructor(
     }
 
     fun occupyTiles(
-        row: Int,
-        column: Int,
-        rows: Int,
-        columns: Int,
+        positions: List<PositionDto>,
         occupantId: String,
     ): Battlefield {
-        val positions = (row until row + rows).flatMap { areaRow -> (column until column + columns).map { areaColumn -> PositionDto(areaRow, areaColumn) } }
         if (positions.any { position -> !tiles.hasNoOccupant(position.row, position.column) }) throw TileIsOccupied()
         val occupiedEvents =
             positions.map { position ->
