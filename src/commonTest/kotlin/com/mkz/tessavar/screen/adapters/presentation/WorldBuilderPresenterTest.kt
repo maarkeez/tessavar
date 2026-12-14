@@ -593,6 +593,7 @@ class WorldBuilderPresenterTest {
         hudView.displayedUnitRows.map { row -> row.title to row.units.map(WorldBuilderHudView.PaletteOption::id) } shouldBe
             listOf("Human" to listOf("knight", "rat"), "CPU" to listOf("knight", "rat"))
         hudView.displayedNpcs.map(WorldBuilderHudView.PaletteOption::id).shouldContainExactly("alchemist", "viking")
+        hudView.fillableBuildingIds shouldBe setOf("pine-tree", "woodland-tree")
         hudView.selectedBuildingId shouldBe "fortress"
         hudView.selectedUnit shouldBe ("player-one" to "knight")
         hudView.selectedNpcId shouldBe "alchemist"
@@ -637,6 +638,37 @@ class WorldBuilderPresenterTest {
         selectTile(row = 3, column = 4)
         // Then
         battlefieldView.displayedBuildings.last() shouldBe FakeBattlefieldView.BuildingAt(row = 3, column = 4, buildingId = "fortress")
+    }
+
+    @Test
+    fun `TileSelected should fill the area with trees when Fill is selected on the Buildings tab with a tree`() {
+        // Given
+        givenWorldCreated()
+        resizeView.delegate!!.sizeChanged(rows = 3, columns = 4)
+        selectTab(WorldBuilderHudView.Tab.BUILDINGS)
+        hudView.delegate!!.buildingSelected("woodland-tree")
+        selectTool(WorldBuilderHudView.Tool.FILL)
+        battlefieldView.displayedBuildings.clear()
+        // When
+        selectTile(row = 2, column = 3)
+        // Then
+        hudView.displayedTool shouldBe WorldBuilderHudView.Tool.FILL
+        battlefieldView.displayedBuildings.shouldContainExactly(
+            listOf(0 to 0, 0 to 2, 1 to 0, 1 to 1, 1 to 2).map { (row, column) -> FakeBattlefieldView.BuildingAt(row = row, column = column, buildingId = "woodland-tree") },
+        )
+    }
+
+    @Test
+    fun `BuildingSelected should take Paint back from Fill when the building selected is not a tree`() {
+        // Given
+        givenWorldCreated()
+        selectTab(WorldBuilderHudView.Tab.BUILDINGS)
+        hudView.delegate!!.buildingSelected("woodland-tree")
+        selectTool(WorldBuilderHudView.Tool.FILL)
+        // When
+        hudView.delegate!!.buildingSelected("fortress")
+        // Then
+        hudView.displayedTool shouldBe WorldBuilderHudView.Tool.PAINT
     }
 
     @Test

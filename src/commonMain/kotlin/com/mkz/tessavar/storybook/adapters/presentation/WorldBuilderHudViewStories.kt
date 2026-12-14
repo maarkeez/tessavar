@@ -16,6 +16,11 @@ object WorldBuilderHudViewStories : StoryBinding {
     private const val CAN_RESTOCK = "canRestock"
     private val PLAYER_IDS = listOf("player-one", "player-two")
     private const val TOOL = "tool"
+    private const val SELECTED_BUILDING = "selectedBuilding"
+    private const val FORTRESS = "fortress"
+    private const val CAMPFIRE = "campfire"
+    private const val TREE = "woodland-tree"
+    private val BUILDINGS = listOf(FORTRESS, CAMPFIRE, TREE)
     private const val OPEN = "open"
 
     private val default =
@@ -52,6 +57,14 @@ object WorldBuilderHudViewStories : StoryBinding {
             args = mapOf(TAB to ValueDto.text(WorldBuilderHudView.Tab.BUILDINGS.name), OPEN to ValueDto.boolean(true)),
         )
 
+    private val treeSelected =
+        StoryDto(
+            id = "screen-world-builder-hud--tree-selected",
+            name = "Tree selected",
+            description = "The card open on the buildings with a tree selected: Fill is enabled, and plants trees over the area tapped.",
+            args = mapOf(TAB to ValueDto.text(WorldBuilderHudView.Tab.BUILDINGS.name), SELECTED_BUILDING to ValueDto.text(TREE), OPEN to ValueDto.boolean(true)),
+        )
+
     private val unitsTab =
         StoryDto(
             id = "screen-world-builder-hud--units-tab",
@@ -83,6 +96,7 @@ object WorldBuilderHudViewStories : StoryBinding {
                     ControlDto.enum(TAB, WorldBuilderHudView.Tab.entries.map { tab -> tab.name }),
                     ControlDto.enum(TOOL, WorldBuilderHudView.Tool.entries.map { tool -> tool.name }),
                     ControlDto.pick(SELECTED_TERRAIN, context.terrainIds()),
+                    ControlDto.pick(SELECTED_BUILDING, BUILDINGS),
                     ControlDto.boolean(CAN_RESTOCK),
                     ControlDto.boolean(OPEN),
                 ),
@@ -92,13 +106,11 @@ object WorldBuilderHudViewStories : StoryBinding {
                     CAN_RESTOCK to ValueDto.boolean(false),
                     TOOL to ValueDto.text(WorldBuilderHudView.Tool.PAINT.name),
                     SELECTED_TERRAIN to ValueDto.text(DEFAULT_TERRAIN),
+                    SELECTED_BUILDING to ValueDto.text(FORTRESS),
                     OPEN to ValueDto.boolean(false),
                 ),
-            stories = listOf(default, otherTerrain, fillTool, decorationsTab, buildingsTab, unitsTab, npcsTab),
+            stories = listOf(default, otherTerrain, fillTool, decorationsTab, buildingsTab, treeSelected, unitsTab, npcsTab),
         )
-
-    private const val FORTRESS = "fortress"
-    private const val CAMPFIRE = "campfire"
 
     private fun paletteOptions(
         context: StoryContext,
@@ -127,7 +139,7 @@ object WorldBuilderHudViewStories : StoryBinding {
 
                     override fun decorationSelected(decorationId: String) = context.action("decorationSelected", decorationId)
 
-                    override fun buildingSelected(buildingId: String) = context.action("buildingSelected", buildingId)
+                    override fun buildingSelected(buildingId: String) = context.action("buildingSelected", buildingId, setArg = SELECTED_BUILDING to ValueDto.text(buildingId))
 
                     override fun unitSelected(
                         playerId: String,
@@ -148,9 +160,9 @@ object WorldBuilderHudViewStories : StoryBinding {
                 }
             displayDecorations(decorations)
             decorations.firstOrNull()?.let { decoration -> selectDecoration(decoration.id) }
-            val buildings = paletteOptions(context, listOf(FORTRESS, CAMPFIRE)) { buildingId -> "building/$buildingId.png" }
-            displayBuildings(buildings)
-            buildings.firstOrNull()?.let { building -> selectBuilding(building.id) }
+            val buildings = paletteOptions(context, BUILDINGS) { buildingId -> "building/$buildingId.png" }
+            displayBuildings(buildings, fillableIds = setOf(TREE))
+            selectBuilding(args.text(SELECTED_BUILDING))
             val units = paletteOptions(context, context.unitIds()) { unitId -> "unit/$unitId.png" }
             displayUnits(PLAYER_IDS.map { playerId -> WorldBuilderHudView.UnitRow(playerId = playerId, title = context.messages.playerName(playerId), units = units) })
             units.firstOrNull()?.let { unit -> selectUnit(PLAYER_IDS.first(), unit.id) }

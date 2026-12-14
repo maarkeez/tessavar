@@ -17,6 +17,8 @@ class FakeWorldBuilderHudView : WorldBuilderHudView(MessagesMother.messages()) {
         private set
     var displayedBuildings: List<PaletteOption> = emptyList()
         private set
+    var fillableBuildingIds: Set<String> = emptySet()
+        private set
     var displayedUnitRows: List<UnitRow> = emptyList()
         private set
     var displayedNpcs: List<PaletteOption> = emptyList()
@@ -43,8 +45,12 @@ class FakeWorldBuilderHudView : WorldBuilderHudView(MessagesMother.messages()) {
         selectedDecorationId = decorationId
     }
 
-    override fun displayBuildings(buildings: List<PaletteOption>) {
+    override fun displayBuildings(
+        buildings: List<PaletteOption>,
+        fillableIds: Set<String>,
+    ) {
         displayedBuildings = buildings
+        fillableBuildingIds = fillableIds
     }
 
     override fun displayUnits(rows: List<UnitRow>) {

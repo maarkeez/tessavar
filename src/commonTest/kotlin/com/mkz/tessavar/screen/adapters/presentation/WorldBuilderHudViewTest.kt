@@ -163,7 +163,7 @@ class WorldBuilderHudViewTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
             // Given
             val hudView = newHudView()
             hudView.displayTerrains(terrains, selectedTerrainId = "sand")
-            hudView.displayBuildings(listOf(WorldBuilderHudView.PaletteOption("fortress", fortressBitmap)))
+            hudView.displayBuildings(listOf(WorldBuilderHudView.PaletteOption("fortress", fortressBitmap)), fillableIds = emptySet())
             hudView.selectBuilding("fortress")
             // When
             hudView.displayTab(WorldBuilderHudView.Tab.BUILDINGS)
@@ -171,6 +171,29 @@ class WorldBuilderHudViewTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
             hudView.brushBitmap() shouldBe fortressBitmap
             hudView.tabIconBitmap(WorldBuilderHudView.Tab.TERRAIN) shouldBe sandBitmap
             hudView.tabIconBitmap(WorldBuilderHudView.Tab.BUILDINGS) shouldBe fortressBitmap
+        }
+
+    @Test
+    fun `SelectBuilding should enable Fill only when the building selected can be filled with`() =
+        sharedViewsTest {
+            // Given
+            val hudView = newHudView()
+            val buildings = listOf("fortress", "woodland-tree").map { buildingId -> WorldBuilderHudView.PaletteOption(buildingId, fortressBitmap) }
+            val fillButton = hudView.toolButtons.getValue(WorldBuilderHudView.Tool.FILL)
+            hudView.displayBuildings(buildings, fillableIds = setOf("woodland-tree"))
+            hudView.displayTab(WorldBuilderHudView.Tab.BUILDINGS)
+            // When
+            hudView.selectBuilding("fortress")
+            // Then
+            fillButton.enabled.shouldBeFalse()
+            // When
+            hudView.selectBuilding("woodland-tree")
+            // Then
+            fillButton.enabled.shouldBeTrue()
+            // When
+            hudView.displayTab(WorldBuilderHudView.Tab.UNITS)
+            // Then
+            fillButton.enabled.shouldBeFalse()
         }
 
     @Test
@@ -336,7 +359,7 @@ class WorldBuilderHudViewTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
         sharedViewsTest {
             // Given
             val hudView = newHudView()
-            hudView.displayBuildings(listOf(WorldBuilderHudView.PaletteOption("fortress", fortressBitmap)))
+            hudView.displayBuildings(listOf(WorldBuilderHudView.PaletteOption("fortress", fortressBitmap)), fillableIds = emptySet())
             // When
             hudView.selectBuilding("fortress")
             // Then

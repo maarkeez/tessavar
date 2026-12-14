@@ -202,6 +202,7 @@ open class WorldBuilderHudView(
     internal val displayedIcons = mutableMapOf<UIButton, ToolIcon>()
     private val options = Tab.entries.associateWith { linkedMapOf<String, Bitmap>() }
     private val selectedKeys = mutableMapOf<Tab, String>()
+    private var fillableBuildingIds: Set<String> = emptySet()
 
     internal val outsideTapCatcher: SolidRect
     internal val card: Container
@@ -288,11 +289,16 @@ open class WorldBuilderHudView(
         tabButtons.forEach { (buttonTab, button) -> button.findViewByName(TAB_UNDERLINE)?.visible = buttonTab == tab }
         palettes.forEach { (paletteTab, palette) -> palette.visible = paletteTab == tab }
         toolButtons.getValue(Tool.PAINT).showIcon(if (tab == Tab.TERRAIN) ToolIcon.PAINT else ToolIcon.PLACE)
-        toolButtons.getValue(Tool.FILL).enabled = tab in FILLABLE_TABS
         toolButtons.getValue(Tool.FILL).visible = tab != Tab.NPCS
         stockButton.visible = tab == Tab.NPCS
-        dimDisabledIcons()
+        refreshFill()
         refreshBrush()
+    }
+
+    private fun refreshFill() {
+        val isFillableBuildingSelected = displayedTab == Tab.BUILDINGS && selectedKeys[Tab.BUILDINGS] in fillableBuildingIds
+        toolButtons.getValue(Tool.FILL).enabled = displayedTab in FILLABLE_TABS || isFillableBuildingSelected
+        dimDisabledIcons()
     }
 
     open fun displayToolIcons(icons: Map<ToolIcon, Bitmap>) {
@@ -335,10 +341,19 @@ open class WorldBuilderHudView(
 
     open fun selectDecoration(decorationId: String) = select(Tab.DECORATIONS, decorationId)
 
-    open fun displayBuildings(buildings: List<PaletteOption>) =
+    open fun displayBuildings(
+        buildings: List<PaletteOption>,
+        fillableIds: Set<String>,
+    ) {
+        fillableBuildingIds = fillableIds
         displayPalette(Tab.BUILDINGS, buildings.map { building -> building.id to building.bitmap }, OCCUPANT_IMAGE) { buildingId -> delegate?.buildingSelected(buildingId) }
+        refreshFill()
+    }
 
-    open fun selectBuilding(buildingId: String) = select(Tab.BUILDINGS, buildingId)
+    open fun selectBuilding(buildingId: String) {
+        select(Tab.BUILDINGS, buildingId)
+        refreshFill()
+    }
 
     open fun displayUnits(rows: List<UnitRow>) {
         val palette = resetPalette(Tab.UNITS)

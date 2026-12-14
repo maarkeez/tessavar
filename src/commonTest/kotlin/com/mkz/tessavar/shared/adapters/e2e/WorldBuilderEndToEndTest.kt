@@ -5,6 +5,7 @@ import com.mkz.tessavar.screen.adapters.presentation.DecorationPiece
 import com.mkz.tessavar.screen.adapters.presentation.WorldBuilderHudView
 import com.mkz.tessavar.screen.adapters.presentation.battleUnitBitmapAt
 import com.mkz.tessavar.screen.adapters.presentation.battlefieldView
+import com.mkz.tessavar.screen.adapters.presentation.buildingPiecesAt
 import com.mkz.tessavar.screen.adapters.presentation.clickBuildWorld
 import com.mkz.tessavar.screen.adapters.presentation.clickMenuButton
 import com.mkz.tessavar.screen.adapters.presentation.clickMenuOption
@@ -81,6 +82,23 @@ class WorldBuilderEndToEndTest : ViewsForTesting() {
             // Then
             waitUntil { battlefieldView()!!.terrainIdsAt(row = 15, column = 15) == setOf("lava") }
             battlefieldView()!!.terrainIdsAt(row = 0, column = 0) shouldBe setOf("lava")
+        }
+
+    @Test
+    fun `should fill the area with trees when a tile is tapped with a tree and the fill tool`() =
+        sharedViewsTest {
+            // Given
+            startWorldBuilder()
+            val hudView = worldBuilderHudView()!!
+            clickTab(hudView, WorldBuilderHudView.Tab.BUILDINGS)
+            clickPaletteSlot(hudView, WorldBuilderHudView.Tab.BUILDINGS, "woodland-tree")
+            clickTool(hudView, WorldBuilderHudView.Tool.FILL)
+            // When
+            clickTile(battlefieldView()!!, row = 2, column = 2)
+            // Then
+            waitUntil { battlefieldView()!!.buildingPiecesAt(row = 15, column = 15).isNotEmpty() }
+            battlefieldView()!!.buildingPiecesAt(row = 0, column = 0).size shouldBe 1
+            battlefieldView()!!.buildingPiecesAt(row = 1, column = 1).size shouldBe 2
         }
 
     @Test

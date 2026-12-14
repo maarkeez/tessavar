@@ -9,6 +9,7 @@ import com.mkz.tessavar.world.domain.World
 import com.mkz.tessavar.worldBuilder.adapters.presentation.WorldBuilderApi
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.BattleUnitDto
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.CatalogBuildingDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.CatalogDecorationDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.NpcDto
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder.Dto.QuestDto
@@ -106,6 +107,7 @@ class WorldBuilderPresenter(
             },
             eventBus.subscribe<WorldBuilderEvent.WorldImportRejected> { event -> infoView.displayError(importRejectedMessage(event)) },
             eventBus.subscribe<WorldBuilderEvent.OccupantPlaced> { displayWorld() },
+            eventBus.subscribe<WorldBuilderEvent.TreesFilled> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.OccupantErased> { displayWorld() },
             eventBus.subscribe<WorldBuilderEvent.DecorationPlaced> { event -> displayTileAndAround(event.row, event.column) },
             eventBus.subscribe<WorldBuilderEvent.DecorationErased> { event -> displayTileAndAround(event.row, event.column) },
@@ -166,6 +168,7 @@ class WorldBuilderPresenter(
         val catalog = worldBuilderApi.searchCatalog()
         hudView.displayBuildings(
             catalog.buildings.mapNotNull { building -> paletteOption(building.id, "building/${building.id}.png") },
+            fillableIds = treeIds(),
         )
         hudView.displayUnits(
             catalog.playerIds.map { playerId ->
@@ -185,6 +188,14 @@ class WorldBuilderPresenter(
         selectedNpcId?.let(hudView::selectNpc)
         displayStock()
     }
+
+    private fun treeIds(): Set<String> =
+        worldBuilderApi
+            .searchCatalog()
+            .buildings
+            .filter(CatalogBuildingDto::tree)
+            .map(CatalogBuildingDto::id)
+            .toSet()
 
     private fun paletteOption(
         id: String,
@@ -585,8 +596,14 @@ class WorldBuilderPresenter(
         when (tab) {
             WorldBuilderHudView.Tab.TERRAIN -> worldBuilderApi.fillTile(row = row, column = column)
             WorldBuilderHudView.Tab.DECORATIONS -> selectedDecorationId?.let { decorationId -> worldBuilderApi.fillDecoration(decorationId = decorationId, row = row, column = column) }
-            WorldBuilderHudView.Tab.BUILDINGS, WorldBuilderHudView.Tab.UNITS, WorldBuilderHudView.Tab.NPCS -> Unit
+            WorldBuilderHudView.Tab.BUILDINGS -> selectedBuildingId?.let { buildingId -> worldBuilderApi.fillTrees(buildingId = buildingId, row = row, column = column) }
+            WorldBuilderHudView.Tab.UNITS, WorldBuilderHudView.Tab.NPCS -> Unit
         }
+    }
+
+    private fun takePaintBackFromFill() {
+        val canFill = tab in WorldBuilderHudView.FILLABLE_TABS || (tab == WorldBuilderHudView.Tab.BUILDINGS && selectedBuildingId in treeIds())
+        if (!canFill && tool == WorldBuilderHudView.Tool.FILL) toolSelected(WorldBuilderHudView.Tool.PAINT)
     }
 
     private fun place(
@@ -611,7 +628,7 @@ class WorldBuilderPresenter(
     override fun tabSelected(tab: WorldBuilderHudView.Tab) {
         this.tab = tab
         hudView.displayTab(tab)
-        if (tab !in WorldBuilderHudView.FILLABLE_TABS && tool == WorldBuilderHudView.Tool.FILL) toolSelected(WorldBuilderHudView.Tool.PAINT)
+        takePaintBackFromFill()
     }
 
     override fun decorationSelected(decorationId: String) {
@@ -622,6 +639,7 @@ class WorldBuilderPresenter(
     override fun buildingSelected(buildingId: String) {
         selectedBuildingId = buildingId
         hudView.selectBuilding(buildingId)
+        takePaintBackFromFill()
     }
 
     override fun unitSelected(
