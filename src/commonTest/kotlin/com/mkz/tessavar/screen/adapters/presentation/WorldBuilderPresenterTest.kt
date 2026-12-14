@@ -589,7 +589,7 @@ class WorldBuilderPresenterTest {
         // When
         givenWorldCreated()
         // Then
-        hudView.displayedBuildings.map(WorldBuilderHudView.PaletteOption::id).shouldContainExactly("fortress")
+        hudView.displayedBuildings.map(WorldBuilderHudView.PaletteOption::id).shouldContainExactly("fortress", "pine-tree", "woodland-tree")
         hudView.displayedUnitRows.map { row -> row.title to row.units.map(WorldBuilderHudView.PaletteOption::id) } shouldBe
             listOf("Human" to listOf("knight", "rat"), "CPU" to listOf("knight", "rat"))
         hudView.displayedNpcs.map(WorldBuilderHudView.PaletteOption::id).shouldContainExactly("alchemist", "viking")
@@ -917,6 +917,17 @@ class WorldBuilderPresenterTest {
         // Then
         infoView.errors.last() shouldBe "The party can't step on this tile"
         battlefieldView.tileSelections.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Import should display the building when it is in the wrong table`() {
+        // Given
+        givenWorldCreated()
+        val file = WorldBuilderMother.file(tiles = List(2) { List(2) { "sand" } }, trees = WorldBuilderMother.trees("fortress", 0 to 0))
+        // When
+        importFile(WorldFileCodecMother.codec().encode(file))
+        // Then
+        infoView.errors.shouldContainExactly("fortress is in the wrong table: trees go in [[trees]], other buildings in [[buildings]]")
     }
 
     @Test

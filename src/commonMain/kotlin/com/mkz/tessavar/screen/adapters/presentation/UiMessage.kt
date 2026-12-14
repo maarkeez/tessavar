@@ -141,6 +141,7 @@ enum class UiMessage(
     WORLD_BUILDER_QUEST_TILE("ui.worldBuilder.questTile"),
     WORLD_BUILDER_OUT_OF_WORLD("ui.worldBuilder.outOfWorld"),
     WORLD_BUILDER_UNKNOWN_OCCUPANT("ui.worldBuilder.unknownOccupant"),
+    WORLD_BUILDER_WRONG_TABLE("ui.worldBuilder.wrongTable"),
     WORLD_BUILDER_DUPLICATE_OCCUPANT("ui.worldBuilder.duplicateOccupant"),
     WORLD_BUILDER_MISPLACED_OCCUPANT("ui.worldBuilder.misplacedOccupant"),
     WORLD_BUILDER_UNKNOWN_DECORATION("ui.worldBuilder.unknownDecoration"),

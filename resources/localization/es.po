@@ -678,6 +678,11 @@ msgctxt "ui.worldBuilder.unknownOccupant"
 msgid "The world names {occupant}, which is not in the game"
 msgstr "El mundo nombra {occupant}, que no está en el juego"
 
+#. Displayed when an imported world lists a tree under [[buildings]], or another building under [[trees]], which are written as they are in the file. {occupant}: the id of the building.
+msgctxt "ui.worldBuilder.wrongTable"
+msgid "{occupant} is in the wrong table: trees go in [[trees]], other buildings in [[buildings]]"
+msgstr "{occupant} está en la tabla equivocada: los árboles van en [[trees]] y los demás edificios en [[buildings]]"
+
 #. Displayed when an imported world places the same building, battle unit or npc twice.
 msgctxt "ui.worldBuilder.duplicateOccupant"
 msgid "The world places {occupant} twice"

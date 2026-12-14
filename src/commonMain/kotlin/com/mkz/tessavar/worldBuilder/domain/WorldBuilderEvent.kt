@@ -63,6 +63,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
             SIZE_OUT_OF_RANGE,
             UNKNOWN_TERRAIN,
             UNKNOWN_OCCUPANT,
+            WRONG_TABLE,
             DUPLICATE_OCCUPANT,
             MISPLACED_OCCUPANT,
             UNKNOWN_DECORATION,

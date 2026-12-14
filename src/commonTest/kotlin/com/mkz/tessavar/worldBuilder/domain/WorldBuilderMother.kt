@@ -10,6 +10,7 @@ object WorldBuilderMother {
         keptSections: String = "",
         version: Int = World.CURRENT_VERSION,
         buildings: List<WorldBuilder.Dto.BuildingDto> = emptyList(),
+        trees: List<WorldBuilder.Dto.TreeDto> = emptyList(),
         battleUnits: List<WorldBuilder.Dto.BattleUnitDto> = emptyList(),
         npcs: List<WorldBuilder.Dto.NpcDto> = emptyList(),
         decorations: List<WorldBuilder.Dto.DecorationDto> = emptyList(),
@@ -20,6 +21,7 @@ object WorldBuilderMother {
         author = author,
         tiles = tiles,
         buildings = buildings,
+        trees = trees,
         battleUnits = battleUnits,
         npcs = npcs,
         decorations = decorations,
@@ -29,13 +31,23 @@ object WorldBuilderMother {
 
     fun catalog() =
         WorldBuilder.Dto.CatalogDto(
-            buildings = listOf(WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 2, columns = 2)),
+            buildings =
+                listOf(
+                    WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 2, columns = 2, tree = false),
+                    WorldBuilder.Dto.CatalogBuildingDto(id = "pine-tree", rows = 2, columns = 2, tree = true),
+                    WorldBuilder.Dto.CatalogBuildingDto(id = "woodland-tree", rows = 2, columns = 2, tree = true),
+                ),
             unitIds = listOf("knight", "rat"),
             npcs = listOf(WorldBuilder.Dto.CatalogNpcDto(id = "alchemist", unitId = null), WorldBuilder.Dto.CatalogNpcDto(id = "viking", unitId = "viking")),
             playerIds = listOf("player-one", "player-two"),
             lootableItemIds = listOf("health-potion", "mana-potion"),
             decorations = listOf(WorldBuilder.Dto.CatalogDecorationDto(id = "flowers", drawOrder = 1), WorldBuilder.Dto.CatalogDecorationDto(id = "grass-tufts", drawOrder = 0)),
         )
+
+    fun trees(
+        buildingId: String,
+        vararg tiles: Pair<Int, Int>,
+    ) = tiles.map { (row, column) -> WorldBuilder.Dto.TreeDto(buildingId = buildingId, row = row, column = column) }
 
     fun decoration(
         decorationId: String,

@@ -26,8 +26,7 @@ class ResourcesCatalog(
                 buildings =
                     root["building"]
                         .readTomlSections<BuildingDefinition>()
-                        .filterValues { building -> !building.tree }
-                        .map { (id, building) -> WorldBuilder.Dto.CatalogBuildingDto(id = id, rows = building.rows, columns = building.columns) },
+                        .map { (id, building) -> WorldBuilder.Dto.CatalogBuildingDto(id = id, rows = building.rows, columns = building.columns, tree = building.tree) },
                 unitIds = tomlNames(root["unit"]),
                 npcs = root["npc"].readTomlSections<NpcDefinition>().map { (id, npc) -> WorldBuilder.Dto.CatalogNpcDto(id = id, unitId = npc.unitId) },
                 playerIds = tomlNames(root["player"]),

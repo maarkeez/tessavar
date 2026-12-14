@@ -8,7 +8,7 @@ import kotlin.test.Test
 
 class ResourcesCatalogTest {
     @Test
-    fun `ResourcesCatalog should list the buildings with their size, the units, the npcs with their unit, the players, the lootable items and the decorations of the game`() =
+    fun `ResourcesCatalog should list the buildings, telling the trees, the units, the npcs with their unit, the players, the lootable items and the decorations of the game`() =
         runTest {
             // Given
             val catalog = ResourcesCatalog()
@@ -17,8 +17,9 @@ class ResourcesCatalogTest {
             // Then
             val loaded = catalog.loadCatalog()
             loaded.buildings.shouldContainExactly(
-                WorldBuilder.Dto.CatalogBuildingDto(id = "campfire", rows = 1, columns = 1),
-                WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 4, columns = 4),
+                WorldBuilder.Dto.CatalogBuildingDto(id = "campfire", rows = 1, columns = 1, tree = false),
+                WorldBuilder.Dto.CatalogBuildingDto(id = "fortress", rows = 4, columns = 4, tree = false),
+                WorldBuilder.Dto.CatalogBuildingDto(id = "woodland-tree", rows = 2, columns = 2, tree = true),
             )
             loaded.unitIds shouldContain "hero"
             loaded.npcs shouldContain WorldBuilder.Dto.CatalogNpcDto(id = "viking", unitId = "viking-warrior")

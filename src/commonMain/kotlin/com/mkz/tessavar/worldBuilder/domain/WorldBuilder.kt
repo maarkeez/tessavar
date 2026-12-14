@@ -72,7 +72,7 @@ data class WorldBuilder private constructor(
             return WorldBuilder(
                 tiles = tiles,
                 details = Details(name = "", author = "", keptSections = "", quests = emptyList()),
-                occupants = Occupants(buildings = emptyList(), battleUnits = emptyList(), npcs = emptyList()),
+                occupants = Occupants(buildings = emptyList(), trees = emptyList(), battleUnits = emptyList(), npcs = emptyList()),
                 decorations = Decorations(emptyMap()),
                 selectedTerrainId = TerrainId(DEFAULT_TERRAIN_ID),
                 events = setOf(WorldOpened(rows = tiles.rows, columns = tiles.columns)),
@@ -95,6 +95,7 @@ data class WorldBuilder private constructor(
             name = details.name,
             author = details.author,
             buildings = occupants.buildings.map(PlacedBuilding::toDto),
+            trees = occupants.trees.map(PlacedTree::toDto),
             battleUnits = occupants.battleUnits.map(PlacedBattleUnit::toDto),
             npcs = occupants.npcs.map(PlacedNpc::toDto),
             decorations = decorations.toDto(),
@@ -109,6 +110,7 @@ data class WorldBuilder private constructor(
             author = details.author,
             tiles = tiles.toDto(),
             buildings = occupants.buildings.map(PlacedBuilding::toDto),
+            trees = occupants.trees.map(PlacedTree::toDto),
             battleUnits = occupants.battleUnits.map(PlacedBattleUnit::toDto),
             npcs = occupants.npcs.map(PlacedNpc::toDto),
             decorations = decorations.toDto(),
@@ -229,11 +231,23 @@ data class WorldBuilder private constructor(
         isOccupiable: (terrainId: String) -> Boolean,
     ): WorldBuilder {
         val size = catalog.buildings.firstOrNull { building -> building.id == buildingId } ?: return this
+        if (size.tree) return placeTree(PlacedTree(buildingId = buildingId, row = row, column = column, rows = size.rows, columns = size.columns), isOccupiable)
         if (occupants.buildings.any { building -> building.buildingId == buildingId && building.row == row && building.column == column }) return this
         val takenIds = occupants.buildings.map(PlacedBuilding::id).toSet()
         val id = generateSequence(1) { number -> number + 1 }.map { number -> "$buildingId-$number" }.first { id -> id !in takenIds }
         val building = PlacedBuilding(id = id, buildingId = buildingId, row = row, column = column, rows = size.rows, columns = size.columns)
         return place(building.id, row, column, building.tiles(), occupants, isOccupiable, freeTiles = details.questTiles()) { occupants.copy(buildings = occupants.buildings + building) }
+    }
+
+    private fun placeTree(
+        tree: PlacedTree,
+        isOccupiable: (terrainId: String) -> Boolean,
+    ): WorldBuilder {
+        val treeThere = occupants.trees.firstOrNull { placed -> placed.row == tree.row && placed.column == tree.column }
+        if (treeThere == tree) return this
+        if (treeThere != null) return rejectPlace(tree.row, tree.column, OccupantPlaceRejected.Reason.NOT_VACANT)
+        val others = occupants.copy(trees = emptyList())
+        return place(tree.id, tree.row, tree.column, tree.tiles(), others, isOccupiable, freeTiles = details.questTiles()) { occupants.plant(listOf(tree)) }
     }
 
     fun placeBattleUnit(
@@ -439,14 +453,25 @@ data class WorldBuilder private constructor(
     ): Pair<Reason, String>? {
         val buildingIds = catalog.buildings.map(Dto.CatalogBuildingDto::id).toSet()
         val npcIds = catalog.npcs.map(Dto.CatalogNpcDto::id).toSet()
-        file.buildings.firstOrNull { building -> building.buildingId !in buildingIds }?.let { building -> return Reason.UNKNOWN_OCCUPANT to building.buildingId }
+        val placedBuildingIds = file.buildings.map(Dto.BuildingDto::buildingId)
+        val placedTreeIds = file.trees.map(Dto.TreeDto::buildingId)
+        (placedBuildingIds + placedTreeIds).firstOrNull { buildingId -> buildingId !in buildingIds }?.let { buildingId -> return Reason.UNKNOWN_OCCUPANT to buildingId }
+        val treeIds =
+            catalog.buildings
+                .filter(Dto.CatalogBuildingDto::tree)
+                .map(Dto.CatalogBuildingDto::id)
+                .toSet()
+        val misfiledId = placedBuildingIds.firstOrNull { buildingId -> buildingId in treeIds } ?: placedTreeIds.firstOrNull { buildingId -> buildingId !in treeIds }
+        misfiledId?.let { buildingId -> return Reason.WRONG_TABLE to buildingId }
         file.battleUnits.firstOrNull { battleUnit -> battleUnit.unitId !in catalog.unitIds }?.let { battleUnit -> return Reason.UNKNOWN_OCCUPANT to battleUnit.unitId }
         file.battleUnits.firstOrNull { battleUnit -> battleUnit.playerId !in catalog.playerIds }?.let { battleUnit -> return Reason.UNKNOWN_OCCUPANT to battleUnit.playerId }
         file.npcs.firstOrNull { npc -> npc.id !in npcIds }?.let { npc -> return Reason.UNKNOWN_OCCUPANT to npc.id }
         file.npcs.flatMap(Dto.NpcDto::stock).firstOrNull { lootableItemId -> lootableItemId !in catalog.lootableItemIds }?.let { lootableItemId ->
             return Reason.UNKNOWN_OCCUPANT to lootableItemId
         }
-        val ids = file.buildings.map(Dto.BuildingDto::id) + file.battleUnits.map(Dto.BattleUnitDto::id) + file.npcs.map(Dto.NpcDto::id)
+        val ids =
+            file.buildings.map(Dto.BuildingDto::id) + file.battleUnits.map(Dto.BattleUnitDto::id) + file.npcs.map(Dto.NpcDto::id) +
+                file.trees.map { tree -> PlacedTree.idOf(tree.buildingId, tree.row, tree.column) }
         ids
             .groupBy { id -> id }
             .values
@@ -538,6 +563,7 @@ data class WorldBuilder private constructor(
 
     private data class Occupants(
         val buildings: List<PlacedBuilding>,
+        val trees: List<PlacedTree>,
         val battleUnits: List<PlacedBattleUnit>,
         val npcs: List<PlacedNpc>,
     ) {
@@ -549,9 +575,16 @@ data class WorldBuilder private constructor(
                 buildings =
                     file.buildings.mapNotNull { building ->
                         catalog.buildings
-                            .firstOrNull { catalogBuilding -> catalogBuilding.id == building.buildingId }
+                            .firstOrNull { catalogBuilding -> catalogBuilding.id == building.buildingId && !catalogBuilding.tree }
                             ?.let { size -> PlacedBuilding(id = building.id, buildingId = building.buildingId, row = building.row, column = building.column, rows = size.rows, columns = size.columns) }
                     },
+                trees =
+                    file.trees
+                        .mapNotNull { tree ->
+                            catalog.buildings
+                                .firstOrNull { catalogBuilding -> catalogBuilding.id == tree.buildingId && catalogBuilding.tree }
+                                ?.let { size -> PlacedTree(buildingId = tree.buildingId, row = tree.row, column = tree.column, rows = size.rows, columns = size.columns) }
+                        }.sortedWith(PlacedTree.BACK_TO_FRONT),
                 battleUnits =
                     file.battleUnits.map { battleUnit ->
                         PlacedBattleUnit(id = battleUnit.id, unitId = battleUnit.unitId, playerId = battleUnit.playerId, row = battleUnit.row, column = battleUnit.column)
@@ -568,9 +601,11 @@ data class WorldBuilder private constructor(
         fun isVacant(
             row: Int,
             column: Int,
-        ): Boolean = footprints().none { (_, tiles) -> (row to column) in tiles }
+        ): Boolean = footprints().none { (_, tiles) -> (row to column) in tiles } && trees.none { tree -> (row to column) in tree.tiles() }
 
-        fun hasBuildingOn(position: Pair<Int, Int>): Boolean = buildings.any { building -> position in building.tiles() }
+        fun hasBuildingOn(position: Pair<Int, Int>): Boolean = buildings.any { building -> position in building.tiles() } || trees.any { tree -> position in tree.tiles() }
+
+        fun plant(planted: List<PlacedTree>): Occupants = copy(trees = (trees + planted).sortedWith(PlacedTree.BACK_TO_FRONT))
 
         fun within(
             rows: Int,
@@ -579,6 +614,7 @@ data class WorldBuilder private constructor(
             fun fits(tiles: List<Pair<Int, Int>>) = tiles.all { (row, column) -> row < rows && column < columns }
             return Occupants(
                 buildings = buildings.filter { building -> fits(building.tiles()) },
+                trees = trees.filter { tree -> fits(tree.tiles()) },
                 battleUnits = battleUnits.filter { battleUnit -> fits(listOf(battleUnit.row to battleUnit.column)) },
                 npcs = npcs.filter { npc -> fits(listOf(npc.row to npc.column)) },
             )
@@ -593,6 +629,7 @@ data class WorldBuilder private constructor(
             }
             npcs.firstOrNull { npc -> npc.row == row && npc.column == column }?.let { npc -> return npc.id to copy(npcs = npcs - npc) }
             buildings.firstOrNull { building -> (row to column) in building.tiles() }?.let { building -> return building.id to copy(buildings = buildings - building) }
+            trees.lastOrNull { tree -> (row to column) in tree.tiles() }?.let { frontTree -> return frontTree.id to copy(trees = trees - frontTree) }
             return null
         }
 
@@ -606,7 +643,12 @@ data class WorldBuilder private constructor(
                     if (!tiles.isOccupiable(position.first, position.second, isOccupiable) || !taken.add(position)) return occupantId
                 }
             }
-            return null
+            val topLeftTiles = mutableSetOf<Pair<Int, Int>>()
+            return trees
+                .firstOrNull { tree ->
+                    !topLeftTiles.add(tree.row to tree.column) ||
+                        tree.tiles().any { position -> position in taken || !tiles.isOccupiable(position.first, position.second, isOccupiable) }
+                }?.id
         }
     }
 
@@ -676,6 +718,30 @@ data class WorldBuilder private constructor(
         fun tiles(): List<Pair<Int, Int>> = (row until row + rows).flatMap { buildingRow -> (column until column + columns).map { buildingColumn -> buildingRow to buildingColumn } }
 
         fun toDto() = Dto.BuildingDto(id = id, buildingId = buildingId, row = row, column = column)
+    }
+
+    private data class PlacedTree(
+        val buildingId: String,
+        val row: Int,
+        val column: Int,
+        val rows: Int,
+        val columns: Int,
+    ) {
+        companion object {
+            val BACK_TO_FRONT: Comparator<PlacedTree> = compareBy(PlacedTree::row, PlacedTree::column)
+
+            fun idOf(
+                buildingId: String,
+                row: Int,
+                column: Int,
+            ): String = "$buildingId-$row-$column"
+        }
+
+        val id: String get() = idOf(buildingId, row, column)
+
+        fun tiles(): List<Pair<Int, Int>> = (row until row + rows).flatMap { treeRow -> (column until column + columns).map { treeColumn -> treeRow to treeColumn } }
+
+        fun toDto() = Dto.TreeDto(buildingId = buildingId, row = row, column = column)
     }
 
     private data class PlacedBattleUnit(
@@ -786,6 +852,7 @@ data class WorldBuilder private constructor(
         val name: String,
         val author: String,
         val buildings: List<BuildingDto>,
+        val trees: List<TreeDto>,
         val battleUnits: List<BattleUnitDto>,
         val npcs: List<NpcDto>,
         val decorations: List<DecorationDto>,
@@ -798,6 +865,7 @@ data class WorldBuilder private constructor(
             val author: String,
             val tiles: List<List<String>>,
             val buildings: List<BuildingDto>,
+            val trees: List<TreeDto>,
             val battleUnits: List<BattleUnitDto>,
             val npcs: List<NpcDto>,
             val decorations: List<DecorationDto>,
@@ -864,6 +932,12 @@ data class WorldBuilder private constructor(
             val column: Int,
         )
 
+        data class TreeDto(
+            val buildingId: String,
+            val row: Int,
+            val column: Int,
+        )
+
         data class BattleUnitDto(
             val id: String,
             val unitId: String,
@@ -902,6 +976,7 @@ data class WorldBuilder private constructor(
             val id: String,
             val rows: Int,
             val columns: Int,
+            val tree: Boolean,
         )
 
         data class CatalogNpcDto(

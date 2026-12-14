@@ -26,6 +26,7 @@ import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldImported
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldOpened
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderEvent.WorldResized
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.decoration
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.trees
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -60,6 +61,7 @@ class WorldBuilderTest {
                 name = "",
                 author = "",
                 buildings = emptyList(),
+                trees = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
                 decorations = emptyList(),
@@ -264,6 +266,7 @@ class WorldBuilderTest {
                 name = "",
                 author = "",
                 buildings = emptyList(),
+                trees = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
                 decorations = emptyList(),
@@ -440,6 +443,7 @@ class WorldBuilderTest {
                 name = "The Keep",
                 author = "maarkeez",
                 buildings = emptyList(),
+                trees = emptyList(),
                 battleUnits = emptyList(),
                 npcs = emptyList(),
                 decorations = emptyList(),
@@ -589,6 +593,82 @@ class WorldBuilderTest {
         events.shouldBeEmpty()
     }
 
+    private fun WorldBuilder.placeTrees(
+        buildingId: String,
+        vararg tiles: Pair<Int, Int>,
+    ): WorldBuilder = tiles.fold(this) { worldBuilder, (row, column) -> worldBuilder.placeBuilding(buildingId = buildingId, row = row, column = column, catalog, isOccupiable) }
+
+    @Test
+    fun `PlaceBuilding should place a tree on the tiles of other trees, of any kind`() {
+        // Given
+        val worldBuilder = newWorld().placeTrees("woodland-tree", 2 to 2).pullEvents().second
+        // When
+        val (events, placed) = worldBuilder.placeTrees("woodland-tree", 3 to 3, 2 to 2).placeTrees("pine-tree", 2 to 1).pullEvents()
+        // Then
+        placed.toDto().trees shouldBe trees("pine-tree", 2 to 1) + trees("woodland-tree", 2 to 2, 3 to 3)
+        placed.toDto().buildings.shouldBeEmpty()
+        events.shouldContainExactly(OccupantPlaced(occupantId = "woodland-tree-3-3", row = 3, column = 3), OccupantPlaced(occupantId = "pine-tree-2-1", row = 2, column = 1))
+    }
+
+    @Test
+    fun `PlaceBuilding should reject a tree when another building, a battle unit or an npc stands on one of its tiles`() {
+        // Given
+        val notVacant = { row: Int, column: Int -> OccupantPlaceRejected(row = row, column = column, reason = OccupantPlaceRejected.Reason.NOT_VACANT) }
+        val worldBuilder =
+            newWorld()
+                .placeBuilding(buildingId = "fortress", row = 2, column = 2, catalog, isOccupiable)
+                .placeBattleUnit(unitId = "rat", playerId = "player-two", row = 6, column = 6, isOccupiable)
+                .placeNpc(npcId = "alchemist", row = 9, column = 9, isOccupiable)
+                .pullEvents()
+                .second
+        // When
+        val (events, rejected) = worldBuilder.placeTrees("woodland-tree", 1 to 1, 5 to 5, 8 to 9).pullEvents()
+        // Then
+        rejected.toDto().trees.shouldBeEmpty()
+        events.shouldContainExactly(notVacant(1, 1), notVacant(5, 5), notVacant(8, 9))
+    }
+
+    @Test
+    fun `PlaceBuilding should reject a tree when one of another kind has the same top-left tile`() {
+        // Given
+        val worldBuilder = newWorld().placeTrees("woodland-tree", 2 to 2).pullEvents().second
+        // When
+        val (events, rejected) = worldBuilder.placeTrees("pine-tree", 2 to 2).pullEvents()
+        // Then
+        rejected.toDto().trees shouldBe trees("woodland-tree", 2 to 2)
+        events.shouldContainExactly(OccupantPlaceRejected(row = 2, column = 2, reason = OccupantPlaceRejected.Reason.NOT_VACANT))
+    }
+
+    @Test
+    fun `WorldBuilder should reject placing another building, a battle unit or an npc when a tree stands there`() {
+        // Given
+        val notVacant = OccupantPlaceRejected(row = 3, column = 3, reason = OccupantPlaceRejected.Reason.NOT_VACANT)
+        val worldBuilder = newWorld().placeTrees("woodland-tree", 2 to 2).pullEvents().second
+        // When
+        val rejections =
+            listOf(
+                worldBuilder.placeBuilding(buildingId = "fortress", row = 3, column = 3, catalog, isOccupiable),
+                worldBuilder.placeBattleUnit(unitId = "rat", playerId = "player-two", row = 3, column = 3, isOccupiable),
+                worldBuilder.placeNpc(npcId = "alchemist", row = 3, column = 3, isOccupiable),
+            ).map { rejected -> rejected.pullEvents().first }
+        // Then
+        rejections.forEach { events -> events.shouldContainExactly(notVacant) }
+    }
+
+    @Test
+    fun `WorldBuilder should erase the front tree first when trees share the tile erased, and undo bring it back`() {
+        // Given
+        val worldBuilder = newWorld().placeTrees("woodland-tree", 3 to 3, 3 to 2, 2 to 3).pullEvents().second
+        // When
+        val (events, erased) = worldBuilder.erase(row = 3, column = 3, catalog).pullEvents()
+        val (nextEvents, _) = erased.erase(row = 3, column = 3, catalog).pullEvents()
+        // Then
+        erased.toDto().trees shouldBe trees("woodland-tree", 2 to 3, 3 to 2)
+        events.shouldContainExactly(OccupantErased(occupantId = "woodland-tree-3-3", row = 3, column = 3))
+        nextEvents.shouldContainExactly(OccupantErased(occupantId = "woodland-tree-3-2", row = 3, column = 3))
+        erased.undo().toDto().trees shouldBe trees("woodland-tree", 2 to 3, 3 to 2, 3 to 3)
+    }
+
     @Test
     fun `WorldBuilder should keep what an npc sells when it is moved`() {
         // Given
@@ -670,15 +750,18 @@ class WorldBuilderTest {
                 .placeDecoration(decorationId = "grass-tufts", row = 2, column = 2, catalog)
                 .placeDecoration(decorationId = "grass-tufts", row = 3, column = 2, catalog)
                 .placeDecoration(decorationId = "flowers", row = 2, column = 3, catalog)
+                .placeBuilding(buildingId = "woodland-tree", row = 0, column = 2, catalog, isOccupiable)
+                .placeBuilding(buildingId = "woodland-tree", row = 5, column = 2, catalog, isOccupiable)
                 .pullEvents()
                 .second
         // When
-        val resized = worldBuilder.resize(rows = 3, columns = 3).toDto()
+        val resized = worldBuilder.resize(rows = 3, columns = 4).toDto()
         // Then
         resized.battleUnits.map(WorldBuilder.Dto.BattleUnitDto::id).shouldContainExactly("knight-1")
         resized.npcs.shouldBeEmpty()
         resized.buildings.shouldBeEmpty()
-        resized.decorations.shouldContainExactly(decoration("grass-tufts", 2 to 2))
+        resized.trees shouldBe trees("woodland-tree", 0 to 2)
+        resized.decorations.shouldContainExactly(decoration("flowers", 2 to 3), decoration("grass-tufts", 2 to 2))
     }
 
     @Test
@@ -697,6 +780,53 @@ class WorldBuilderTest {
         imported.buildings shouldBe file.buildings
         imported.battleUnits shouldBe file.battleUnits
         imported.npcs shouldBe file.npcs
+    }
+
+    private fun importEvents(file: WorldBuilder.Dto.WorldFileDto): Set<WorldBuilderEvent> =
+        newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents().first
+
+    @Test
+    fun `WorldBuilder should import the trees of a world file, sharing tiles`() {
+        // Given
+        val file = WorldBuilderMother.file(tiles = List(4) { List(4) { "sand" } }, trees = trees("woodland-tree", 1 to 1, 0 to 0) + trees("pine-tree", 2 to 2))
+        // When
+        val imported = newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable)
+        // Then
+        imported.toDto().trees shouldBe trees("woodland-tree", 0 to 0, 1 to 1) + trees("pine-tree", 2 to 2)
+        imported.toWorldFile(World.CURRENT_VERSION).trees shouldBe imported.toDto().trees
+    }
+
+    @Test
+    fun `WorldBuilder should reject the import when a tree is in the buildings or another building is in the trees`() {
+        // Given
+        val tiles = List(4) { List(4) { "sand" } }
+        val treeInBuildings = WorldBuilderMother.file(tiles, buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "tree-1", buildingId = "woodland-tree", row = 0, column = 0)))
+        val fortressInTrees = WorldBuilderMother.file(tiles, trees = trees("fortress", 0 to 0))
+        // When
+        val (treeEvents, fortressEvents) = listOf(treeInBuildings, fortressInTrees).map(::importEvents)
+        // Then
+        treeEvents.shouldContainExactly(WorldImportRejected(reason = Reason.WRONG_TABLE, occupantId = "woodland-tree"))
+        fortressEvents.shouldContainExactly(WorldImportRejected(reason = Reason.WRONG_TABLE, occupantId = "fortress"))
+    }
+
+    @Test
+    fun `WorldBuilder should reject the import with the tree when it is listed twice or stands on a tile it can not share`() {
+        // Given
+        val tiles = listOf(listOf("sand", "sand", "sand"), listOf("sand", "sand", "sand"), listOf("void", "sand", "sand"))
+        val rat = WorldBuilder.Dto.BattleUnitDto(id = "rat-1", unitId = "rat", playerId = "player-two", row = 2, column = 2)
+        val twice = WorldBuilderMother.file(tiles, trees = trees("woodland-tree", 0 to 0, 0 to 0))
+        val twoKinds = WorldBuilderMother.file(tiles, trees = trees("woodland-tree", 0 to 0) + trees("pine-tree", 0 to 0))
+        val onBattleUnit = WorldBuilderMother.file(tiles, battleUnits = listOf(rat), trees = trees("woodland-tree", 1 to 1))
+        val onVoid = WorldBuilderMother.file(tiles, trees = trees("woodland-tree", 1 to 0))
+        // When
+        val events = listOf(twice, twoKinds, onBattleUnit, onVoid).map { file -> importEvents(file).single() }
+        // Then
+        events.shouldContainExactly(
+            WorldImportRejected(reason = Reason.DUPLICATE_OCCUPANT, occupantId = "woodland-tree-0-0"),
+            WorldImportRejected(reason = Reason.MISPLACED_OCCUPANT, occupantId = "pine-tree-0-0"),
+            WorldImportRejected(reason = Reason.MISPLACED_OCCUPANT, occupantId = "woodland-tree-1-1"),
+            WorldImportRejected(reason = Reason.MISPLACED_OCCUPANT, occupantId = "woodland-tree-1-0"),
+        )
     }
 
     @Test

@@ -152,6 +152,7 @@ class WorldBuilderPresenter(
         resizeView.displaySize(rows = world.rows, columns = world.columns, allowedSizes = WorldBuilder.MINIMUM_SIZE..WorldBuilder.MAXIMUM_SIZE)
         menuView.displayHistory(canUndo = world.canUndo, canRedo = world.canRedo)
         world.buildings.forEach { building -> battlefieldView.displayBuilding(row = building.row, column = building.column, buildingId = building.buildingId) }
+        world.trees.forEach { tree -> battlefieldView.displayBuilding(row = tree.row, column = tree.column, buildingId = tree.buildingId) }
         world.battleUnits.forEach { battleUnit -> battlefieldView.displayBattleUnit(row = battleUnit.row, column = battleUnit.column, unitId = battleUnit.unitId) }
         val catalogNpcs = worldBuilderApi.searchCatalog().npcs
         world.npcs.forEach { npc ->
@@ -557,6 +558,7 @@ class WorldBuilderPresenter(
                 messages[UiMessage.WORLD_BUILDER_SIZE_OUT_OF_RANGE, "minimum" to WorldBuilder.MINIMUM_SIZE, "maximum" to WorldBuilder.MAXIMUM_SIZE]
             Reason.UNKNOWN_TERRAIN -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_TERRAIN, "terrain" to event.terrainId.orEmpty()]
             Reason.UNKNOWN_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
+            Reason.WRONG_TABLE -> messages[UiMessage.WORLD_BUILDER_WRONG_TABLE, "occupant" to event.occupantId.orEmpty()]
             Reason.DUPLICATE_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_DUPLICATE_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.MISPLACED_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_MISPLACED_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.UNKNOWN_DECORATION -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_DECORATION, "decoration" to event.decorationId.orEmpty()]

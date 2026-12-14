@@ -4,6 +4,7 @@ import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilder
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother
 import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.decoration
+import com.mkz.tessavar.worldBuilder.domain.WorldBuilderMother.trees
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -135,6 +136,28 @@ class TomlWorldFileCodecTest {
     }
 
     @Test
+    fun `TomlWorldFileCodec should write the trees by kind, their tiles sorted with a line per row, and read them back`() {
+        // Given
+        val file =
+            WorldBuilderMother.file(
+                tiles = listOf(listOf("sand")),
+                buildings = listOf(WorldBuilder.Dto.BuildingDto(id = "campfire-1", buildingId = "campfire", row = 0, column = 0)),
+                trees = trees("woodland-tree", 2 to 2, 1 to 3, 1 to 1) + trees("pine-tree", 9 to 12),
+                decorations = listOf(decoration("flowers", 10 to 2)),
+            )
+        // When
+        val text = codec.encode(file)
+        // Then
+        text.shouldContain(
+            "column = 0\n\n[[trees]]\nbuildingId = \"pine-tree\"\ntiles = [\n    [9, 12],\n]\n\n" +
+                "[[trees]]\nbuildingId = \"woodland-tree\"\ntiles = [\n    [1, 1], [1, 3],\n    [2, 2],\n]\n\n[[decorations]]\n",
+        )
+        val decoded = codec.decode(text)!!
+        decoded.trees shouldBe trees("pine-tree", 9 to 12) + trees("woodland-tree", 1 to 1, 1 to 3, 2 to 2)
+        decoded.keptSections shouldBe ""
+    }
+
+    @Test
     fun `TomlWorldFileCodec should write no table when a decoration has no tiles`() {
         // Given
         val file = WorldBuilderMother.file(tiles = listOf(listOf("sand")), decorations = listOf(decoration("flowers")))
@@ -148,6 +171,14 @@ class TomlWorldFileCodecTest {
     fun `TomlWorldFileCodec should read nothing when a tile of a decoration is not a row and a column`() {
         // When
         val file = codec.decode("version = 2\n\n[battlefield]\ntiles = [[\"sand\"]]\n\n[[decorations]]\ndecorationId = \"flowers\"\ntiles = [[0]]\n")
+        // Then
+        file.shouldBeNull()
+    }
+
+    @Test
+    fun `TomlWorldFileCodec should read nothing when the tile of a tree is not a row and a column`() {
+        // When
+        val file = codec.decode("version = 2\n\n[battlefield]\ntiles = [[\"sand\"]]\n\n[[trees]]\nbuildingId = \"woodland-tree\"\ntiles = [[0]]\n")
         // Then
         file.shouldBeNull()
     }

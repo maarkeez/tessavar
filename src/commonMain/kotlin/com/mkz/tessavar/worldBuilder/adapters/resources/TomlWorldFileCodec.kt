@@ -12,7 +12,7 @@ class TomlWorldFileCodec(
     private val parseBattlefield: ParseBattlefield,
     private val exportBattlefield: ExportBattlefield,
 ) : WorldFileCodec {
-    private val editedTables = setOf("[battlefield]", "[[buildings]]", "[[decorations]]", "[[battleUnits]]", "[[npcs]]", "[[quests]]", "[[quests.tasks]]", "[quests.reward]")
+    private val editedTables = setOf("[battlefield]", "[[buildings]]", "[[trees]]", "[[decorations]]", "[[battleUnits]]", "[[npcs]]", "[[quests]]", "[[quests.tasks]]", "[quests.reward]")
     private val tableHeader = Regex("""^\[\[?\s*[A-Za-z0-9_.\-]+\s*\]\]?\s*(#.*)?$""")
 
     override fun decode(text: String): WorldBuilder.Dto.WorldFileDto? {
@@ -47,12 +47,19 @@ class TomlWorldFileCodec(
             } catch (_: IllegalArgumentException) {
                 return null
             }
+        val trees =
+            try {
+                occupants.trees.flatMap { tree -> tree.tiles.map(::tileOf).map { tile -> WorldBuilder.Dto.TreeDto(buildingId = tree.buildingId, row = tile.row, column = tile.column) } }
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
         return WorldBuilder.Dto.WorldFileDto(
             version = version,
             name = header.name,
             author = header.author,
             tiles = tiles,
             buildings = occupants.buildings.map { building -> WorldBuilder.Dto.BuildingDto(id = building.id, buildingId = building.buildingId, row = building.row, column = building.column) },
+            trees = trees,
             battleUnits =
                 occupants.battleUnits.map { battleUnit ->
                     WorldBuilder.Dto.BattleUnitDto(id = battleUnit.id, unitId = battleUnit.unitId, playerId = battleUnit.playerId, row = battleUnit.row, column = battleUnit.column)
@@ -76,10 +83,17 @@ class TomlWorldFileCodec(
                     "column" to "${building.column}",
                 )
             } +
+                file.trees
+                    .groupBy(WorldBuilder.Dto.TreeDto::buildingId)
+                    .entries
+                    .sortedBy { (buildingId, _) -> buildingId }
+                    .map { (buildingId, trees) ->
+                        table("[[trees]]", "buildingId" to quoted(buildingId), "tiles" to tilesPerRow(trees.map { tree -> WorldBuilder.Dto.TileDto(row = tree.row, column = tree.column) }))
+                    } +
                 file.decorations
                     .filter { decoration -> decoration.tiles.isNotEmpty() }
                     .sortedBy(WorldBuilder.Dto.DecorationDto::decorationId)
-                    .map(::decorationTable) +
+                    .map { decoration -> table("[[decorations]]", "decorationId" to quoted(decoration.decorationId), "tiles" to tilesPerRow(decoration.tiles)) } +
                 file.battleUnits.map { battleUnit ->
                     table(
                         "[[battleUnits]]",
@@ -108,6 +122,7 @@ class TomlWorldFileCodec(
         author = header.author,
         tiles = emptyList(),
         buildings = emptyList(),
+        trees = emptyList(),
         battleUnits = emptyList(),
         npcs = emptyList(),
         decorations = emptyList(),
@@ -152,14 +167,14 @@ class TomlWorldFileCodec(
         return listOf(questTable) + taskTables + table("[quests.reward]", *rewardKeys.toTypedArray())
     }
 
-    private fun decorationTable(decoration: WorldBuilder.Dto.DecorationDto): String {
+    private fun tilesPerRow(tiles: List<WorldBuilder.Dto.TileDto>): String {
         val rows =
-            decoration.tiles
+            tiles
                 .sortedWith(compareBy(WorldBuilder.Dto.TileDto::row, WorldBuilder.Dto.TileDto::column))
                 .groupBy(WorldBuilder.Dto.TileDto::row)
                 .values
                 .joinToString("") { rowTiles -> rowTiles.joinToString(", ", prefix = "    ", postfix = ",\n") { tile -> "[${tile.row}, ${tile.column}]" } }
-        return table("[[decorations]]", "decorationId" to quoted(decoration.decorationId), "tiles" to "[\n$rows]")
+        return "[\n$rows]"
     }
 
     private fun tiles(tiles: List<WorldBuilder.Dto.TileDto>): String = tiles.joinToString(", ", prefix = "[", postfix = "]") { tile -> "[${tile.row}, ${tile.column}]" }
@@ -187,6 +202,7 @@ class TomlWorldFileCodec(
     @Serializable
     data class OccupantSections(
         val buildings: List<BuildingPlacement> = emptyList(),
+        val trees: List<TreesPlacement> = emptyList(),
         val battleUnits: List<BattleUnitPlacement> = emptyList(),
         val npcs: List<NpcPlacement> = emptyList(),
         val decorations: List<DecorationPlacement> = emptyList(),
@@ -260,6 +276,12 @@ class TomlWorldFileCodec(
     @Serializable
     data class DecorationPlacement(
         val decorationId: String,
+        val tiles: List<List<Int>>,
+    )
+
+    @Serializable
+    data class TreesPlacement(
+        val buildingId: String,
         val tiles: List<List<Int>>,
     )
 
