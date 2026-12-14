@@ -201,6 +201,9 @@ data class WorldBuilder private constructor(
         unknownDecorationId(file, catalog)?.let { decorationId -> return rejectImport(Reason.UNKNOWN_DECORATION, decorationId = decorationId) }
         val importedDecorations = Decorations.of(file, catalog)
         importedDecorations.idOutOf(importedTiles)?.let { decorationId -> return rejectImport(Reason.DECORATION_OUT_OF_WORLD, decorationId = decorationId) }
+        file.quests
+            .firstOrNull { quest -> Details.tilesOf(quest).any { position -> isBlocked(position, importedTiles, importedOccupants, isOccupiable) } }
+            ?.let { quest -> return rejectImport(Reason.BLOCKED_QUEST_TILE, questId = quest.id) }
         return edit(
             WorldImported(rows = importedTiles.rows, columns = importedTiles.columns),
             editedTiles = importedTiles,
@@ -357,15 +360,29 @@ data class WorldBuilder private constructor(
         return edit(QuestRemoved(questId = questId), editedDetails = details.copy(quests = details.quests.filterNot { quest -> quest.id == questId }))
     }
 
-    fun editQuest(edited: Dto.QuestDto): WorldBuilder {
+    fun editQuest(
+        edited: Dto.QuestDto,
+        isOccupiable: (terrainId: String) -> Boolean,
+    ): WorldBuilder {
         val quest = details.quests.firstOrNull { quest -> quest.id == edited.id } ?: return this
         if (quest == edited) return this
         if (edited.type == Dto.QuestTypeDto.MAIN && details.quests.any { other -> other.id != edited.id && other.type == Dto.QuestTypeDto.MAIN }) {
             return copy(events = events + QuestRejected(reason = QuestRejected.Reason.MAIN_QUEST_TAKEN))
         }
         val inWorld = edited.copy(startTiles = edited.startTiles.filter(::isInWorld), tasks = edited.tasks.map { task -> task.copy(tiles = task.tiles.filter(::isInWorld)) })
+        val addedTiles = Details.tilesOf(inWorld) - Details.tilesOf(quest)
+        if (addedTiles.any { position -> isBlocked(position, tiles, occupants, isOccupiable) }) {
+            return copy(events = events + QuestRejected(reason = QuestRejected.Reason.BLOCKED_TILE))
+        }
         return edit(QuestEdited(questId = edited.id), editedDetails = details.copy(quests = details.quests.map { other -> if (other.id == edited.id) inWorld else other }))
     }
+
+    private fun isBlocked(
+        position: Pair<Int, Int>,
+        tiles: Tiles,
+        occupants: Occupants,
+        isOccupiable: (terrainId: String) -> Boolean,
+    ): Boolean = !tiles.isOccupiable(position.first, position.second, isOccupiable) || occupants.hasBuildingOn(position)
 
     private fun isInWorld(tile: Dto.TileDto): Boolean = tiles.terrainId(tile.row, tile.column) != null
 
@@ -494,7 +511,8 @@ data class WorldBuilder private constructor(
         terrainId: String? = null,
         occupantId: String? = null,
         decorationId: String? = null,
-    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, occupantId = occupantId, decorationId = decorationId))
+        questId: String? = null,
+    ): WorldBuilder = copy(events = events + WorldImportRejected(reason = reason, terrainId = terrainId, occupantId = occupantId, decorationId = decorationId, questId = questId))
 
     private data class Details(
         val name: String,
@@ -551,6 +569,8 @@ data class WorldBuilder private constructor(
             row: Int,
             column: Int,
         ): Boolean = footprints().none { (_, tiles) -> (row to column) in tiles }
+
+        fun hasBuildingOn(position: Pair<Int, Int>): Boolean = buildings.any { building -> position in building.tiles() }
 
         fun within(
             rows: Int,

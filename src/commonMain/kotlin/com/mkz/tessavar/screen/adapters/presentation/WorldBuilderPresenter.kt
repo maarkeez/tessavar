@@ -99,7 +99,7 @@ class WorldBuilderPresenter(
             eventBus.subscribe<WorldBuilderEvent.QuestAdded> { event -> openQuest(event.questId) },
             eventBus.subscribe<WorldBuilderEvent.QuestRemoved> { openQuests() },
             eventBus.subscribe<WorldBuilderEvent.QuestEdited> { displayForm() },
-            eventBus.subscribe<WorldBuilderEvent.QuestRejected> { infoView.displayError(messages[UiMessage.WORLD_BUILDER_MAIN_QUEST_TAKEN]) },
+            eventBus.subscribe<WorldBuilderEvent.QuestRejected> { event -> infoView.displayError(questRejectedMessage(event)) },
             eventBus.subscribe<WorldBuilderEvent.WorldImported> {
                 displayWorld()
                 infoView.displayInfo(messages[UiMessage.WORLD_BUILDER_WORLD_IMPORTED])
@@ -440,6 +440,12 @@ class WorldBuilderPresenter(
             WorldBuilderEvent.OccupantPlaceRejected.Reason.QUEST_TILE -> messages[UiMessage.WORLD_BUILDER_QUEST_TILE]
         }
 
+    private fun questRejectedMessage(event: WorldBuilderEvent.QuestRejected): String =
+        when (event.reason) {
+            WorldBuilderEvent.QuestRejected.Reason.MAIN_QUEST_TAKEN -> messages[UiMessage.WORLD_BUILDER_MAIN_QUEST_TAKEN]
+            WorldBuilderEvent.QuestRejected.Reason.BLOCKED_TILE -> messages[UiMessage.WORLD_BUILDER_BLOCKED_TILE]
+        }
+
     private fun displayTerrains() {
         val world = worldBuilderApi.searchWorld() ?: return
         val terrains =
@@ -555,6 +561,7 @@ class WorldBuilderPresenter(
             Reason.MISPLACED_OCCUPANT -> messages[UiMessage.WORLD_BUILDER_MISPLACED_OCCUPANT, "occupant" to event.occupantId.orEmpty()]
             Reason.UNKNOWN_DECORATION -> messages[UiMessage.WORLD_BUILDER_UNKNOWN_DECORATION, "decoration" to event.decorationId.orEmpty()]
             Reason.DECORATION_OUT_OF_WORLD -> messages[UiMessage.WORLD_BUILDER_DECORATION_OUT_OF_WORLD, "decoration" to event.decorationId.orEmpty()]
+            Reason.BLOCKED_QUEST_TILE -> messages[UiMessage.WORLD_BUILDER_BLOCKED_QUEST_TILE, "quest" to event.questId.orEmpty()]
         }
 
     override fun tileSelected(

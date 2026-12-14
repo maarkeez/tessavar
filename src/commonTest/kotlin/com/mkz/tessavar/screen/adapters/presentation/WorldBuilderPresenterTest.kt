@@ -902,6 +902,33 @@ class WorldBuilderPresenterTest {
         infoView.errors.last() shouldBe "A quest uses this tile, so it must stay free"
     }
 
+    @Test
+    fun `QuestRejected should display why when the tile picked holds a building`() {
+        // Given
+        givenWorldCreated()
+        selectTab(WorldBuilderHudView.Tab.BUILDINGS)
+        selectTile(row = 3, column = 4)
+        menuView.select("Quests")
+        form().actionSelected(WorldBuilderQuestForms.ADD_MAIN)
+        eventBus.dispatch()
+        form().toggled(WorldBuilderQuestForms.START_TILES)
+        // When
+        selectTile(row = 4, column = 5)
+        // Then
+        infoView.errors.last() shouldBe "The party can't step on this tile"
+        battlefieldView.tileSelections.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Import should display the quest when one of its tiles is blocked`() {
+        // Given
+        givenWorldCreated()
+        // When
+        importFile(WorldFileCodecMother.codec().encode(WorldBuilderMother.file(listOf(listOf("lava")), quests = listOf(WorldBuilderMother.quest(id = "the-keep")))))
+        // Then
+        infoView.errors.shouldContainExactly("The quest the-keep uses a tile the party can't step on")
+    }
+
     private fun decorationTiles(battlefield: BattlefieldTerrain): Map<String, Set<TilePosition>> = battlefield.decorations.associate { decoration -> decoration.id to decoration.tiles }
 
     @Test

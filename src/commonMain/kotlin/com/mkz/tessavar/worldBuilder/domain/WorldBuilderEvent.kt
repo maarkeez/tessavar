@@ -55,6 +55,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
         val terrainId: String? = null,
         val occupantId: String? = null,
         val decorationId: String? = null,
+        val questId: String? = null,
     ) : WorldBuilderEvent {
         enum class Reason {
             NOT_A_WORLD,
@@ -66,6 +67,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
             MISPLACED_OCCUPANT,
             UNKNOWN_DECORATION,
             DECORATION_OUT_OF_WORLD,
+            BLOCKED_QUEST_TILE,
         }
     }
 
@@ -148,6 +150,7 @@ sealed interface WorldBuilderEvent : DomainEvent {
     ) : WorldBuilderEvent {
         enum class Reason {
             MAIN_QUEST_TAKEN,
+            BLOCKED_TILE,
         }
     }
 }

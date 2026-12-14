@@ -789,7 +789,7 @@ class WorldBuilderTest {
         val sideQuest = worldBuilder.toDto().quests.last()
         // When
         val (addEvents, _) = worldBuilder.addQuest(WorldBuilder.Dto.QuestTypeDto.MAIN).pullEvents()
-        val (editEvents, edited) = worldBuilder.editQuest(sideQuest.copy(type = WorldBuilder.Dto.QuestTypeDto.MAIN)).pullEvents()
+        val (editEvents, edited) = worldBuilder.editQuest(sideQuest.copy(type = WorldBuilder.Dto.QuestTypeDto.MAIN), isOccupiable).pullEvents()
         // Then
         addEvents.shouldContainExactly(QuestRejected(reason = QuestRejected.Reason.MAIN_QUEST_TAKEN))
         editEvents.shouldContainExactly(QuestRejected(reason = QuestRejected.Reason.MAIN_QUEST_TAKEN))
@@ -807,7 +807,7 @@ class WorldBuilderTest {
         val quest = worldBuilder.toDto().quests.single()
         val tiles = listOf(WorldBuilder.Dto.TileDto(row = 2, column = 3), WorldBuilder.Dto.TileDto(row = 20, column = 3))
         // When
-        val (events, edited) = worldBuilder.editQuest(quest.copy(name = "The Keep", startTiles = tiles)).pullEvents()
+        val (events, edited) = worldBuilder.editQuest(quest.copy(name = "The Keep", startTiles = tiles), isOccupiable).pullEvents()
         // Then
         edited
             .toDto()
@@ -875,6 +875,47 @@ class WorldBuilderTest {
     }
 
     @Test
+    fun `WorldBuilder should reject the quest edited when a tile it adds holds a building or can not be occupied`() {
+        // Given
+        val worldBuilder =
+            worldWithQuestTiles()
+                .placeBuilding(buildingId = "fortress", row = 2, column = 2, catalog, isOccupiable)
+                .selectTerrain("void")
+                .paint(row = 7, column = 7, isOccupiable)
+                .pullEvents()
+                .second
+        val quest = worldBuilder.toDto().quests.single()
+        val onBuilding = quest.copy(startTiles = quest.startTiles + WorldBuilder.Dto.TileDto(row = 3, column = 3))
+        val onVoid = quest.copy(tasks = listOf(WorldBuilderMother.visitTask(7 to 7)))
+        // When
+        val (buildingEvents, unchanged) = worldBuilder.editQuest(onBuilding, isOccupiable).pullEvents()
+        val (voidEvents, _) = worldBuilder.editQuest(onVoid, isOccupiable).pullEvents()
+        // Then
+        unchanged.toDto().quests shouldBe listOf(quest)
+        buildingEvents.shouldContainExactly(QuestRejected(reason = QuestRejected.Reason.BLOCKED_TILE))
+        voidEvents.shouldContainExactly(QuestRejected(reason = QuestRejected.Reason.BLOCKED_TILE))
+    }
+
+    @Test
+    fun `WorldBuilder should reject the import with the quest when one of its tiles holds a building, can not be occupied or is out of the world`() {
+        // Given
+        val fortress = WorldBuilder.Dto.BuildingDto(id = "fortress-1", buildingId = "fortress", row = 0, column = 0)
+        val tiles = listOf(listOf("sand", "sand", "void"), listOf("sand", "sand", "sand"), listOf("sand", "sand", "sand"))
+
+        fun file(vararg visited: Pair<Int, Int>) =
+            WorldBuilderMother.file(
+                tiles = tiles,
+                buildings = listOf(fortress),
+                quests = listOf(WorldBuilderMother.quest(id = "the-keep", startTiles = listOf(WorldBuilder.Dto.TileDto(row = 2, column = 2)), tasks = listOf(WorldBuilderMother.visitTask(*visited)))),
+            )
+        val files = listOf(file(1 to 1), file(0 to 2), file(3 to 0))
+        // When
+        val events = files.map { file -> newWorld().import(file, currentVersion = World.CURRENT_VERSION, catalog, isKnownTerrain = { true }, isOccupiable).pullEvents().first }
+        // Then
+        events.forEach { importEvents -> importEvents.shouldContainExactly(WorldImportRejected(reason = Reason.BLOCKED_QUEST_TILE, questId = "the-keep")) }
+    }
+
+    @Test
     fun `WorldBuilder should take the quest away, and undo bring it back, when it is removed`() {
         // Given
         val worldBuilder = newWorld().addQuest(WorldBuilder.Dto.QuestTypeDto.SIDE).pullEvents().second
@@ -902,7 +943,7 @@ class WorldBuilderTest {
                 .pullEvents()
                 .second
         val quest = worldBuilder.toDto().quests.single()
-        val withTasks = worldBuilder.editQuest(quest.copy(tasks = listOf(WorldBuilderMother.defeatTask("rat"), WorldBuilderMother.talkTask())))
+        val withTasks = worldBuilder.editQuest(quest.copy(tasks = listOf(WorldBuilderMother.defeatTask("rat"), WorldBuilderMother.talkTask())), isOccupiable)
         // When
         val oneErased = withTasks.erase(row = 1, column = 1, catalog)
         val bothErased = oneErased.erase(row = 2, column = 2, catalog)
@@ -939,8 +980,8 @@ class WorldBuilderTest {
         val (mainQuest, sideQuest) = worldBuilder.toDto().quests
         val withQuests =
             worldBuilder
-                .editQuest(mainQuest.copy(tasks = listOf(WorldBuilderMother.talkTask("alchemist"), WorldBuilderMother.defeatTask())))
-                .editQuest(sideQuest.copy(questGiverNpcId = "alchemist"))
+                .editQuest(mainQuest.copy(tasks = listOf(WorldBuilderMother.talkTask("alchemist"), WorldBuilderMother.defeatTask())), isOccupiable)
+                .editQuest(sideQuest.copy(questGiverNpcId = "alchemist"), isOccupiable)
         // When
         val erased = withQuests.erase(row = 1, column = 1, catalog).toDto()
         // Then

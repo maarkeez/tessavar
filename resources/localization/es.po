@@ -698,6 +698,11 @@ msgctxt "ui.worldBuilder.decorationOutOfWorld"
 msgid "{decoration} lies on a tile out of the world"
 msgstr "{decoration} está en una casilla fuera del mundo"
 
+#. Displayed when a quest of an imported world has a start tile, or a tile to visit, out of the world, on a terrain nothing can stand on, or under a building. {quest}: the id of the quest, as written in the file.
+msgctxt "ui.worldBuilder.blockedQuestTile"
+msgid "The quest {quest} uses a tile the party can't step on"
+msgstr "La misión {quest} usa una casilla que el grupo no puede pisar"
+
 #. Opens the quests of the world.
 msgctxt "ui.worldBuilderMenu.quests"
 msgid "Quests"
@@ -907,6 +912,11 @@ msgstr "Quitar la misión"
 msgctxt "ui.worldBuilder.mainQuestTaken"
 msgid "The world already has a main quest"
 msgstr "El mundo ya tiene una misión principal"
+
+#. Displayed when the tile picked for a quest holds a building or a terrain nothing can stand on.
+msgctxt "ui.worldBuilder.blockedTile"
+msgid "The party can't step on this tile"
+msgstr "El grupo no puede pisar esta casilla"
 
 #. Displayed when Playtest is tapped in a world the game can not play, e.g. "To playtest, add one main quest".
 msgctxt "ui.worldBuilder.toPlaytest"

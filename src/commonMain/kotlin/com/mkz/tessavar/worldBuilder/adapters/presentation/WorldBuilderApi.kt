@@ -57,7 +57,7 @@ class WorldBuilderApi(
     val restockNpc = RestockNpc(worldBuilderRepository, eventBus)
     val addQuest = AddQuest(worldBuilderRepository, eventBus)
     val removeQuest = RemoveQuest(worldBuilderRepository, eventBus)
-    val editQuest = EditQuest(worldBuilderRepository, eventBus)
+    val editQuest = EditQuest(worldBuilderRepository, terrainApi.searchTerrainById, eventBus)
     val importWorld = ImportWorld(worldBuilderRepository, worldFileCodec, catalog, terrainApi.searchTerrainById, eventBus)
     val renameWorld = RenameWorld(worldBuilderRepository, eventBus)
     val undoEdit = UndoEdit(worldBuilderRepository, eventBus)

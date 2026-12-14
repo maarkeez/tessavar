@@ -104,6 +104,9 @@ Lootable item ids: `bee-essence`, `fire-punch-essence`, `hammer`, `health-elixir
 Every tile of a building, a battle unit or an npc is inside the world, of an occupiable terrain, and holds nothing else
 but decorations.
 
+Every tile of a quest, be it a start tile or a tile to visit, is inside the world, of an occupiable terrain, and holds no
+building, so the party can step on it. A battle unit or an npc can stand there when the world starts.
+
 ## `[[quests]]`
 
 One table per quest.
