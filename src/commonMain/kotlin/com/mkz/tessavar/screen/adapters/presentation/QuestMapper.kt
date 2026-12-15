@@ -11,12 +11,14 @@ internal object QuestMapper {
     fun questInfos(
         quests: List<Quest.Dto>,
         messages: Messages,
+        searchItemInfo: (lootableItemId: String) -> ItemInfoView.ItemInfo?,
     ): List<QuestInfo> {
         val isSideQuestPinned = quests.any { quest -> quest.progress.isPinned }
         return quests.map { quest ->
             questInfo(
                 quest,
                 messages,
+                searchItemInfo,
                 isPinned =
                     quest.progress.isPinned || (quest.type == QuestTypeDto.MAIN && quest.progress.status != StatusDto.NOT_STARTED && !isSideQuestPinned),
             )
@@ -26,6 +28,7 @@ internal object QuestMapper {
     private fun questInfo(
         quest: Quest.Dto,
         messages: Messages,
+        searchItemInfo: (lootableItemId: String) -> ItemInfoView.ItemInfo?,
         isPinned: Boolean,
     ): QuestInfo {
         val isCompleted = quest.progress.status == StatusDto.COMPLETED
@@ -56,7 +59,10 @@ internal object QuestMapper {
                     )
                 },
             gold = quest.reward.gold,
-            items = quest.reward.lootableItemIds.map { lootableItemId -> QuestInfo.RewardItem(id = lootableItemId, name = messages.lootableItemName(lootableItemId)) },
+            items =
+                quest.reward.lootableItemIds.map { lootableItemId ->
+                    QuestInfo.RewardItem(id = lootableItemId, name = messages.lootableItemName(lootableItemId), itemInfo = searchItemInfo(lootableItemId))
+                },
             isCompleted = isCompleted,
             isMain = quest.type == QuestTypeDto.MAIN,
             isRepeatable = quest.repeatable,

@@ -376,6 +376,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-quest-detail--repeatable",
                     "screen-quest-detail--completed-repeatable",
                     "screen-quest-detail--large-reward",
+                    "screen-quest-detail--reward-item-tapped",
                     "screen-quest-journal",
                     "screen-quest-journal--two-quests",
                     "screen-quest-journal--six-quests",

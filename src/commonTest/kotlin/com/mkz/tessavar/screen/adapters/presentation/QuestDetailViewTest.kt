@@ -1,8 +1,12 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.hammer
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.teleportEssence
 import com.mkz.tessavar.screen.adapters.presentation.QuestInfoMother.completedQuestInfo
 import com.mkz.tessavar.screen.adapters.presentation.QuestInfoMother.questInfo
 import com.mkz.tessavar.screen.adapters.presentation.QuestInfoMother.task
+import com.mkz.tessavar.shared.adapters.presentation.clickOn
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -10,6 +14,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldEndWith
 import korlibs.korge.tests.ViewsForTesting
@@ -140,6 +145,86 @@ class QuestDetailViewTest : ViewsForTesting() {
             detailView.display(questInfo(gold = 99_999, items = items))
             // Then
             detailView.rewardBottom() shouldBeLessThan QuestDetailView.HEIGHT
+        }
+
+    private suspend fun ViewsForTesting.detailViewWithItems(): QuestDetailView {
+        val detailView = QuestDetailView(loadedResourcesLoader(), MessagesMother.messages())
+        views.stage.addChild(detailView)
+        val items = listOf(hammer, teleportEssence).map { itemInfo -> QuestInfo.RewardItem(itemInfo.lootableItemId, itemInfo.lootableItemId, itemInfo.copy(gold = null)) }
+        detailView.display(questInfo(items = items))
+        return detailView
+    }
+
+    @Test
+    fun `RewardItemClick should display the item info above the reward, in place of the task, and frame the item when an item is tapped`() =
+        sharedViewsTest {
+            // Given
+            val detailView = detailViewWithItems()
+            // When
+            clickRewardItem(detailView, 0)
+            // Then
+            val itemInfo = detailView.displayedItemInfo().shouldNotBeNull()
+            itemInfo.itemName() shouldBe "Hammer"
+            itemInfo.gold().shouldBeNull()
+            detailView.isTaskShown().shouldBeFalse()
+            detailView.framedItems() shouldBe 1
+            detailView.itemInfoBottom() shouldBeLessThan detailView.rewardTop()
+            // When
+            clickRewardItem(detailView, 1)
+            // Then
+            detailView.displayedItemInfo().shouldNotBeNull().itemName() shouldBe "Teleport Essence"
+            detailView.framedItems() shouldBe 1
+        }
+
+    @Test
+    fun `RewardItemClick should close the item info when the item or the card is tapped again`() =
+        sharedViewsTest {
+            // Given
+            val detailView = detailViewWithItems()
+            clickRewardItem(detailView, 0)
+            // When
+            clickRewardItem(detailView, 0)
+            // Then
+            detailView.displayedItemInfo().shouldBeNull()
+            detailView.isTaskShown().shouldBeTrue()
+            detailView.framedItems() shouldBe 0
+            // When
+            clickRewardItem(detailView, 0)
+            clickItemName(detailView.itemInfoView)
+            // Then
+            detailView.displayedItemInfo().shouldBeNull()
+            detailView.framedItems() shouldBe 0
+        }
+
+    @Test
+    fun `TaughtAbilityClick should display the ability info in place of the card, and a tap on it bring the card back`() =
+        sharedViewsTest {
+            // Given
+            val detailView = detailViewWithItems()
+            clickRewardItem(detailView, 1)
+            // When
+            clickTaughtAbility(detailView.itemInfoView)
+            // Then
+            detailView.isDisplayingAbilityInfo().shouldBeTrue()
+            detailView.displayedItemInfo().shouldBeNull()
+            // When
+            clickOn(detailView.abilityInfoView)
+            // Then
+            detailView.isDisplayingAbilityInfo().shouldBeFalse()
+            detailView.displayedItemInfo().shouldNotBeNull()
+        }
+
+    @Test
+    fun `display should close the item info when the quest is displayed again`() =
+        sharedViewsTest {
+            // Given
+            val detailView = detailViewWithItems()
+            clickRewardItem(detailView, 0)
+            // When
+            detailView.hide()
+            detailView.display(questInfo())
+            // Then
+            detailView.displayedItemInfo().shouldBeNull()
         }
 
     @Test

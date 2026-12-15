@@ -168,6 +168,8 @@ open class AbilityInfoView(
 
     private var onTapped: (() -> Unit)? = null
 
+    val infoHeight: Double get() = background.height
+
     init {
         visible = false
         onClick { onTapped?.invoke() }

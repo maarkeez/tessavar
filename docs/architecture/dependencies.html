@@ -207,7 +207,7 @@
 const DATA = {
   "sourceRoot": "../../src/commonMain/kotlin",
   "subdomains": [
-    {"name": "ability", "files": 14, "fanIn": 4, "fanOut": 2, "instability": 0.33, "importsIn": 34, "importsOut": 15},
+    {"name": "ability", "files": 14, "fanIn": 4, "fanOut": 2, "instability": 0.33, "importsIn": 35, "importsOut": 15},
     {"name": "battle", "files": 21, "fanIn": 8, "fanOut": 1, "instability": 0.11, "importsIn": 40, "importsOut": 22},
     {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 73, "importsOut": 177},
     {"name": "battlefield", "files": 45, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 118, "importsOut": 40},
@@ -215,24 +215,24 @@ const DATA = {
     {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 109},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "decoration", "files": 11, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 5, "importsOut": 9},
-    {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 86, "importsOut": 13},
+    {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 87, "importsOut": 13},
     {"name": "inventory", "files": 40, "fanIn": 4, "fanOut": 8, "instability": 0.67, "importsIn": 25, "importsOut": 67},
     {"name": "localization", "files": 14, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 7, "importsOut": 6},
     {"name": "lootDrop", "files": 23, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 8, "importsOut": 32},
     {"name": "lootTable", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 12},
-    {"name": "lootableItem", "files": 12, "fanIn": 6, "fanOut": 2, "instability": 0.25, "importsIn": 38, "importsOut": 14},
+    {"name": "lootableItem", "files": 12, "fanIn": 6, "fanOut": 2, "instability": 0.25, "importsIn": 39, "importsOut": 14},
     {"name": "npc", "files": 19, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 12, "importsOut": 31},
     {"name": "party", "files": 43, "fanIn": 9, "fanOut": 6, "instability": 0.4, "importsIn": 65, "importsOut": 79},
     {"name": "player", "files": 15, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 34, "importsOut": 12},
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 131, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 149, "importsOut": 496},
+    {"name": "screen", "files": 131, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 149, "importsOut": 500},
     {"name": "shared", "files": 16, "fanIn": 27, "fanOut": 0, "instability": 0.0, "importsIn": 727, "importsOut": 0},
     {"name": "storybook", "files": 117, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 173},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 12, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 22, "importsOut": 7},
-    {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 20, "importsOut": 11},
+    {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 21, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 18, "instability": 0.9, "importsIn": 12, "importsOut": 22},
     {"name": "worldBuilder", "files": 34, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 21, "importsOut": 41}
   ],
@@ -1161,7 +1161,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/save/usecases/commands/SaveGame.kt", "layer": "usecases", "name": "shared.domain.EventBus"},
       {"file": "com/mkz/tessavar/save/usecases/commands/SaveGame.kt", "layer": "usecases", "name": "shared.domain.Snapshottable"}
     ]},
-    {"from": "screen", "to": "ability", "weight": 11, "files": 7, "imports": [
+    {"from": "screen", "to": "ability", "weight": 12, "files": 8, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "ability.domain.Ability"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "ability.domain.Ability.Dto.EffectTargetDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "ability.domain.Ability.Dto.TargetingDto"},
@@ -1172,6 +1172,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "ability.adapters.resources.ResourcesAbilityLoader"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/InventoryPresenter.kt", "layer": "adapters", "name": "ability.adapters.presentation.AbilityApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "ability.domain.Ability"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/QuestPresenter.kt", "layer": "adapters", "name": "ability.adapters.presentation.AbilityApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ShopPresenter.kt", "layer": "adapters", "name": "ability.adapters.presentation.AbilityApi"}
     ]},
     {"from": "screen", "to": "battle", "weight": 19, "files": 12, "imports": [
@@ -1265,7 +1266,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "decoration.adapters.presentation.DecorationApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "decoration.adapters.resources.ResourcesDecorationLoader"}
     ]},
-    {"from": "screen", "to": "effect", "weight": 18, "files": 9, "imports": [
+    {"from": "screen", "to": "effect", "weight": 19, "files": 10, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect.Dto.EffectOutcomeDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect.Dto.TimingDto.TimingTypeDto"},
@@ -1283,6 +1284,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect.Dto.EffectOutcomeDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "effect.domain.Effect.Dto.TimingDto.TimingTypeDto"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/QuestPresenter.kt", "layer": "adapters", "name": "effect.adapters.presentation.EffectApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ShopPresenter.kt", "layer": "adapters", "name": "effect.adapters.presentation.EffectApi"}
     ]},
     {"from": "screen", "to": "inventory", "weight": 19, "files": 6, "imports": [
@@ -1323,7 +1325,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "lootTable.adapters.presentation.LootTableApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "lootTable.adapters.resources.ResourcesLootTableLoader"}
     ]},
-    {"from": "screen", "to": "lootableItem", "weight": 12, "files": 5, "imports": [
+    {"from": "screen", "to": "lootableItem", "weight": 13, "files": 6, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/CookingPresenter.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "lootableItem.adapters.resources.ResourcesLootableItemLoader"},
@@ -1334,6 +1336,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "lootableItem.domain.LootableItem"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/QuestPresenter.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ShopPresenter.kt", "layer": "adapters", "name": "lootableItem.adapters.presentation.LootableItemApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ShopPresenter.kt", "layer": "adapters", "name": "lootableItem.domain.LootableItem"}
     ]},
@@ -1666,13 +1669,14 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderScene.kt", "layer": "adapters", "name": "terrain.adapters.presentation.TerrainApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderScene.kt", "layer": "adapters", "name": "terrain.adapters.resources.ResourcesTerrainLoader"}
     ]},
-    {"from": "screen", "to": "unit", "weight": 7, "files": 6, "imports": [
+    {"from": "screen", "to": "unit", "weight": 8, "files": 7, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "unit.domain.Unit"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "unit.adapters.resources.ResourcesUnitLoader"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/InventoryPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "unit.domain.Unit"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/QuestPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ShopPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"}
     ]},
     {"from": "screen", "to": "world", "weight": 9, "files": 5, "imports": [

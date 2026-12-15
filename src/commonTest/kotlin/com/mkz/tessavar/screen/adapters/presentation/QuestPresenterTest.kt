@@ -2,6 +2,9 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.battleUnit.domain.BattleUnitEvent.BattleUnitDefeated
 import com.mkz.tessavar.battleUnit.usecases.services.BattleUnitLoader.Deployment
+import com.mkz.tessavar.effect.domain.EffectMother.healEffect
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
+import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
 import com.mkz.tessavar.npc.domain.Npc
 import com.mkz.tessavar.npc.domain.NpcMother.npc
 import com.mkz.tessavar.party.domain.PartyEvent.ExplorationInterrupted
@@ -17,6 +20,7 @@ import com.mkz.tessavar.quest.domain.QuestEvent.QuestCompleted
 import com.mkz.tessavar.quest.domain.QuestEvent.QuestStarted
 import com.mkz.tessavar.quest.domain.QuestMother.defeat
 import com.mkz.tessavar.quest.domain.QuestMother.mainQuest
+import com.mkz.tessavar.quest.domain.QuestMother.reward
 import com.mkz.tessavar.quest.domain.QuestMother.sideQuest
 import com.mkz.tessavar.quest.domain.QuestMother.talk
 import com.mkz.tessavar.quest.domain.QuestMother.visit
@@ -35,6 +39,8 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.maps.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 
@@ -54,6 +60,8 @@ class QuestPresenterTest {
         npcs: List<Npc.Dto> = emptyList(),
     ) = SubdomainApis(
         terrains = listOf(terrainThatCanBeOccupied(id = "sand").toDto()),
+        effects = listOf(healEffect(id = "heal", healing = 10).toDto()),
+        lootableItems = listOf(consumableLootableItem(id = "health-potion", price = 10, consumable = consumable(effectIds = setOf("heal"))).toDto()),
         units = listOf(unit(id = "knight").toDto(), unit(id = "rat").toDto()),
         players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
         tiles = List(2) { List(2) { "sand" } },
@@ -75,6 +83,10 @@ class QuestPresenterTest {
             questApi,
             partyApi,
             npcApi,
+            lootableItemApi,
+            effectApi,
+            abilityApi,
+            unitApi,
             MessagesMother.messages(),
             timeline,
             eventBus,
@@ -194,6 +206,19 @@ class QuestPresenterTest {
         // Then
         journalView.visible.shouldBeTrue()
         detailView.visible.shouldBeFalse()
+    }
+
+    @Test
+    fun `OpenQuest should tell what an item of the reward does, with no gold, when it is tapped`() {
+        // Given
+        val presenter = apis(mainQuest(id = questId, reward = reward(lootableItemIds = listOf("health-potion")))).startedPresenter()
+        presenter.openQuest()
+        // When
+        detailView.tapRewardItem(0)
+        // Then
+        val itemInfo = detailView.displayedItemInfo().shouldNotBeNull()
+        itemInfo.sentences().shouldContainExactly("Heals 10 HP.")
+        itemInfo.gold().shouldBeNull()
     }
 
     @Test

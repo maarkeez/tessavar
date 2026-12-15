@@ -24,6 +24,9 @@ class QuestMapperTest {
     private val goatWizardQuestId = "defeat-the-goat-wizard"
     private val threeTasks = listOf(talk("elder"), defeat(unitId = "rat", requiredDefeats = 5), visit(1 to 1))
 
+    private val hammerInfo = ItemInfoMother.hammer.copy(gold = null)
+    private val searchItemInfo = { lootableItemId: String -> hammerInfo.takeIf { itemInfo -> itemInfo.lootableItemId == lootableItemId } }
+
     private fun questInfo(
         quest: Quest,
         status: StatusDto = StatusDto.ACTIVE,
@@ -31,7 +34,12 @@ class QuestMapperTest {
         currentTaskDefeats: Int = 0,
     ): QuestInfo {
         val id = quest.toDto().id
-        return QuestMapper.questInfos(listOf(quest.loadProgress(ProgressDto(id, status, currentTaskIndex, currentTaskDefeats, isPinned = false)).toDto()), MessagesMother.messages()).single()
+        return QuestMapper
+            .questInfos(
+                listOf(quest.loadProgress(ProgressDto(id, status, currentTaskIndex, currentTaskDefeats, isPinned = false)).toDto()),
+                MessagesMother.messages(),
+                searchItemInfo,
+            ).single()
     }
 
     @Test
@@ -39,7 +47,7 @@ class QuestMapperTest {
         // Given
         val quest = mainQuest(id = goatWizardQuestId, tasks = listOf(talk("elder"), defeat()))
         // When
-        val spanish = QuestMapper.questInfos(listOf(quest.toDto()), MessagesMother.messages("es")).single()
+        val spanish = QuestMapper.questInfos(listOf(quest.toDto()), MessagesMother.messages("es"), searchItemInfo).single()
         val english = questInfo(quest, status = StatusDto.COMPLETED, currentTaskIndex = 1)
         // Then
         english.name shouldBe "The Goat Wizard's Lair"
@@ -106,8 +114,18 @@ class QuestMapperTest {
         info.gold shouldBe 40
         info.items.shouldContainExactly(
             RewardItem("health-potion", MessagesMother.messages().lootableItemName("health-potion")),
-            RewardItem("hammer", MessagesMother.messages().lootableItemName("hammer")),
+            RewardItem("hammer", MessagesMother.messages().lootableItemName("hammer"), hammerInfo),
         )
+    }
+
+    @Test
+    fun `questInfo should give the item info of each item, with no gold, when the reward has items`() {
+        // Given
+        val quest = mainQuest(reward = reward(lootableItemIds = listOf("hammer")))
+        // When
+        val info = questInfo(quest)
+        // Then
+        info.items.map { item -> item.itemInfo }.shouldContainExactly(hammerInfo)
     }
 
     @Test
@@ -132,7 +150,7 @@ class QuestMapperTest {
     @Test
     fun `QuestInfo should pin the main quest when no other quest is pinned`() {
         // When
-        val infos = QuestMapper.questInfos(listOf(mainQuest().start().toDto(), sideQuest().start().toDto()), MessagesMother.messages())
+        val infos = QuestMapper.questInfos(listOf(mainQuest().start().toDto(), sideQuest().start().toDto()), MessagesMother.messages(), searchItemInfo)
         // Then
         infos.map { info -> info.isPinned }.shouldContainExactly(true, false)
     }
@@ -140,7 +158,7 @@ class QuestMapperTest {
     @Test
     fun `questInfos should not pin the main quest when it has not started`() {
         // When
-        val infos = QuestMapper.questInfos(listOf(mainQuest().toDto(), sideQuest().start().toDto()), MessagesMother.messages())
+        val infos = QuestMapper.questInfos(listOf(mainQuest().toDto(), sideQuest().start().toDto()), MessagesMother.messages(), searchItemInfo)
         // Then
         infos.map { info -> info.isPinned }.shouldContainExactly(false, false)
     }
@@ -158,6 +176,7 @@ class QuestMapperTest {
                         .toDto(),
                 ),
                 MessagesMother.messages(),
+                searchItemInfo,
             )
         // Then
         infos.map { info -> info.isPinned }.shouldContainExactly(false, true)

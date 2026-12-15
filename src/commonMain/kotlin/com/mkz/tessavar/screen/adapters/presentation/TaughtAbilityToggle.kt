@@ -5,7 +5,8 @@ import korlibs.korge.view.View
 internal class TaughtAbilityToggle(
     private val itemInfoView: ItemInfoView,
     private val abilityInfoView: AbilityInfoView,
-    private val coveredViews: List<View>,
+    private val coveredViews: List<View> = emptyList(),
+    private val onOpened: () -> Unit = {},
 ) {
     init {
         itemInfoView.setOnTaughtAbilityTapped(::open)
@@ -16,6 +17,7 @@ internal class TaughtAbilityToggle(
         coveredViews.forEach { view -> view.visible = false }
         itemInfoView.visible = false
         abilityInfoView.display(ability)
+        onOpened()
     }
 
     fun close() {

@@ -6,6 +6,7 @@ import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.image.font.Font
+import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
 import korlibs.korge.view.Text
 import korlibs.korge.view.circle
@@ -23,10 +24,14 @@ internal object QuestViewParts {
     const val CAPTION_SIZE = HudStyle.CAPTION
     const val REWARD_ROW_HEIGHT = 28.0
     const val LINE_SPACING = 3.0
+    const val REWARD_ITEM = "REWARD_ITEM_"
+    const val REWARD_ITEM_FRAME = "REWARD_ITEM_FRAME"
 
     private const val MAXIMUM_SEGMENTS = 10
     private const val SEGMENT_GAP = 2.0
     private const val REWARD_GAP = 5.0
+    private const val REWARD_TAP_HEIGHT = 40.0
+    private const val REWARD_FRAME_THICKNESS = 2.5
     private const val RING_THICKNESS = 2.0
     private const val ELLIPSIS = HudFonts.ELLIPSIS
     private const val PILL_TEXT_SIZE = HudStyle.CAPTION
@@ -197,6 +202,8 @@ internal object QuestViewParts {
         y: Double,
         resourcesLoader: GameSceneResourcesLoader,
         messages: Messages,
+        tappedItemIndex: Int? = null,
+        onItemTapped: ((index: Int) -> Unit)? = null,
     ): Double {
         var cursor = x
         if (quest.gold > 0) {
@@ -206,8 +213,15 @@ internal object QuestViewParts {
             pill.xy(cursor, y + (REWARD_ROW_HEIGHT - pill.pillHeight) / 2)
             cursor += pill.width + REWARD_GAP
         }
-        quest.items.forEach { item ->
-            itemSlot(item, cursor, y, resourcesLoader)
+        quest.items.forEachIndexed { index, item ->
+            itemSlot(item, cursor, y, resourcesLoader, isFramed = index == tappedItemIndex)
+            if (onItemTapped != null) {
+                solidRect(Size(REWARD_ROW_HEIGHT + REWARD_GAP, REWARD_TAP_HEIGHT), Colors.TRANSPARENT) {
+                    name = "$REWARD_ITEM$index"
+                    xy(cursor - REWARD_GAP / 2, y - (REWARD_TAP_HEIGHT - REWARD_ROW_HEIGHT) / 2)
+                    onClick { onItemTapped(index) }
+                }
+            }
             cursor += REWARD_ROW_HEIGHT + REWARD_GAP
         }
         return cursor - x - REWARD_GAP
@@ -251,12 +265,25 @@ internal object QuestViewParts {
         x: Double,
         y: Double,
         resourcesLoader: GameSceneResourcesLoader,
+        isFramed: Boolean,
     ) {
         panel(Size(REWARD_ROW_HEIGHT, REWARD_ROW_HEIGHT), fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS).xy(x, y)
         resourcesLoader.bitmapOrNull("lootableItem/${item.id}.png")?.let { bitmap ->
             image(bitmap) {
                 smoothing = false
                 xy(x + (REWARD_ROW_HEIGHT - bitmap.width) / 2, y + (REWARD_ROW_HEIGHT - bitmap.height) / 2)
+            }
+        }
+        if (isFramed) {
+            roundRect(
+                Size(REWARD_ROW_HEIGHT, REWARD_ROW_HEIGHT),
+                RectCorners(HudStyle.SLOT_RADIUS),
+                fill = Colors.TRANSPARENT,
+                stroke = HudStyle.SELECTION,
+                strokeThickness = REWARD_FRAME_THICKNESS,
+            ) {
+                name = REWARD_ITEM_FRAME
+                xy(x, y)
             }
         }
     }

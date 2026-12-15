@@ -1,5 +1,8 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.adapters.presentation.AbilityApi
+import com.mkz.tessavar.effect.adapters.presentation.EffectApi
+import com.mkz.tessavar.lootableItem.adapters.presentation.LootableItemApi
 import com.mkz.tessavar.npc.adapters.presentation.NpcApi
 import com.mkz.tessavar.npc.domain.NpcEvent.NpcRecruited
 import com.mkz.tessavar.party.adapters.presentation.PartyApi
@@ -20,6 +23,7 @@ import com.mkz.tessavar.screen.adapters.presentation.QuestAnnouncementView.Momen
 import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.shared.domain.Subscription
 import com.mkz.tessavar.shared.domain.subscribe
+import com.mkz.tessavar.unit.adapters.presentation.UnitApi
 
 class QuestPresenter(
     private val questTrackerView: QuestTrackerView,
@@ -32,6 +36,10 @@ class QuestPresenter(
     private val questApi: QuestApi,
     private val partyApi: PartyApi,
     private val npcApi: NpcApi,
+    private val lootableItemApi: LootableItemApi,
+    private val effectApi: EffectApi,
+    private val abilityApi: AbilityApi,
+    private val unitApi: UnitApi,
     private val messages: Messages,
     private val timeline: GameSceneTimeline,
     eventBus: EventBus,
@@ -310,7 +318,19 @@ class QuestPresenter(
         }
     }
 
-    private fun questInfos(): List<QuestInfo> = QuestMapper.questInfos(questApi.searchQuests(), messages)
+    private fun questInfos(): List<QuestInfo> = QuestMapper.questInfos(questApi.searchQuests(), messages, searchItemInfo = ::itemInfo)
+
+    private fun itemInfo(lootableItemId: String): ItemInfoView.ItemInfo? =
+        lootableItemApi.searchLootableItemById(lootableItemId)?.let { lootableItem ->
+            ItemInfoMapper.itemInfo(
+                lootableItem = lootableItem,
+                gold = null,
+                reason = null,
+                searchEffect = { effectId -> effectApi.searchEffectById(effectId) },
+                searchAbility = { abilityId -> abilityApi.searchAbilityById(abilityId) },
+                searchUnit = { unitId -> unitApi.searchUnitById(unitId) },
+            )
+        }
 
     private fun trackedQuest(): QuestInfo? = questInfos().firstOrNull { quest -> quest.isPinned }
 

@@ -26,6 +26,7 @@ data class QuestInfo(
     data class RewardItem(
         val id: String,
         val name: String,
+        val itemInfo: ItemInfoView.ItemInfo? = null,
     )
 
     val currentTask: Task get() = tasks.lastOrNull { task -> !task.isDone } ?: tasks.last()

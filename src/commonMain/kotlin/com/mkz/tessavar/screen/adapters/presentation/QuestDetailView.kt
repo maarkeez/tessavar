@@ -62,6 +62,7 @@ class QuestDetailView(
         private const val REWARD_ROW_Y = 256.0 + DESCRIPTION_GROWTH
         private const val REWARD_CAPTION_Y = 263.0 + DESCRIPTION_GROWTH
         private const val REWARD_SPACING = 8.0
+        private const val ITEM_INFO_BOTTOM = REWARD_ROW_Y - 8.0
     }
 
     internal var captionText: Text? = null
@@ -69,24 +70,64 @@ class QuestDetailView(
     internal var nameView: Container? = null
     internal var descriptionView: Container? = null
     internal var targetTick: Container? = null
+    internal var taskView: Container? = null
     internal var taskText: Text? = null
     internal var countText: Text? = null
     internal var progressBarView: Container? = null
     internal var tasksDoneText: Text? = null
     internal var rewardView: Container? = null
 
+    internal val itemInfoView = ItemInfoView(CONTENT_WIDTH, resourcesLoader, messages)
+    internal val abilityInfoView = AbilityInfoView(CONTENT_WIDTH, resourcesLoader, messages)
+    private val taughtAbilityToggle =
+        TaughtAbilityToggle(itemInfoView, abilityInfoView, onOpened = { abilityInfoView.xy(PADDING, ITEM_INFO_BOTTOM - abilityInfoView.infoHeight) })
+
+    private var displayedQuest: QuestInfo? = null
+    private var tappedItemIndex: Int? = null
+
+    init {
+        itemInfoView.setOnTapped(::closeItemInfo)
+    }
+
     fun display(quest: QuestInfo) {
+        closeItemInfo()
         removeChildren()
         panel(Size(WIDTH, HEIGHT))
         drawLeader(quest)
-        drawTask(quest)
-        drawTasksDone(quest)
+        taskView =
+            container {
+                drawTask(quest)
+                drawTasksDone(quest)
+            }
         drawReward(quest)
+        addChild(itemInfoView)
+        addChild(abilityInfoView)
+        displayedQuest = quest
         visible = true
     }
 
     fun hide() {
+        closeItemInfo()
         visible = false
+    }
+
+    internal fun tapRewardItem(index: Int) {
+        val itemInfo = displayedQuest?.items?.getOrNull(index)?.itemInfo
+        if (itemInfo == null || index == tappedItemIndex) return closeItemInfo()
+        tappedItemIndex = index
+        taughtAbilityToggle.close()
+        itemInfoView.display(itemInfo)
+        itemInfoView.xy(PADDING, ITEM_INFO_BOTTOM - itemInfoView.infoHeight)
+        taskView?.visible = false
+        drawRewardRow()
+    }
+
+    private fun closeItemInfo() {
+        tappedItemIndex = null
+        taughtAbilityToggle.close()
+        itemInfoView.hide()
+        taskView?.visible = true
+        drawRewardRow()
     }
 
     private fun drawLeader(quest: QuestInfo) {
@@ -110,7 +151,7 @@ class QuestDetailView(
         descriptionView = container { wrappedText(quest.description, TEXT_X, descriptionY, TEXT_WIDTH, DESCRIPTION_SIZE, HudStyle.MUTED, maximumLines = descriptionLines, font = HudFonts.BODY) }
     }
 
-    private fun drawTask(quest: QuestInfo) {
+    private fun Container.drawTask(quest: QuestInfo) {
         val task = quest.currentTask
         val bannerY = if (quest.hasTasksDoneDisplayed()) BANNER_Y else BANNER_Y_WITHOUT_TASKS_DONE
         panel(Size(CONTENT_WIDTH, BANNER_HEIGHT), fill = HudStyle.PANEL_RAISED).xy(PADDING, bannerY)
@@ -126,7 +167,7 @@ class QuestDetailView(
         progressBarView = if (isCounted) container { progressBar(TASK_X, bannerY + BAR_OFFSET, BAR_WIDTH, BAR_HEIGHT, task.defeatsCounted, task.requiredDefeats) } else null
     }
 
-    private fun drawTasksDone(quest: QuestInfo) {
+    private fun Container.drawTasksDone(quest: QuestInfo) {
         if (!quest.hasTasksDoneDisplayed()) {
             tasksDoneText = null
             return
@@ -145,7 +186,16 @@ class QuestDetailView(
     private fun drawReward(quest: QuestInfo) {
         val caption = messages[UiMessage.QUEST_DETAIL_REWARD]
         text(caption, font = HudFonts.TITLE, textSize = QuestViewParts.CAPTION_SIZE, color = HudStyle.FAINT) { xy(PADDING, REWARD_CAPTION_Y) }
-        rewardView = container { rewardRow(quest, PADDING + widthOf(caption, QuestViewParts.CAPTION_SIZE) + REWARD_SPACING, REWARD_ROW_Y, resourcesLoader, messages) }
+        rewardView = container()
+        drawRewardRow(quest)
+    }
+
+    private fun drawRewardRow(quest: QuestInfo? = displayedQuest) {
+        val rewardView = rewardView ?: return
+        if (quest == null) return
+        rewardView.removeChildren()
+        val captionWidth = widthOf(messages[UiMessage.QUEST_DETAIL_REWARD], QuestViewParts.CAPTION_SIZE)
+        rewardView.rewardRow(quest, PADDING + captionWidth + REWARD_SPACING, REWARD_ROW_Y, resourcesLoader, messages, tappedItemIndex, onItemTapped = ::tapRewardItem)
     }
 
     private fun QuestInfo.hasTasksDoneDisplayed() = doneTasks.isNotEmpty() && !isCompleted
