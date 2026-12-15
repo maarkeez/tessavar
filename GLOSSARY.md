@@ -601,7 +601,7 @@ An inventory using up some of its stored items and storing others in their place
 _Avoid_: Swap, exchange, trade
 
 **Refusal**:
-Why a party member can not buy, sell or give right now.
+Why a party member can not buy, sell, give or consume right now.
 
 #### Equipment
 
@@ -1226,6 +1226,11 @@ _Avoid_: Dialog, npc dialog
 **Shop**:
 The panel where a party member buys from the stock of the merchant the party talks to, or sells its stored items.
 _Avoid_: Store, market
+
+**Item info**:
+What a lootable item does, shown for the item the player taps in the inventory, the shop or the reward of a quest, or
+for an item found with the inventory full.
+_Avoid_: Item card, item description, item tooltip
 
 **Cooking panel**:
 The panel where a party member cooks a dish from its own ingredients, while the party is at a campfire, listing every
