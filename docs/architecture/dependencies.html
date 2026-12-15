@@ -209,20 +209,20 @@ const DATA = {
   "subdomains": [
     {"name": "ability", "files": 14, "fanIn": 4, "fanOut": 2, "instability": 0.33, "importsIn": 32, "importsOut": 15},
     {"name": "battle", "files": 21, "fanIn": 8, "fanOut": 1, "instability": 0.11, "importsIn": 40, "importsOut": 22},
-    {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 71, "importsOut": 177},
+    {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 72, "importsOut": 177},
     {"name": "battlefield", "files": 45, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 118, "importsOut": 40},
     {"name": "building", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 17},
     {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 109},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "decoration", "files": 11, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 5, "importsOut": 9},
     {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 82, "importsOut": 13},
-    {"name": "inventory", "files": 40, "fanIn": 4, "fanOut": 8, "instability": 0.67, "importsIn": 24, "importsOut": 66},
+    {"name": "inventory", "files": 40, "fanIn": 4, "fanOut": 8, "instability": 0.67, "importsIn": 24, "importsOut": 67},
     {"name": "localization", "files": 14, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 7, "importsOut": 6},
     {"name": "lootDrop", "files": 23, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 8, "importsOut": 32},
     {"name": "lootTable", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 12},
     {"name": "lootableItem", "files": 12, "fanIn": 6, "fanOut": 2, "instability": 0.25, "importsIn": 34, "importsOut": 14},
     {"name": "npc", "files": 19, "fanIn": 3, "fanOut": 4, "instability": 0.57, "importsIn": 12, "importsOut": 31},
-    {"name": "party", "files": 43, "fanIn": 9, "fanOut": 6, "instability": 0.4, "importsIn": 64, "importsOut": 78},
+    {"name": "party", "files": 43, "fanIn": 9, "fanOut": 6, "instability": 0.4, "importsIn": 65, "importsOut": 79},
     {"name": "player", "files": 15, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 34, "importsOut": 12},
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
@@ -792,8 +792,8 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/usecases/commands/SellItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchSellPrice"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/StoreLootedItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/UnequipItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
-      {"file": "com/mkz/tessavar/inventory/usecases/queries/CanConsumeItem.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/queries/SearchBuyRefusal.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
+      {"file": "com/mkz/tessavar/inventory/usecases/queries/SearchConsumeRefusal.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchLootableItemById"},
       {"file": "com/mkz/tessavar/inventory/usecases/queries/SearchSellRefusal.kt", "layer": "usecases", "name": "lootableItem.usecases.queries.SearchSellPrice"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/ConsumptionRule.kt", "layer": "usecases", "name": "lootableItem.domain.LootableItem.Dto.LootTypeDto.ConsumableDto"}
     ]},
@@ -801,7 +801,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/adapters/presentation/InventoryApi.kt", "layer": "adapters", "name": "npc.adapters.presentation.NpcApi"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/TradeRule.kt", "layer": "usecases", "name": "npc.usecases.queries.SearchNpcById"}
     ]},
-    {"from": "inventory", "to": "party", "weight": 11, "files": 10, "imports": [
+    {"from": "inventory", "to": "party", "weight": 12, "files": 10, "imports": [
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnExplorationStarted.kt", "layer": "adapters", "name": "party.domain.PartyEvent.ExplorationStarted"},
       {"file": "com/mkz/tessavar/inventory/adapters/events/OnPartyJoined.kt", "layer": "adapters", "name": "party.domain.PartyEvent.PartyJoined"},
       {"file": "com/mkz/tessavar/inventory/adapters/presentation/InventoryApi.kt", "layer": "adapters", "name": "party.adapters.presentation.PartyApi"},
@@ -809,7 +809,8 @@ const DATA = {
       {"file": "com/mkz/tessavar/inventory/usecases/commands/EquipItem.kt", "layer": "usecases", "name": "party.domain.PartyEvent.RequestApplyMemberEffect"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/EquipItem.kt", "layer": "usecases", "name": "party.domain.PartyEvent.RequestRemoveMemberEquippedEffects"},
       {"file": "com/mkz/tessavar/inventory/usecases/commands/UnequipItem.kt", "layer": "usecases", "name": "party.domain.PartyEvent.RequestRemoveMemberEquippedEffects"},
-      {"file": "com/mkz/tessavar/inventory/usecases/services/ConsumptionRule.kt", "layer": "usecases", "name": "party.usecases.queries.CanMemberLearnAbility"},
+      {"file": "com/mkz/tessavar/inventory/usecases/services/ConsumptionRule.kt", "layer": "usecases", "name": "party.domain.Party.Dto.LearnRefusalDto"},
+      {"file": "com/mkz/tessavar/inventory/usecases/services/ConsumptionRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchMemberLearnRefusal"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/GiveRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/PlayerTurnRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"},
       {"file": "com/mkz/tessavar/inventory/usecases/services/TradeRule.kt", "layer": "usecases", "name": "party.usecases.queries.SearchParty"}
@@ -973,7 +974,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/party/adapters/events/OnBattleStarted.kt", "layer": "adapters", "name": "battle.domain.BattleEvent"},
       {"file": "com/mkz/tessavar/party/usecases/commands/LeaveParty.kt", "layer": "usecases", "name": "battle.domain.BattleEvent"}
     ]},
-    {"from": "party", "to": "battleUnit", "weight": 14, "files": 13, "imports": [
+    {"from": "party", "to": "battleUnit", "weight": 15, "files": 13, "imports": [
       {"file": "com/mkz/tessavar/party/adapters/events/OnBattleUnitDefeated.kt", "layer": "adapters", "name": "battleUnit.domain.BattleUnitEvent"},
       {"file": "com/mkz/tessavar/party/adapters/events/OnBattleUnitMoved.kt", "layer": "adapters", "name": "battleUnit.domain.BattleUnitEvent"},
       {"file": "com/mkz/tessavar/party/adapters/presentation/PartyApi.kt", "layer": "adapters", "name": "battleUnit.adapters.presentation.BattleUnitApi"},
@@ -986,7 +987,8 @@ const DATA = {
       {"file": "com/mkz/tessavar/party/usecases/commands/RemoveMemberEquippedEffects.kt", "layer": "usecases", "name": "battleUnit.domain.BattleUnitEvent.RequestRemoveEquippedEffects"},
       {"file": "com/mkz/tessavar/party/usecases/commands/StartExploration.kt", "layer": "usecases", "name": "battleUnit.usecases.queries.SearchBattleUnitsByPlayerId"},
       {"file": "com/mkz/tessavar/party/usecases/commands/StepParty.kt", "layer": "usecases", "name": "battleUnit.domain.BattleUnitEvent"},
-      {"file": "com/mkz/tessavar/party/usecases/queries/CanMemberLearnAbility.kt", "layer": "usecases", "name": "battleUnit.usecases.queries.CanLearnAbility"},
+      {"file": "com/mkz/tessavar/party/usecases/queries/SearchMemberLearnRefusal.kt", "layer": "usecases", "name": "battleUnit.domain.BattleUnit"},
+      {"file": "com/mkz/tessavar/party/usecases/queries/SearchMemberLearnRefusal.kt", "layer": "usecases", "name": "battleUnit.usecases.queries.SearchLearnRefusal"},
       {"file": "com/mkz/tessavar/party/usecases/services/PartyStepping.kt", "layer": "usecases", "name": "battleUnit.domain.BattleUnitEvent"}
     ]},
     {"from": "party", "to": "battlefield", "weight": 9, "files": 6, "imports": [

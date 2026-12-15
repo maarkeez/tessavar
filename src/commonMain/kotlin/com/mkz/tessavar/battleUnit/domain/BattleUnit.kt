@@ -1,6 +1,7 @@
 package com.mkz.tessavar.battleUnit.domain
 
 import com.mkz.tessavar.ability.domain.Ability
+import com.mkz.tessavar.battleUnit.domain.BattleUnit.Dto.LearnRefusalDto
 import com.mkz.tessavar.battleUnit.domain.BattleUnitError.AbilitiesAboveLimit
 import com.mkz.tessavar.battleUnit.domain.BattleUnitError.AbilityAlreadyKnown
 import com.mkz.tessavar.battleUnit.domain.BattleUnitError.EffectNotFound
@@ -349,7 +350,12 @@ data class BattleUnit private constructor(
 
     fun isSamePlayer(battleUnit: BattleUnit): Boolean = battleUnit.playerId == playerId
 
-    fun canLearnAbility(abilityId: String): Boolean = !knownAbilities.knows(abilityId) && knownAbilities.value.size < maximumAbilities.value
+    fun learnRefusal(abilityId: String): LearnRefusalDto? =
+        when {
+            knownAbilities.knows(abilityId) -> LearnRefusalDto.ABILITY_KNOWN
+            knownAbilities.value.size >= maximumAbilities.value -> LearnRefusalDto.MAXIMUM_ABILITIES
+            else -> null
+        }
 
     fun canCastAbility(ability: Ability.Dto): Boolean =
         remainingActions.canCastAbility() &&
@@ -495,8 +501,11 @@ data class BattleUnit private constructor(
     }
 
     private fun learnAbility(abilityId: String): BattleUnit {
-        if (knownAbilities.knows(abilityId)) throw AbilityAlreadyKnown()
-        if (!canLearnAbility(abilityId)) throw AbilitiesAboveLimit()
+        when (learnRefusal(abilityId)) {
+            LearnRefusalDto.ABILITY_KNOWN -> throw AbilityAlreadyKnown()
+            LearnRefusalDto.MAXIMUM_ABILITIES -> throw AbilitiesAboveLimit()
+            else -> Unit
+        }
         return copy(
             knownAbilities = knownAbilities.learn(abilityId),
             learnedAbilities = learnedAbilities.learn(abilityId),
@@ -1090,6 +1099,12 @@ data class BattleUnit private constructor(
         val ongoingEffects: OngoingEffectsDto,
         val remainingSummonDuration: Int?,
     ) {
+        enum class LearnRefusalDto {
+            NO_BATTLE_UNIT,
+            ABILITY_KNOWN,
+            MAXIMUM_ABILITIES,
+        }
+
         data class RemainingActionsDto(
             val remainingCasts: Int,
             val remainingSteps: Int,

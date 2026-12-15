@@ -46,7 +46,6 @@ import com.mkz.tessavar.battleUnit.usecases.commands.VanishSummons
 import com.mkz.tessavar.battleUnit.usecases.commands.WalkBattleUnitInBattle
 import com.mkz.tessavar.battleUnit.usecases.commands.WalkBattleUnitOutOfBattle
 import com.mkz.tessavar.battleUnit.usecases.queries.CanCastAbility
-import com.mkz.tessavar.battleUnit.usecases.queries.CanLearnAbility
 import com.mkz.tessavar.battleUnit.usecases.queries.CanWalkTo
 import com.mkz.tessavar.battleUnit.usecases.queries.PreviewCastOngoingEffects
 import com.mkz.tessavar.battleUnit.usecases.queries.PreviewCastRemainingHealth
@@ -54,6 +53,7 @@ import com.mkz.tessavar.battleUnit.usecases.queries.SearchAbilityAvailabilities
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitById
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitsByPlayerId
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitsSnapshot
+import com.mkz.tessavar.battleUnit.usecases.queries.SearchLearnRefusal
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanCast
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanWalk
 import com.mkz.tessavar.battleUnit.usecases.services.AdjacencyService
@@ -128,7 +128,7 @@ class BattleUnitApi(
             battleUnitRepository,
             abilityApi.searchAbilityById,
         )
-    val canLearnAbility = CanLearnAbility(battleUnitRepository)
+    val searchLearnRefusal = SearchLearnRefusal(battleUnitRepository)
 
     val castResolution =
         CastResolution(

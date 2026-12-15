@@ -333,7 +333,7 @@ class InventoryPresenter(
                 when (lootableItem.lootType.type) {
                     CONSUMABLE ->
                         add(
-                            primaryAction(messages[UiMessage.ITEM_BUTTONS_CONSUME], isEnabled = inventoryApi.canConsumeItem(battleUnitId, storageSpace.lootableItemId)) {
+                            primaryAction(messages[UiMessage.ITEM_BUTTONS_CONSUME], isEnabled = inventoryApi.searchConsumeRefusal(battleUnitId, storageSpace.lootableItemId) == null) {
                                 inventoryApi.consumeItem(battleUnitId, storageSpace.lootableItemId)
                             },
                         )

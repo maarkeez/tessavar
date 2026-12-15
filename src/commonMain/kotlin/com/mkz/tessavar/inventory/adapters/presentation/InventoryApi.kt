@@ -23,10 +23,10 @@ import com.mkz.tessavar.inventory.usecases.commands.ReplaceStoredItems
 import com.mkz.tessavar.inventory.usecases.commands.SellItem
 import com.mkz.tessavar.inventory.usecases.commands.StoreLootedItem
 import com.mkz.tessavar.inventory.usecases.commands.UnequipItem
-import com.mkz.tessavar.inventory.usecases.queries.CanConsumeItem
 import com.mkz.tessavar.inventory.usecases.queries.CanReplaceStoredItems
 import com.mkz.tessavar.inventory.usecases.queries.CanStoreItem
 import com.mkz.tessavar.inventory.usecases.queries.SearchBuyRefusal
+import com.mkz.tessavar.inventory.usecases.queries.SearchConsumeRefusal
 import com.mkz.tessavar.inventory.usecases.queries.SearchGiveGoldRefusal
 import com.mkz.tessavar.inventory.usecases.queries.SearchGiveItemRefusal
 import com.mkz.tessavar.inventory.usecases.queries.SearchGoldReceivers
@@ -63,7 +63,7 @@ class InventoryApi(
     private val playerTurnRule = PlayerTurnRule(partyApi.searchParty, battleApi.searchBattle)
     private val tradeRule = TradeRule(partyApi.searchParty, npcApi.searchNpcById)
     private val giveRule = GiveRule(partyApi.searchParty)
-    private val consumptionRule = ConsumptionRule(effectApi.searchEffectById, partyApi.canMemberLearnAbility)
+    private val consumptionRule = ConsumptionRule(effectApi.searchEffectById, partyApi.searchMemberLearnRefusal)
 
     val createInventory = CreateInventory(inventoryRepository, unitApi.searchUnitById)
     val storeLootedItem = StoreLootedItem(inventoryRepository, lootableItemApi.searchLootableItemById, eventBus)
@@ -80,7 +80,7 @@ class InventoryApi(
 
     val searchInventoryByBattleUnitId = SearchInventoryByBattleUnitId(inventoryRepository)
     val canStoreItem = CanStoreItem(inventoryRepository)
-    val canConsumeItem = CanConsumeItem(inventoryRepository, lootableItemApi.searchLootableItemById, consumptionRule)
+    val searchConsumeRefusal = SearchConsumeRefusal(inventoryRepository, lootableItemApi.searchLootableItemById, consumptionRule)
     val canReplaceStoredItems = CanReplaceStoredItems(inventoryRepository)
     val searchBuyRefusal = SearchBuyRefusal(inventoryRepository, lootableItemApi.searchLootableItemById, tradeRule)
     val searchSellRefusal = SearchSellRefusal(inventoryRepository, lootableItemApi.searchSellPrice, tradeRule)

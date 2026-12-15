@@ -6,11 +6,11 @@ import com.mkz.tessavar.battle.adapters.storage.InMemoryBattleRepository
 import com.mkz.tessavar.battle.usecases.queries.SearchBattle
 import com.mkz.tessavar.battleUnit.adapters.storage.InMemoryBattleUnitRepository
 import com.mkz.tessavar.battleUnit.usecases.queries.CanCastAbility
-import com.mkz.tessavar.battleUnit.usecases.queries.CanLearnAbility
 import com.mkz.tessavar.battleUnit.usecases.queries.CanWalkTo
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchAbilityAvailabilities
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitById
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitsByPlayerId
+import com.mkz.tessavar.battleUnit.usecases.queries.SearchLearnRefusal
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanCast
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanWalk
 import com.mkz.tessavar.battleUnit.usecases.services.AdjacencyService
@@ -48,7 +48,7 @@ import com.mkz.tessavar.npc.usecases.queries.SearchAdjacentNpc
 import com.mkz.tessavar.npc.usecases.queries.SearchIsMerchant
 import com.mkz.tessavar.npc.usecases.queries.SearchNpcById
 import com.mkz.tessavar.party.adapters.storage.InMemoryPartyRepository
-import com.mkz.tessavar.party.usecases.queries.CanMemberLearnAbility
+import com.mkz.tessavar.party.usecases.queries.SearchMemberLearnRefusal
 import com.mkz.tessavar.party.usecases.queries.SearchParty
 import com.mkz.tessavar.player.adapters.storage.InMemoryPlayerRepository
 import com.mkz.tessavar.player.usecases.queries.SearchHumanPlayer
@@ -118,8 +118,8 @@ class InMemoryQueries(
     val whereCanWalk = WhereCanWalk(battleUnitRepository, searchVacantTiles, canWalkTo)
     val canCastAbility = CanCastAbility(battleUnitRepository, searchAbilityById)
     val searchAbilityAvailabilities = SearchAbilityAvailabilities(battleUnitRepository, searchAbilityById)
-    val canLearnAbility = CanLearnAbility(battleUnitRepository)
-    val canMemberLearnAbility = CanMemberLearnAbility(partyRepository, canLearnAbility)
+    val searchLearnRefusal = SearchLearnRefusal(battleUnitRepository)
+    val searchMemberLearnRefusal = SearchMemberLearnRefusal(partyRepository, searchLearnRefusal)
     val whereCanCast =
         WhereCanCast(
             battleUnitRepository,

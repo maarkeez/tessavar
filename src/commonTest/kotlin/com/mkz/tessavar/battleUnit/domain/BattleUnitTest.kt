@@ -1,6 +1,7 @@
 package com.mkz.tessavar.battleUnit.domain
 
 import com.mkz.tessavar.ability.domain.AbilityMother
+import com.mkz.tessavar.battleUnit.domain.BattleUnit.Dto.LearnRefusalDto
 import com.mkz.tessavar.battlefield.domain.Battlefield
 import com.mkz.tessavar.battlefield.domain.BattlefieldEvent
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.position
@@ -12,6 +13,7 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.maps.shouldContain
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeTypeOf
 import kotlin.test.Test
@@ -286,33 +288,33 @@ class BattleUnitTest {
     }
 
     @Test
-    fun `CanLearnAbility should be true when the battle unit does not know the ability and knows fewer than its maximum`() {
+    fun `LearnRefusal should be null when the battle unit does not know the ability and knows fewer than its maximum`() {
         // Given
         val battleUnit = BattleUnitMother.battleUnit(unit = UnitMother.unit(startingAbilities = List(2) { index -> "ability-$index" }).toDto(), maximumAbilities = 3)
         // When
-        val result = battleUnit.canLearnAbility(abilityId = "teleport")
+        val result = battleUnit.learnRefusal(abilityId = "teleport")
         // Then
-        result.shouldBeTrue()
+        result.shouldBeNull()
     }
 
     @Test
-    fun `CanLearnAbility should be false when the battle unit already knows the ability`() {
+    fun `LearnRefusal should be the ability known when the battle unit already knows the ability, even at its maximum`() {
         // Given
-        val battleUnit = BattleUnitMother.battleUnit(unit = UnitMother.unit(startingAbilities = listOf("sword", "teleport")).toDto())
+        val battleUnit = BattleUnitMother.battleUnit(unit = UnitMother.unit(startingAbilities = listOf("sword", "teleport")).toDto(), maximumAbilities = 2)
         // When
-        val result = battleUnit.canLearnAbility(abilityId = "teleport")
+        val result = battleUnit.learnRefusal(abilityId = "teleport")
         // Then
-        result.shouldBeFalse()
+        result shouldBe LearnRefusalDto.ABILITY_KNOWN
     }
 
     @Test
-    fun `CanLearnAbility should be false when the battle unit already knows its maximum abilities`() {
+    fun `LearnRefusal should be the maximum abilities when the battle unit knows its maximum`() {
         // Given
         val battleUnit = BattleUnitMother.battleUnit(unit = UnitMother.unit(startingAbilities = List(3) { index -> "ability-$index" }).toDto(), maximumAbilities = 3)
         // When
-        val result = battleUnit.canLearnAbility(abilityId = "teleport")
+        val result = battleUnit.learnRefusal(abilityId = "teleport")
         // Then
-        result.shouldBeFalse()
+        result shouldBe LearnRefusalDto.MAXIMUM_ABILITIES
     }
 
     @Test
@@ -1622,7 +1624,7 @@ class BattleUnitTest {
                 .triggerImmediateEffect(EffectMother.learnAbilityEffect(abilityId = "fireball").toDto(), currentRow = 2, currentColumn = 3)
                 .pullEvents()
                 .second
-        withFireball.canLearnAbility(abilityId = "heal").shouldBeFalse()
+        withFireball.learnRefusal(abilityId = "heal") shouldBe LearnRefusalDto.MAXIMUM_ABILITIES
     }
 
     @Test

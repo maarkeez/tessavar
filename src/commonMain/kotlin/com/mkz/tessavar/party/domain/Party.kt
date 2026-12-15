@@ -344,6 +344,12 @@ data class Party private constructor(
         val isReadingQuest: Boolean,
         val isOver: Boolean,
     ) {
+        enum class LearnRefusalDto {
+            NOT_A_PARTY_MEMBER,
+            ABILITY_KNOWN,
+            MAXIMUM_ABILITIES,
+        }
+
         enum class DirectionDto(
             val rowOffset: Int,
             val columnOffset: Int,

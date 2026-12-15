@@ -37,7 +37,7 @@ import com.mkz.tessavar.party.usecases.commands.ResumeExploration
 import com.mkz.tessavar.party.usecases.commands.StartExploration
 import com.mkz.tessavar.party.usecases.commands.StartTalk
 import com.mkz.tessavar.party.usecases.commands.StepParty
-import com.mkz.tessavar.party.usecases.queries.CanMemberLearnAbility
+import com.mkz.tessavar.party.usecases.queries.SearchMemberLearnRefusal
 import com.mkz.tessavar.party.usecases.queries.SearchParty
 import com.mkz.tessavar.party.usecases.queries.SearchPartySnapshot
 import com.mkz.tessavar.party.usecases.services.PartyStepping
@@ -81,7 +81,7 @@ class PartyApi(
     val removeMemberEquippedEffects = RemoveMemberEquippedEffects(partyRepository, eventBus)
 
     val searchParty = SearchParty(partyRepository)
-    val canMemberLearnAbility = CanMemberLearnAbility(partyRepository, battleUnitApi.canLearnAbility)
+    val searchMemberLearnRefusal = SearchMemberLearnRefusal(partyRepository, battleUnitApi.searchLearnRefusal)
 
     private val onRequestStartExploration = OnRequestStartExploration(startExploration, eventBus)
     private val onTileOccupied = OnTileOccupied(resolvePartyStep, eventBus)

@@ -5,7 +5,7 @@ import com.mkz.tessavar.battle.domain.BattleMother.battle
 import com.mkz.tessavar.battle.usecases.queries.SearchBattle
 import com.mkz.tessavar.battleUnit.adapters.storage.InMemoryBattleUnitRepository
 import com.mkz.tessavar.battleUnit.domain.BattleUnitMother.battleUnit
-import com.mkz.tessavar.battleUnit.usecases.queries.CanLearnAbility
+import com.mkz.tessavar.battleUnit.usecases.queries.SearchLearnRefusal
 import com.mkz.tessavar.effect.adapters.storage.InMemoryEffectRepository
 import com.mkz.tessavar.effect.domain.EffectMother.learnAbilityEffect
 import com.mkz.tessavar.effect.usecases.queries.SearchEffectById
@@ -28,7 +28,7 @@ import com.mkz.tessavar.lootableItem.usecases.queries.SearchLootableItemById
 import com.mkz.tessavar.party.adapters.storage.InMemoryPartyRepository
 import com.mkz.tessavar.party.domain.PartyEvent.RequestApplyMemberEffect
 import com.mkz.tessavar.party.domain.PartyMother.party
-import com.mkz.tessavar.party.usecases.queries.CanMemberLearnAbility
+import com.mkz.tessavar.party.usecases.queries.SearchMemberLearnRefusal
 import com.mkz.tessavar.party.usecases.queries.SearchParty
 import com.mkz.tessavar.shared.domain.FakeEventBus
 import com.mkz.tessavar.shared.domain.shouldHavePublishedEvents
@@ -53,7 +53,7 @@ class ConsumeItemTest {
             inventoryRepository,
             SearchLootableItemById(lootableItemRepository),
             PlayerTurnRule(SearchParty(partyRepository), SearchBattle(battleRepository)),
-            ConsumptionRule(SearchEffectById(effectRepository), CanMemberLearnAbility(partyRepository, CanLearnAbility(battleUnitRepository))),
+            ConsumptionRule(SearchEffectById(effectRepository), SearchMemberLearnRefusal(partyRepository, SearchLearnRefusal(battleUnitRepository))),
             eventBus,
         )
 

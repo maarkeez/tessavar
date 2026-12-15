@@ -380,6 +380,14 @@ data class Inventory private constructor(
             GOLD_FULL,
         }
 
+        enum class ConsumeRefusalDto {
+            NOT_CONSUMABLE,
+            NOT_A_PARTY_MEMBER,
+            ABILITY_KNOWN,
+            MAXIMUM_ABILITIES,
+            NOT_STORED,
+        }
+
         enum class GiveItemRefusalDto {
             NOT_EXPLORING,
             NOT_STORED,
