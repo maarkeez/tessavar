@@ -1,6 +1,6 @@
 # Plan: Item info, a card that tells what an item does
 
-> **Status:** to do.
+> **Status:** M1 built on `main`, the screenshots of M1 still to be approved.
 >
 > **Summary:** Today, tapping an item in the inventory or the shop only tells its name and its gold. E.g.: the Health
 > Potion and the Health Elixir share the same picture, and nothing says that one heals 10 HP and the other 30. Consume is
@@ -47,11 +47,11 @@ What the card tells, in the inventory of a Mage who already knows Fire Punch:
 
 Each milestone is a few commits straight on `main`, green on CI.
 
-| #  | Milestone    | Done when                                                                                                                              | Status | Done in |
-|----|--------------|----------------------------------------------------------------------------------------------------------------------------------------|--------|---------|
-| M1 | Inventory    | Tapping an item in the inventory, or finding one with the inventory full, shows its card, with the reason an ability can't be learned. | ⬜      |         |
-| M2 | Shop         | Tapping an item in the shop shows its card, with its price or its sell price.                                                          | ⬜      |         |
-| M3 | Quest reward | Tapping an item of the reward in the quest detail shows its card.                                                                      | ⬜      |         |
+| #  | Milestone    | Done when                                                                                                                              | Status | Done in  |
+|----|--------------|----------------------------------------------------------------------------------------------------------------------------------------|--------|----------|
+| M1 | Inventory    | Tapping an item in the inventory, or finding one with the inventory full, shows its card, with the reason an ability can't be learned. | ✅      | 9b129507 |
+| M2 | Shop         | Tapping an item in the shop shows its card, with its price or its sell price.                                                          | ⬜      |          |
+| M3 | Quest reward | Tapping an item of the reward in the quest detail shows its card.                                                                      | ⬜      |          |
 
 ### M1 commits
 
@@ -228,3 +228,14 @@ and `ui.effectInfo.increaseMaximumMana`) are reused.
 - A new item whose effect has no sentence fails `ItemInfoResourcesTest`, so it needs its sentence first.
 - The prototype on the local branch `prototype/item-info` is the reference for the look. It isn't merged, its types are
   next to the names, and its sentences for the essences are made up.
+
+## Changes while building
+
+- The row of the taught ability is 40 px high instead of 36, as the text of its targeting touched its bottom edge. The
+  banner is 22 px high instead of 24, and the spacing between them 4 px, so the tallest card is still 130 px.
+- The split of a sentence in words, with its numbers in `HudStyle.SELECTION`, and the text of a targeting are now shared
+  by the item info, the ability info and the effect info (`SentenceWords.kt`, `Messages.targeting`), instead of a third
+  copy of each.
+- `ItemInfoMapper.reason` maps the refusal to the reason, so the inventory and the shop tell it the same way.
+- `ui.itemInfo.maximumAbilitiesKnown` also has its singular, "{name} already knows {count} ability.", as the catalogs need
+  both forms.
