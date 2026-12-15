@@ -1,8 +1,14 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_TILE
+import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
+import com.mkz.tessavar.ability.domain.AbilityMother.ability
+import com.mkz.tessavar.ability.domain.AbilityMother.abilityEffect
 import com.mkz.tessavar.battleUnit.usecases.services.BattleUnitLoader.Deployment
 import com.mkz.tessavar.effect.domain.EffectMother.healEffect
 import com.mkz.tessavar.effect.domain.EffectMother.increaseMaximumHealthEffect
+import com.mkz.tessavar.effect.domain.EffectMother.learnAbilityEffect
+import com.mkz.tessavar.effect.domain.EffectMother.teleportEffect
 import com.mkz.tessavar.lootableItem.domain.LootableItem.Dto.LootTypeDto.EquippableDto.EquipmentZoneDto.WEAPON
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumable
 import com.mkz.tessavar.lootableItem.domain.LootableItemMother.consumableLootableItem
@@ -24,21 +30,42 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 
 class ShopPresenterTest {
-    private val merchant = npc(id = "merchant", row = 0, column = 1, stock = listOf("health-potion", "hammer")).toDto()
+    private val merchant = npc(id = "merchant", row = 0, column = 1, stock = listOf("health-potion", "hammer", "teleport-essence")).toDto()
     private val apis =
         SubdomainApis(
             terrains = listOf(terrainThatCanBeOccupied(id = "sand").toDto()),
-            effects = listOf(healEffect(id = "cure").toDto(), increaseMaximumHealthEffect(id = "sturdy").toDto()),
+            effects =
+                listOf(
+                    healEffect(id = "cure").toDto(),
+                    increaseMaximumHealthEffect(id = "sturdy").toDto(),
+                    teleportEffect(id = "teleport").toDto(),
+                    learnAbilityEffect(id = "learn-teleport", abilityId = "teleport").toDto(),
+                ),
+            abilities =
+                listOf(
+                    ability(
+                        id = "teleport",
+                        abilityEffects = listOf(abilityEffect(effectId = "teleport", target = TARGETED_TILE)),
+                        targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
+                        range = 4,
+                    ).toDto(),
+                ),
             lootableItems =
                 listOf(
                     consumableLootableItem(id = "health-potion", price = 10, consumable = consumable(effectIds = setOf("cure"))).toDto(),
                     equippableLootableItem(id = "hammer", price = 50, equippable = equippable(effectIds = setOf("sturdy"), equipmentZone = WEAPON)).toDto(),
+                    consumableLootableItem(id = "teleport-essence", price = 10, consumable = consumable(effectIds = setOf("learn-teleport"))).toDto(),
                 ),
-            units = listOf(unit(id = "hero", startingGold = 20).toDto(), unit(id = "viking-warrior", startingGold = 100).toDto()),
+            units =
+                listOf(
+                    unit(id = "hero", startingGold = 20, startingAbilities = listOf("teleport")).toDto(),
+                    unit(id = "viking-warrior", startingGold = 100, startingAbilities = emptyList()).toDto(),
+                ),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
             tiles = List(3) { List(3) { "sand" } },
             deployments =
@@ -63,6 +90,9 @@ class ShopPresenterTest {
             apis.lootableItemApi,
             apis.battleUnitApi,
             apis.battlefieldApi,
+            apis.effectApi,
+            apis.abilityApi,
+            apis.unitApi,
             MessagesMother.messages(),
             timeline,
             eventBus,
@@ -114,7 +144,7 @@ class ShopPresenterTest {
         shopView.visible.shouldBeTrue()
         shopView.buyerText() shouldBe "Mage · 20 G · Inventory 0/12"
         shopView.arrowsEnabled() shouldBe (false to true)
-        shopView.footerText() shouldBe "Tap an item to buy"
+        shopView.hint() shouldBe "Tap an item to buy"
         action().shouldBeNull()
         battlefieldView.tilesNotDimmed.last() shouldBe setOf(knightTile, merchantTile)
         battlefieldView.scrolledToTiles.last() shouldBe knightTile
@@ -128,9 +158,46 @@ class ShopPresenterTest {
         presenter.shopStorageSpaceSelected(1)
         // Then
         shopView.selectedStorageSpaceIndexes().shouldContainExactly(1)
-        shopView.footerText() shouldBe "Hammer"
-        shopView.footerPrice() shouldBe "50 G"
+        shopView.itemInfo().shouldNotBeNull().itemName() shouldBe "Hammer"
+        shopView.itemInfo().shouldNotBeNull().gold() shouldBe "50 G"
         action() shouldBe ("Not enough gold" to false)
+    }
+
+    @Test
+    fun `ShopStorageSpaceSelected should display the item info with its price when buying, and its sell price when selling`() {
+        // Given
+        reopenToSellTheVikingsHammer()
+        // When
+        presenter.shopStorageSpaceSelected(0)
+        // Then
+        shopView.itemInfo().shouldNotBeNull().gold() shouldBe "25 G"
+        // When
+        presenter.close()
+        timeline.play { presenter.open(merchant, Mode.BUY) }
+        presenter.shopStorageSpaceSelected(1)
+        // Then
+        shopView.itemInfo().shouldNotBeNull().gold() shouldBe "50 G"
+        shopView.itemInfo().shouldNotBeNull().type() shouldBe "Weapon"
+    }
+
+    @Test
+    fun `ShopStorageSpaceSelected should display why the buyer can not learn the ability, with Buy enabled`() {
+        // Given
+        openTheShop()
+        // When
+        presenter.shopStorageSpaceSelected(2)
+        // Then
+        shopView.itemInfo().shouldNotBeNull().reason() shouldBe "Mage already knows Teleport."
+        action() shouldBe ("Buy" to true)
+        // When
+        presenter.shopBuyerStepped(1)
+        presenter.shopStorageSpaceSelected(2)
+        // Then
+        shopView
+            .itemInfo()
+            .shouldNotBeNull()
+            .reason()
+            .shouldBeNull()
     }
 
     @Test
@@ -154,7 +221,7 @@ class ShopPresenterTest {
         presenter.shopStorageSpaceSelected(5)
         // Then
         shopView.selectedStorageSpaceIndexes().shouldBeEmpty()
-        shopView.footerText() shouldBe "Tap an item to buy"
+        shopView.hint() shouldBe "Tap an item to buy"
         action().shouldBeNull()
     }
 
@@ -167,7 +234,7 @@ class ShopPresenterTest {
         presenter.shopStorageSpaceSelected(0)
         // Then
         shopView.selectedStorageSpaceIndexes().shouldBeEmpty()
-        shopView.footerText() shouldBe "Tap an item to buy"
+        shopView.hint() shouldBe "Tap an item to buy"
         // When
         presenter.shopStorageSpaceSelected(0)
         // Then
@@ -222,7 +289,7 @@ class ShopPresenterTest {
         // Then
         shopView.buyerText() shouldBe "Viking · 0 G · Inventory 2/12"
         action() shouldBe ("Not enough gold" to false)
-        shopView.dimmedStorageSpaceIndexes().shouldContainExactly(0, 1)
+        shopView.dimmedStorageSpaceIndexes().shouldContainExactly(0, 1, 2)
     }
 
     @Test
@@ -242,11 +309,11 @@ class ShopPresenterTest {
         reopenToSellTheVikingsHammer()
         // Then
         shopView.selectedStorageSpaceIndexes().shouldBeEmpty()
-        shopView.footerText() shouldBe "Tap an item to sell"
+        shopView.hint() shouldBe "Tap an item to sell"
         // When
         presenter.shopStorageSpaceSelected(0)
         // Then
-        shopView.footerText() shouldBe "Hammer"
+        shopView.itemInfo().shouldNotBeNull().itemName() shouldBe "Hammer"
     }
 
     @Test
@@ -254,7 +321,7 @@ class ShopPresenterTest {
         // When
         openTheShop(Mode.SELL)
         // Then
-        shopView.footerText() shouldBe "Nothing to sell"
+        shopView.hint() shouldBe "Nothing to sell"
     }
 
     @Test
@@ -263,14 +330,14 @@ class ShopPresenterTest {
         reopenToSellTheVikingsHammer()
         presenter.shopStorageSpaceSelected(0)
         // Then
-        shopView.footerPrice() shouldBe "25 G"
+        shopView.itemInfo().shouldNotBeNull().gold() shouldBe "25 G"
         action() shouldBe ("Sell" to true)
         // When
         trade()
         // Then
         shopView.buyerText() shouldBe "Viking · 75 G · Inventory 0/12"
         shopView.selectedStorageSpaceIndexes().shouldBeEmpty()
-        shopView.footerText() shouldBe "Nothing to sell"
+        shopView.hint() shouldBe "Nothing to sell"
     }
 
     @Test

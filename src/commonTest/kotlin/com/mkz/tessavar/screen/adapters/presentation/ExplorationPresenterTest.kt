@@ -88,6 +88,9 @@ class ExplorationPresenterTest {
             apis.lootableItemApi,
             apis.battleUnitApi,
             apis.battlefieldApi,
+            apis.effectApi,
+            apis.abilityApi,
+            apis.unitApi,
             MessagesMother.messages(),
             timeline,
             eventBus,
@@ -416,6 +419,9 @@ class ExplorationPresenterTest {
                 apis.lootableItemApi,
                 apis.battleUnitApi,
                 apis.battlefieldApi,
+                apis.effectApi,
+                apis.abilityApi,
+                apis.unitApi,
                 MessagesMother.messages(),
                 timeline,
                 apis.eventBus,
@@ -838,7 +844,7 @@ class ExplorationPresenterTest {
         // Then
         shopPresenter.isOpen.shouldBeTrue()
         shopView.visible.shouldBeTrue()
-        shopView.footerText() shouldBe "Tap an item to buy"
+        shopView.hint() shouldBe "Tap an item to buy"
         talkView.visible.shouldBeFalse()
         virtualPadView.visible.shouldBeFalse()
         callToActionView.visible.shouldBeTrue()
@@ -857,7 +863,7 @@ class ExplorationPresenterTest {
         eventBus.dispatch()
         // Then
         shopView.visible.shouldBeTrue()
-        shopView.footerText() shouldBe "Nothing to sell"
+        shopView.hint() shouldBe "Nothing to sell"
     }
 
     @Test
@@ -937,7 +943,7 @@ class ExplorationPresenterTest {
         eventBus.dispatch()
         // Then
         shopPresenter.isOpen.shouldBeTrue()
-        shopView.footerText() shouldBe "Nothing to sell"
+        shopView.hint() shouldBe "Nothing to sell"
         talkView.visible.shouldBeFalse()
     }
 

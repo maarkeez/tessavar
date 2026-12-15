@@ -31,21 +31,29 @@ fun ShopView.arrowsEnabled(): Pair<Boolean, Boolean> = previousBuyerButton.enabl
 
 fun ShopView.arrowsFaded(): Pair<Boolean, Boolean> = previousBuyerButton.isFaded() to nextBuyerButton.isFaded()
 
-fun ShopView.footerText(): String = itemNameText.text
+fun ShopView.hint(): String? = hintText.text.takeIf { hintText.visible }
 
-fun ShopView.footerPrice(): String = itemPriceText.text
+fun ShopView.itemInfo(): ItemInfoView? = itemInfoView.takeIf { it.visible }
 
-fun ShopView.footerBottom(): Double = itemNameText.y + itemNameText.height
+fun ShopView.isDisplayingAbilityInfo(): Boolean = abilityInfoView.visible
+
+fun ShopView.areStorageSpacesVisible(): Boolean = storageSpaceViews.all { storageSpaceView -> storageSpaceView.visible }
+
+fun ShopView.itemInfoSides(): Pair<Double, Double> = itemInfoView.y to itemInfoView.y + itemInfoView.infoHeight
 
 fun ShopView.isLaidOut(): Boolean {
     val header = buyerText.getGlobalBounds()
     val storageSpaces = storageSpaceViews.first().getGlobalBounds()
-    val footer = itemNameText.getGlobalBounds()
+    val footer = hintText.getGlobalBounds()
     return header.bottom <= storageSpaces.top &&
         storageSpaceViews.last().getGlobalBounds().bottom <= footer.top &&
         previousBuyerButton.getGlobalBounds().right <= header.left &&
         nextBuyerButton.getGlobalBounds().left >= header.right
 }
+
+suspend fun ViewsForTesting.clickTaughtAbility(shopView: ShopView) = clickTaughtAbility(shopView.itemInfoView)
+
+suspend fun ViewsForTesting.clickAbilityInfo(shopView: ShopView) = clickOn(shopView.abilityInfoView)
 
 suspend fun ViewsForTesting.clickStorageSpace(
     shopView: ShopView,

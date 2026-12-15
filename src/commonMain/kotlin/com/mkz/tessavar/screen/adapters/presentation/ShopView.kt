@@ -38,9 +38,9 @@ open class ShopView(
         private const val ARROW_WIDTH = 40.0
         private const val HEIGHT = 300.0
 
-        private const val GAP = 29.0
-        private const val STORAGE_SPACES_Y = GAP + BAR_HEIGHT + GAP
-        private const val ITEM_Y = STORAGE_SPACES_Y + 2 * STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING + GAP
+        private const val GAP = 10.0
+        private const val STORAGE_SPACES_Y = BAR_HEIGHT + GAP
+        private const val ITEM_INFO_Y = STORAGE_SPACES_Y + 2 * STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING + GAP
 
         const val SWIPE_THRESHOLD = 40.0
     }
@@ -73,34 +73,30 @@ open class ShopView(
     internal lateinit var nextBuyerButton: GameButton
     internal lateinit var buyerText: UIText
     internal val storageSpaceViews: List<StorageSpaceView> = List(STORAGE_SPACES) { StorageSpaceView(Size(STORAGE_SPACE_SIZE, STORAGE_SPACE_SIZE), resourcesLoader) }
-    internal lateinit var itemNameText: UIText
-    internal lateinit var itemPriceText: UIText
+    internal val hintText: UIText
+    internal val itemInfoView = ItemInfoView(WIDTH, resourcesLoader, messages)
+    internal val abilityInfoView = AbilityInfoView(WIDTH, resourcesLoader, messages)
+    private val taughtAbilityToggle = TaughtAbilityToggle(itemInfoView, abilityInfoView, coveredViews = storageSpaceViews)
 
     init {
         solidRect(Size(SCREEN_WIDTH, HEIGHT), Colors.TRANSPARENT)
-        addChild(header().position(LEFT, GAP))
+        addChild(header().position(LEFT, 0.0))
         storageSpaceViews.chunked(STORAGE_SPACES_PER_ROW).forEachIndexed { rowIndex, rowStorageSpaces ->
             rowStorageSpaces.forEachIndexed { columnIndex, storageSpaceView ->
                 addChild(storageSpaceView)
                 storageSpaceView.position(LEFT + columnIndex * (STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING), STORAGE_SPACES_Y + rowIndex * (STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING))
             }
         }
-        itemNameText =
+        hintText =
             uiText("", size = Size(WIDTH, BAR_HEIGHT)) {
                 styles.textColor = HudStyle.TEXT
                 styles.textFont = HudFonts.TITLE
                 styles.textSize = HudStyle.BODY
                 styles.textAlignment = TextAlignment.MIDDLE_LEFT
-                position(LEFT, ITEM_Y)
+                position(LEFT, ITEM_INFO_Y)
             }
-        itemPriceText =
-            uiText("", size = Size(WIDTH, BAR_HEIGHT)) {
-                styles.textColor = HudStyle.TEXT
-                styles.textFont = HudFonts.TITLE
-                styles.textSize = HudStyle.BODY
-                styles.textAlignment = TextAlignment.MIDDLE_RIGHT
-                position(LEFT, ITEM_Y)
-            }
+        addChild(itemInfoView.position(LEFT, ITEM_INFO_Y))
+        addChild(abilityInfoView.position(LEFT, STORAGE_SPACES_Y))
         storageSpaceViews.forEachIndexed { index, storageSpaceView -> storageSpaceView.setOnSelected { delegate?.shopStorageSpaceSelected(index) } }
         onSwipe(threshold = SWIPE_THRESHOLD) { swipe ->
             when (swipe.direction) {
@@ -144,17 +140,19 @@ open class ShopView(
     }
 
     open fun displayHint(hint: String) {
-        itemNameText.text = hint
-        itemPriceText.text = ""
+        taughtAbilityToggle.close()
+        itemInfoView.hide()
+        hintText.text = hint
+        hintText.visible = true
     }
 
-    open fun displayItem(
-        itemName: String,
-        itemPrice: Int,
-    ) {
-        itemNameText.text = itemName
-        itemPriceText.text = messages.gold(itemPrice)
+    open fun displayItem(itemInfo: ItemInfoView.ItemInfo) {
+        taughtAbilityToggle.close()
+        hintText.visible = false
+        itemInfoView.display(itemInfo)
     }
+
+    internal fun openAbilityInfo(ability: AbilityInfoView.AbilityInfo) = taughtAbilityToggle.open(ability)
 
     private fun header(): UIContainer =
         UIContainer(Size(WIDTH, BAR_HEIGHT)).apply {

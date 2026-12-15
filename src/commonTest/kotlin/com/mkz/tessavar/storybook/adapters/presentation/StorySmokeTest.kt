@@ -443,6 +443,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-shop--buy-item-selected",
                     "screen-shop--buy-not-enough-gold",
                     "screen-shop--buy-inventory-full",
+                    "screen-shop--buy-ability-known",
                     "screen-shop--sell",
                     "screen-shop--sell-equipped",
                     "screen-shop--sell-inventory-full",

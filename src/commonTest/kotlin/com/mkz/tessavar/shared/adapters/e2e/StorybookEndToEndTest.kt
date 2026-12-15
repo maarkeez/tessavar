@@ -6,7 +6,8 @@ import com.mkz.tessavar.screen.adapters.presentation.HealthBarView
 import com.mkz.tessavar.screen.adapters.presentation.PrimaryButton
 import com.mkz.tessavar.screen.adapters.presentation.ShopView
 import com.mkz.tessavar.screen.adapters.presentation.clickStorageSpace
-import com.mkz.tessavar.screen.adapters.presentation.footerPrice
+import com.mkz.tessavar.screen.adapters.presentation.gold
+import com.mkz.tessavar.screen.adapters.presentation.itemInfo
 import com.mkz.tessavar.screen.adapters.presentation.selectedStorageSpaceIndexes
 import com.mkz.tessavar.shared.adapters.presentation.GameButton
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
@@ -170,7 +171,7 @@ class StorybookEndToEndTest : ViewsForTesting(windowSize = STORYBOOK_WINDOW_SIZE
             // Then
             waitUntil { displayedShopView()?.selectedStorageSpaceIndexes() == listOf(2) }
             displayedShopView()?.selectedStorageSpaceIndexes().shouldContainExactly(2)
-            displayedShopView()?.footerPrice() shouldBe "50 G"
+            displayedShopView()?.itemInfo()?.gold() shouldBe "50 G"
             stage.actionsView()?.actionTexts().shouldContainExactly("shopStorageSpaceSelected(2)")
             stage.controlsView()?.displayedValue("selectedStorageSpace") shouldBe "2"
             storyLocation.keptLocations.last().args shouldBe mapOf("selectedStorageSpace" to "2")

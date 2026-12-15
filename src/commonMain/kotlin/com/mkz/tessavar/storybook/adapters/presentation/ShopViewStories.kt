@@ -1,5 +1,6 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoView.ItemInfo
 import com.mkz.tessavar.screen.adapters.presentation.ShopView
 import com.mkz.tessavar.screen.adapters.presentation.UiMessage
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ComponentDto
@@ -15,6 +16,8 @@ object ShopViewStories : StoryBinding {
     private const val BUY_PRICE = 50
     private const val SELL_PRICE = 25
 
+    private const val BUYER_UNIT_ID = "hero"
+
     private const val NO_STORAGE_SPACE = "none"
 
     private const val MODE = "mode"
@@ -25,6 +28,7 @@ object ShopViewStories : StoryBinding {
     private const val ITEMS = "items"
     private const val SELECTED_STORAGE_SPACE = "selectedStorageSpace"
     private const val REFUSAL = "refusal"
+    private const val ABILITY_KNOWN = "abilityKnown"
 
     private enum class Refusal { NONE, NOT_ENOUGH_GOLD, INVENTORY_FULL, EQUIPPED, GOLD_FULL }
 
@@ -33,7 +37,7 @@ object ShopViewStories : StoryBinding {
         StoryDto(
             id = "screen-shop--buy-item-selected",
             name = "Buy, item selected",
-            description = "An item tapped, framed in dark gold, with its name and its price.",
+            description = "An item tapped, framed in dark gold, with what it does and its price in a card.",
             args = mapOf(SELECTED_STORAGE_SPACE to ValueDto.text("1")),
         )
     private val buyNotEnoughGold =
@@ -50,6 +54,13 @@ object ShopViewStories : StoryBinding {
             description = "A buyer with no storage space left in its inventory: the items are dimmed.",
             args = mapOf(INVENTORY_USED to ValueDto.int(INVENTORY_SIZE), REFUSAL to ValueDto.text(Refusal.INVENTORY_FULL.name), SELECTED_STORAGE_SPACE to ValueDto.text("0")),
         )
+    private val buyAbilityKnown =
+        StoryDto(
+            id = "screen-shop--buy-ability-known",
+            name = "Buy, ability known",
+            description = "An essence whose ability the buyer already knows: a banner warns it, and it can still be bought, e.g.: to give it away.",
+            args = mapOf(SELECTED_STORAGE_SPACE to ValueDto.text("3"), ABILITY_KNOWN to ValueDto.boolean(true)),
+        )
     private val sell = StoryDto(id = "screen-shop--sell", name = "Sell", description = "The buyer's own items, before one is tapped.", args = mapOf(MODE to ValueDto.text(ShopView.Mode.SELL.name)))
     private val sellEquipped =
         StoryDto(
@@ -62,7 +73,7 @@ object ShopViewStories : StoryBinding {
         StoryDto(
             id = "screen-shop--sell-inventory-full",
             name = "Sell, inventory full",
-            description = "A full inventory can still sell: the last item tapped, its sell price under the storage spaces.",
+            description = "A full inventory can still sell: the last item tapped, its sell price in its card under the storage spaces.",
             args =
                 mapOf(
                     MODE to ValueDto.text(ShopView.Mode.SELL.name),
@@ -86,7 +97,7 @@ object ShopViewStories : StoryBinding {
             title = "Shop",
             description =
                 "A merchant's shop: the party member buying or selling on top, with arrows to switch it, then the items, " +
-                    "then the item tapped, evenly apart. Back and Buy or Sell are in the row of the call to action. refusal: why the items can not be traded.",
+                    "then what the item tapped does. Back and Buy or Sell are in the row of the call to action. refusal: why the items can not be traded. abilityKnown: the buyer already knows the ability of the essence tapped.",
             controls =
                 listOf(
                     ControlDto.enum(MODE, ShopView.Mode.entries.map { mode -> mode.name }),
@@ -97,19 +108,21 @@ object ShopViewStories : StoryBinding {
                     ControlDto.int(ITEMS, minimum = 0, maximum = ShopView.STORAGE_SPACES),
                     ControlDto.pick(SELECTED_STORAGE_SPACE, listOf(NO_STORAGE_SPACE) + (0 until ShopView.STORAGE_SPACES).map { index -> index.toString() }),
                     ControlDto.pick(REFUSAL, Refusal.entries.map { refusal -> refusal.name }),
+                    ControlDto.boolean(ABILITY_KNOWN),
                 ),
             args =
                 mapOf(
                     MODE to ValueDto.text(ShopView.Mode.BUY.name),
-                    BUYER to ValueDto.text("Knight"),
+                    BUYER to ValueDto.text("Mage"),
                     GOLD to ValueDto.int(120),
                     INVENTORY_USED to ValueDto.int(4),
                     BUYER_INDEX to ValueDto.int(0),
                     ITEMS to ValueDto.int(4),
                     SELECTED_STORAGE_SPACE to ValueDto.text(NO_STORAGE_SPACE),
                     REFUSAL to ValueDto.text(Refusal.NONE.name),
+                    ABILITY_KNOWN to ValueDto.boolean(false),
                 ),
-            stories = listOf(buy, buyItemSelected, buyNotEnoughGold, buyInventoryFull, sell, sellEquipped, sellInventoryFull, sellNothing),
+            stories = listOf(buy, buyItemSelected, buyNotEnoughGold, buyInventoryFull, buyAbilityKnown, sell, sellEquipped, sellInventoryFull, sellNothing),
         )
 
     override fun render(
@@ -152,7 +165,9 @@ object ShopViewStories : StoryBinding {
                 displayHint(context.messages[hintOf(mode, items)])
             } else {
                 selectStorageSpace(selectedStorageSpace)
-                displayItem(itemName = context.messages.lootableItemName(items[selectedStorageSpace]), itemPrice = if (mode == ShopView.Mode.BUY) BUY_PRICE else SELL_PRICE)
+                val itemInfo = context.itemInfo(items[selectedStorageSpace])
+                val reason = itemInfo.taughtAbility?.takeIf { args.boolean(ABILITY_KNOWN) }?.let { ability -> ItemInfo.Reason.AbilityKnown(unitId = BUYER_UNIT_ID, abilityId = ability.abilityId) }
+                displayItem(itemInfo.copy(gold = if (mode == ShopView.Mode.BUY) BUY_PRICE else SELL_PRICE, reason = reason))
             }
         }
     }

@@ -77,12 +77,12 @@ open class InventoryView(
     internal lateinit var closeButton: GameButton
     internal val storageSpaceViews: List<StorageSpaceView> = List(STORAGE_SPACES) { StorageSpaceView(Size(STORAGE_SPACE_SIZE, STORAGE_SPACE_SIZE), resourcesLoader) }
 
-    private val storageSpaceRows = mutableListOf<UIContainer>()
-
     internal val itemInfoView = ItemInfoView(WIDTH, resourcesLoader, messages)
     internal val abilityInfoView = AbilityInfoView(WIDTH, resourcesLoader, messages)
+    private val taughtAbilityToggle: TaughtAbilityToggle
 
     init {
+        val storageSpaceRows = mutableListOf<UIContainer>()
         solidRect(Size(SCREEN_WIDTH, HEIGHT), Colors.TRANSPARENT)
         uiVerticalStack(padding = PADDING) {
             x = HudStyle.SCREEN_MARGIN
@@ -111,8 +111,7 @@ open class InventoryView(
         }
         addChild(itemInfoView.position(HudStyle.SCREEN_MARGIN, ITEM_INFO_Y))
         addChild(abilityInfoView.position(HudStyle.SCREEN_MARGIN, STORAGE_SPACES_Y))
-        itemInfoView.setOnTaughtAbilityTapped(::openAbilityInfo)
-        abilityInfoView.setOnTapped(::closeAbilityInfo)
+        taughtAbilityToggle = TaughtAbilityToggle(itemInfoView, abilityInfoView, coveredViews = storageSpaceRows)
         displayTitle(owner = null)
     }
 
@@ -140,26 +139,16 @@ open class InventoryView(
     }
 
     open fun displayItemInfo(itemInfo: ItemInfoView.ItemInfo) {
-        closeAbilityInfo()
+        taughtAbilityToggle.close()
         itemInfoView.display(itemInfo)
     }
 
     open fun hideItemInfo() {
-        closeAbilityInfo()
+        taughtAbilityToggle.close()
         itemInfoView.hide()
     }
 
-    internal fun openAbilityInfo(ability: AbilityInfoView.AbilityInfo) {
-        storageSpaceRows.forEach { row -> row.visible = false }
-        itemInfoView.visible = false
-        abilityInfoView.display(ability)
-    }
-
-    private fun closeAbilityInfo() {
-        abilityInfoView.hide()
-        storageSpaceRows.forEach { row -> row.visible = true }
-        itemInfoView.visible = itemInfoView.itemInfo != null
-    }
+    internal fun openAbilityInfo(ability: AbilityInfoView.AbilityInfo) = taughtAbilityToggle.open(ability)
 
     open fun selectStorageSpace(index: Int?) {
         storageSpaceViews.forEachIndexed { storageSpaceIndex, storageSpaceView -> if (storageSpaceIndex == index) storageSpaceView.select() else storageSpaceView.unselect() }

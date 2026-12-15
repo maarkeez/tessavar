@@ -1,12 +1,15 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.adapters.presentation.AbilityApi
 import com.mkz.tessavar.battleUnit.adapters.presentation.BattleUnitApi
 import com.mkz.tessavar.battlefield.adapters.presentation.BattlefieldApi
+import com.mkz.tessavar.effect.adapters.presentation.EffectApi
 import com.mkz.tessavar.inventory.adapters.presentation.InventoryApi
 import com.mkz.tessavar.inventory.domain.Inventory.Dto.TradeRefusalDto
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemBought
 import com.mkz.tessavar.inventory.domain.InventoryEvent.ItemSold
 import com.mkz.tessavar.lootableItem.adapters.presentation.LootableItemApi
+import com.mkz.tessavar.lootableItem.domain.LootableItem
 import com.mkz.tessavar.npc.domain.Npc
 import com.mkz.tessavar.party.adapters.presentation.PartyApi
 import com.mkz.tessavar.screen.adapters.presentation.ShopView.Mode
@@ -14,6 +17,7 @@ import com.mkz.tessavar.shared.adapters.presentation.GameButton
 import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.shared.domain.Subscription
 import com.mkz.tessavar.shared.domain.subscribe
+import com.mkz.tessavar.unit.adapters.presentation.UnitApi
 
 class ShopPresenter(
     private val shopView: ShopView,
@@ -24,6 +28,9 @@ class ShopPresenter(
     private val lootableItemApi: LootableItemApi,
     private val battleUnitApi: BattleUnitApi,
     private val battlefieldApi: BattlefieldApi,
+    private val effectApi: EffectApi,
+    private val abilityApi: AbilityApi,
+    private val unitApi: UnitApi,
     private val messages: Messages,
     private val timeline: GameSceneTimeline,
     eventBus: EventBus,
@@ -155,12 +162,31 @@ class ShopPresenter(
                 Mode.BUY -> PrimaryButton.COLOR to PrimaryButton.PRESSED_COLOR
                 Mode.SELL -> GameButton.GREY to GameButton.GREY_OVER
             }
-        shopView.displayItem(messages.lootableItemName(lootableItem.id), price)
+        shopView.displayItem(itemInfo(buyerId, lootableItem, price))
         callToActionView.displayButtons(
             listOf(
                 backAction(),
                 ButtonRowView.Action(refusal?.let(::refusalText) ?: actionLabel, color, pressedColor, isEnabled = refusal == null) { whenIdle { trade() } },
             ),
+        )
+    }
+
+    private fun itemInfo(
+        buyerId: String,
+        lootableItem: LootableItem.Dto,
+        price: Int,
+    ): ItemInfoView.ItemInfo {
+        val searchEffect = { effectId: String -> effectApi.searchEffectById(effectId) }
+        return ItemInfoMapper.itemInfo(
+            lootableItem = lootableItem,
+            gold = price,
+            reason =
+                battleUnitApi.searchBattleUnitById(buyerId)?.let { buyer ->
+                    ItemInfoMapper.reason(lootableItem, inventoryApi.searchConsumeRefusal(buyerId, lootableItem.id), buyer, searchEffect)
+                },
+            searchEffect = searchEffect,
+            searchAbility = { abilityId -> abilityApi.searchAbilityById(abilityId) },
+            searchUnit = { unitId -> unitApi.searchUnitById(unitId) },
         )
     }
 

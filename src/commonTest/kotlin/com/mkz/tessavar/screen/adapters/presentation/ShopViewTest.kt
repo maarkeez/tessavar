@@ -1,12 +1,19 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.hammer
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.teleportEssence
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.teleportKnown
 import com.mkz.tessavar.screen.adapters.presentation.ShopView.StorageSpace
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
+import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.doubles.plusOrMinus
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
@@ -35,7 +42,7 @@ class ShopViewTest : ViewsForTesting() {
     ) = display(storageSpaces = storageSpaces, buyer = buyer)
 
     @Test
-    fun `Init should display 12 empty storage spaces, under the header and above the line of the item, spread over the panel`() =
+    fun `Init should display 12 empty storage spaces, under the header and above the hint`() =
         sharedViewsTest {
             // When
             val shopView = ShopView(loadedResourcesLoader(), MessagesMother.messages())
@@ -43,7 +50,6 @@ class ShopViewTest : ViewsForTesting() {
             shopView.storageSpaceCount() shouldBe 12
             shopView.storageSpaceBitmaps().all { bitmap -> bitmap == null }.shouldBeTrue()
             shopView.isLaidOut().shouldBeTrue()
-            shopView.footerBottom() shouldBe 269.0
         }
 
     @Test
@@ -149,20 +155,53 @@ class ShopViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `DisplayItem should display the item's name and price, and DisplayHint the hint`() =
+    fun `DisplayItem should display the item info in place of the hint, and DisplayHint the hint`() =
         sharedViewsTest {
             // Given
             val shopView = ShopView(loadedResourcesLoader(), MessagesMother.messages())
             // When
-            shopView.displayItem(itemName = "Hammer", itemPrice = 50)
+            shopView.displayItem(hammer.copy(gold = 50))
             // Then
-            shopView.footerText() shouldBe "Hammer"
-            shopView.footerPrice() shouldBe "50 G"
+            shopView.itemInfo().shouldNotBeNull().itemName() shouldBe "Hammer"
+            shopView.itemInfo().shouldNotBeNull().gold() shouldBe "50 G"
+            shopView.hint().shouldBeNull()
             // When
             shopView.displayHint("Tap an item to buy")
             // Then
-            shopView.footerText() shouldBe "Tap an item to buy"
-            shopView.footerPrice() shouldBe ""
+            shopView.hint() shouldBe "Tap an item to buy"
+            shopView.itemInfo().shouldBeNull()
+        }
+
+    @Test
+    fun `DisplayItem should display the tallest item info under the storage spaces, within the HUD`() =
+        sharedViewsTest {
+            // Given
+            val shopView = ShopView(loadedResourcesLoader(), MessagesMother.messages())
+            // When
+            shopView.displayItem(teleportEssence.copy(reason = teleportKnown))
+            // Then
+            shopView.itemInfoSides().first shouldBe 170.0
+            shopView.itemInfoSides().second shouldBeLessThanOrEqualTo 300.0
+        }
+
+    @Test
+    fun `TaughtAbilityClick should display the ability info in place of the storage spaces, and a tap on it bring them back`() =
+        sharedViewsTest {
+            // Given
+            val shopView = newShopView(RecordingDelegate())
+            shopView.displayItem(teleportEssence)
+            // When
+            clickTaughtAbility(shopView)
+            // Then
+            shopView.isDisplayingAbilityInfo().shouldBeTrue()
+            shopView.itemInfo().shouldBeNull()
+            shopView.areStorageSpacesVisible().shouldBeFalse()
+            // When
+            clickAbilityInfo(shopView)
+            // Then
+            shopView.isDisplayingAbilityInfo().shouldBeFalse()
+            shopView.itemInfo().shouldNotBeNull()
+            shopView.areStorageSpacesVisible().shouldBeTrue()
         }
 
     private suspend fun ViewsForTesting.newShopView(delegate: RecordingDelegate): ShopView {
