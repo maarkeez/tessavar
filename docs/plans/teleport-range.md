@@ -1,6 +1,6 @@
 # Plan: A range for Teleport
 
-> **Status:** to do.
+> **Status:** built on `main` in bff93fb3, the screenshots of the Teleport story still to be approved.
 >
 > **Summary:** Today Teleport can be cast on a vacant tile adjacent to any other battle unit in the world, in the battle
 > or not. Below half health, the Goat Wizard's Sword is worth no more than the minimum utility gain against a hero with
