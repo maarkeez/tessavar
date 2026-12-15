@@ -29,6 +29,7 @@ import com.mkz.tessavar.screen.adapters.presentation.selection.domain.SelectionE
 import com.mkz.tessavar.shared.domain.EventBus
 import com.mkz.tessavar.shared.domain.Subscription
 import com.mkz.tessavar.shared.domain.subscribe
+import com.mkz.tessavar.unit.adapters.presentation.UnitApi
 import kotlinx.coroutines.CompletableDeferred
 
 class InventoryPresenter(
@@ -42,6 +43,7 @@ class InventoryPresenter(
     private val battleUnitApi: BattleUnitApi,
     private val abilityApi: AbilityApi,
     private val effectApi: EffectApi,
+    private val unitApi: UnitApi,
     private val playerApi: PlayerApi,
     private val battleApi: BattleApi,
     private val partyApi: PartyApi,
@@ -72,6 +74,7 @@ class InventoryPresenter(
         val event: InventoryFull,
         val name: String,
         val sellPrice: Int,
+        val itemInfo: ItemInfoView.ItemInfo,
     )
 
     private data class Giving(
@@ -158,7 +161,8 @@ class InventoryPresenter(
             eventBus.subscribe<BattleUnitDefeated> { event -> timeline.play { abandonGivingGoldOf(event.battleUnitId) } },
             eventBus.subscribe<InventoryFull> { event ->
                 val sellPrice = lootableItemApi.searchSellPrice(event.lootableItemId) ?: return@subscribe
-                timeline.play { askWhatToDoWith(FoundItem(event, name = messages.lootableItemName(event.lootableItemId), sellPrice = sellPrice)) }
+                val itemInfo = itemInfo(event.battleUnitId, event.lootableItemId) ?: return@subscribe
+                timeline.play { askWhatToDoWith(FoundItem(event, name = messages.lootableItemName(event.lootableItemId), sellPrice = sellPrice, itemInfo = itemInfo)) }
             },
         )
 
@@ -258,6 +262,7 @@ class InventoryPresenter(
     }
 
     private fun displayFoundItem(found: FoundItem) {
+        inventoryView.displayItemInfo(found.itemInfo)
         callToActionView.displayInventoryFull(
             foundItemName = found.name,
             foundItemSellPrice = found.sellPrice,
@@ -270,6 +275,7 @@ class InventoryPresenter(
         val pendingChoice = choice ?: return
         foundItem = null
         choice = null
+        inventoryView.hideItemInfo()
         callToActionView.dismiss()
         pendingChoice.complete(Unit)
     }
@@ -280,28 +286,25 @@ class InventoryPresenter(
     ) {
         val storageSpace = displayedStorageSpaces.getOrNull(storageSpaceIndex) ?: return
         if (storageSpace.isEquipped) return
+        val itemInfo = itemInfo(found.event.battleUnitId, storageSpace.lootableItemId) ?: return
         selectedStorageSpaceIndex = storageSpaceIndex
         inventoryView.selectStorageSpace(storageSpaceIndex)
+        inventoryView.displayItemInfo(itemInfo)
         callToActionView.displayDiscardQuestion(
             itemName = messages.lootableItemName(storageSpace.lootableItemId),
             onBack = {
-                clearDiscardSelection()
+                clearSelectedStorageSpace()
                 displayFoundItem(found)
             },
             onDiscarded = { discardFor(found.event, storageSpace.lootableItemId) },
         )
     }
 
-    private fun clearDiscardSelection() {
-        selectedStorageSpaceIndex = null
-        inventoryView.selectStorageSpace(null)
-    }
-
     private fun discardFor(
         found: InventoryFull,
         lootableItemId: String,
     ) {
-        clearDiscardSelection()
+        clearSelectedStorageSpace()
         inventoryApi.discardItem(battleUnitId = found.battleUnitId, lootableItemId = lootableItemId)
         inventoryApi.storeLootedItem(battleUnitId = found.battleUnitId, lootableItemId = found.lootableItemId, row = found.row, column = found.column)
         completeChoice()
@@ -312,7 +315,7 @@ class InventoryPresenter(
         val storageSpace = displayedStorageSpaces.getOrNull(storageSpaceIndex) ?: return
         if (!canUseInventoryOf(battleUnitId)) return
         val lootableItem = lootableItemApi.searchLootableItemById(storageSpace.lootableItemId) ?: return
-        val sellPrice = lootableItemApi.searchSellPrice(storageSpace.lootableItemId) ?: return
+        val itemInfo = itemInfo(battleUnitId, storageSpace.lootableItemId) ?: return
         val isItemEquipped = displayedStorageSpaces.any { displayedStorageSpace -> displayedStorageSpace.lootableItemId == storageSpace.lootableItemId && displayedStorageSpace.isEquipped }
         val actions =
             buildList {
@@ -349,8 +352,28 @@ class InventoryPresenter(
         timeline.play {
             selectedStorageSpaceIndex = storageSpaceIndex
             inventoryView.selectStorageSpace(storageSpaceIndex)
-            callToActionView.displayItemButtons(itemName = messages.lootableItemName(lootableItem.id), itemSellPrice = sellPrice, actions = actions)
+            inventoryView.displayItemInfo(itemInfo)
+            callToActionView.displayItemButtons(actions)
         }
+    }
+
+    private fun itemInfo(
+        battleUnitId: String,
+        lootableItemId: String,
+    ): ItemInfoView.ItemInfo? {
+        val lootableItem = lootableItemApi.searchLootableItemById(lootableItemId) ?: return null
+        val searchEffect = { effectId: String -> effectApi.searchEffectById(effectId) }
+        return ItemInfoMapper.itemInfo(
+            lootableItem = lootableItem,
+            gold = lootableItemApi.searchSellPrice(lootableItemId),
+            reason =
+                battleUnitApi.searchBattleUnitById(battleUnitId)?.let { battleUnit ->
+                    ItemInfoMapper.reason(lootableItem, inventoryApi.searchConsumeRefusal(battleUnitId, lootableItemId), battleUnit, searchEffect)
+                },
+            searchEffect = searchEffect,
+            searchAbility = { abilityId -> abilityApi.searchAbilityById(abilityId) },
+            searchUnit = { unitId -> unitApi.searchUnitById(unitId) },
+        )
     }
 
     private fun action(
@@ -360,8 +383,7 @@ class InventoryPresenter(
     ) = ItemButtonsView.Button(label = label, isEnabled = isEnabled) {
         if (!timeline.isPlaying) act()
         timeline.play {
-            selectedStorageSpaceIndex = null
-            inventoryView.selectStorageSpace(null)
+            clearSelectedStorageSpace()
         }
     }
 
@@ -386,8 +408,7 @@ class InventoryPresenter(
                         inventoryApi.discardItem(battleUnitId, lootableItemId)
                         callToActionView.dismiss()
                         timeline.play {
-                            selectedStorageSpaceIndex = null
-                            inventoryView.selectStorageSpace(null)
+                            clearSelectedStorageSpace()
                         }
                     }
                 },
@@ -435,8 +456,7 @@ class InventoryPresenter(
     private fun finishGiving(giverPosition: PositionDto?) {
         if (giving == null) return
         giving = null
-        selectedStorageSpaceIndex = null
-        inventoryView.selectStorageSpace(null)
+        clearSelectedStorageSpace()
         callToActionView.dismiss()
         restoreGiverSelection(giverPosition)
     }
@@ -451,8 +471,7 @@ class InventoryPresenter(
     private fun abandonGiving() {
         if (giving == null) return
         giving = null
-        selectedStorageSpaceIndex = null
-        inventoryView.selectStorageSpace(null)
+        clearSelectedStorageSpace()
         callToActionView.dismiss()
         battlefieldView.resetTiles()
     }
@@ -497,6 +516,7 @@ class InventoryPresenter(
     private fun clearSelectedStorageSpace() {
         selectedStorageSpaceIndex = null
         inventoryView.selectStorageSpace(null)
+        inventoryView.hideItemInfo()
     }
 
     private fun goldReceiversOf(giverBattleUnitId: String): List<GoldReceiver> =

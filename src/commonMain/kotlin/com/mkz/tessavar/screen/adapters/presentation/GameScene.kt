@@ -223,6 +223,7 @@ class GameScene(
                 battleUnitApi,
                 abilityApi,
                 effectApi,
+                unitApi,
                 playerApi,
                 battleApi,
                 partyApi,

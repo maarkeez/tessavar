@@ -10,10 +10,6 @@ import com.mkz.tessavar.storybook.domain.Storybook.Dto.ValueDto
 import korlibs.korge.view.View
 
 object ItemButtonsViewStories : StoryBinding {
-    private const val SELL_PRICE_LIMIT = 9999
-
-    private const val ITEM_NAME = "itemName"
-    private const val ITEM_SELL_PRICE = "itemSellPrice"
     private const val KIND = "kind"
 
     private val PRIMARY_BUTTONS = setOf(UiMessage.ITEM_BUTTONS_CONSUME, UiMessage.ITEM_BUTTONS_EQUIP, UiMessage.ITEM_BUTTONS_UNEQUIP)
@@ -66,14 +62,12 @@ object ItemButtonsViewStories : StoryBinding {
             id = "screen-item-buttons",
             group = "Screen",
             title = "Item buttons",
-            description = "The name and sell price of the item selected in the inventory, and what the player can do with it. kind: the kind of item.",
+            description = "What the player can do with the item selected in the inventory. kind: the kind of item.",
             controls =
                 listOf(
-                    ControlDto.text(ITEM_NAME),
-                    ControlDto.int(ITEM_SELL_PRICE, minimum = 0, maximum = SELL_PRICE_LIMIT),
                     ControlDto.enum(KIND, Kind.entries.map { kind -> kind.name }),
                 ),
-            args = mapOf(ITEM_NAME to ValueDto.text("Health potion"), ITEM_SELL_PRICE to ValueDto.int(25), KIND to ValueDto.text(Kind.CONSUMABLE.name)),
+            args = mapOf(KIND to ValueDto.text(Kind.CONSUMABLE.name)),
             stories = listOf(consumable, canNotConsume, equippable, equipped, noOneToGiveTo, noSpace),
         )
 
@@ -82,9 +76,6 @@ object ItemButtonsViewStories : StoryBinding {
         context: StoryContext,
     ): View =
         ItemButtonsView(
-            context.messages,
-            itemName = args.text(ITEM_NAME),
-            itemSellPrice = args.int(ITEM_SELL_PRICE),
             actions =
                 Kind.valueOf(args.text(KIND)).buttons.map { (text, isEnabled) ->
                     val label = context.messages[text]

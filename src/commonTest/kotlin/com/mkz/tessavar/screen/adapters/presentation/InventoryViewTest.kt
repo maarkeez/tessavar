@@ -3,11 +3,15 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
 import com.mkz.tessavar.screen.adapters.presentation.InventoryView.Owner
 import com.mkz.tessavar.screen.adapters.presentation.InventoryView.StorageSpace
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.teleportEssence
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoMother.teleportKnown
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
@@ -321,4 +325,62 @@ class InventoryViewTest : ViewsForTesting() {
             // Then
             delegate.steps.shouldBeEmpty()
         }
+
+    @Test
+    fun `DisplayItemInfo should display the card under the storage spaces, within the HUD, when it is displayed`() =
+        sharedViewsTest {
+            // Given
+            val inventoryView = InventoryView(loadedResourcesLoader(), MessagesMother.messages())
+            inventoryView.display(listOf(StorageSpace("teleport-essence", isEquipped = false)), gold = 0)
+            // When
+            inventoryView.displayItemInfo(teleportEssence.copy(reason = teleportKnown))
+            // Then
+            inventoryView.isDisplayingItemInfo().shouldBeTrue()
+            inventoryView.storageSpacesBottom() shouldBe (160.0 plusOrMinus 0.001)
+            inventoryView.itemInfoSides().first shouldBe 170.0
+            inventoryView.itemInfoSides().second shouldBeLessThanOrEqualTo HUD_HEIGHT
+        }
+
+    @Test
+    fun `TaughtAbilityClick should display the ability info in place of the storage spaces, and a tap on it bring them back`() =
+        sharedViewsTest {
+            // Given
+            val inventoryView = InventoryView(loadedResourcesLoader(), MessagesMother.messages())
+            addChild(inventoryView)
+            inventoryView.display(listOf(StorageSpace("teleport-essence", isEquipped = false)), gold = 0)
+            inventoryView.displayItemInfo(teleportEssence)
+            // When
+            clickTaughtAbility(inventoryView)
+            // Then
+            inventoryView.isDisplayingAbilityInfo().shouldBeTrue()
+            inventoryView.isDisplayingItemInfo().shouldBeFalse()
+            inventoryView.areStorageSpacesVisible().shouldBeFalse()
+            // When
+            clickAbilityInfo(inventoryView)
+            // Then
+            inventoryView.isDisplayingAbilityInfo().shouldBeFalse()
+            inventoryView.isDisplayingItemInfo().shouldBeTrue()
+            inventoryView.areStorageSpacesVisible().shouldBeTrue()
+        }
+
+    @Test
+    fun `HideItemInfo should close the ability info and bring the storage spaces back when the ability info is open`() =
+        sharedViewsTest {
+            // Given
+            val inventoryView = InventoryView(loadedResourcesLoader(), MessagesMother.messages())
+            addChild(inventoryView)
+            inventoryView.display(listOf(StorageSpace("teleport-essence", isEquipped = false)), gold = 0)
+            inventoryView.displayItemInfo(teleportEssence)
+            clickTaughtAbility(inventoryView)
+            // When
+            inventoryView.hideItemInfo()
+            // Then
+            inventoryView.isDisplayingAbilityInfo().shouldBeFalse()
+            inventoryView.isDisplayingItemInfo().shouldBeFalse()
+            inventoryView.areStorageSpacesVisible().shouldBeTrue()
+        }
+
+    private companion object {
+        const val HUD_HEIGHT = 300.0
+    }
 }

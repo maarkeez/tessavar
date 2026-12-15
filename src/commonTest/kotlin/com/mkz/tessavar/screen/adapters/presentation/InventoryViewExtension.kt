@@ -49,6 +49,20 @@ fun InventoryView.equippedStorageSpaceIndexes(): List<Int> = storageSpaceViews.i
 
 fun InventoryView.selectedStorageSpaceIndexes(): List<Int> = storageSpaceViews.indices.filter { index -> storageSpaceViews[index].findViewByName(StorageSpaceView.SELECTION_FRAME) != null }
 
+fun InventoryView.isDisplayingItemInfo(): Boolean = itemInfoView.visible
+
+fun InventoryView.isDisplayingAbilityInfo(): Boolean = abilityInfoView.visible
+
+fun InventoryView.areStorageSpacesVisible(): Boolean = storageSpaceViews.all { storageSpaceView -> storageSpaceView.parent!!.visible }
+
+fun InventoryView.storageSpacesBottom(): Double = storageSpaceViews.maxOf { storageSpaceView -> storageSpaceView.getGlobalBounds().bottom } - getGlobalBounds().top
+
+fun InventoryView.itemInfoSides(): Pair<Double, Double> = itemInfoView.y to itemInfoView.y + itemInfoView.infoHeight
+
+suspend fun ViewsForTesting.clickTaughtAbility(inventoryView: InventoryView) = clickTaughtAbility(inventoryView.itemInfoView)
+
+suspend fun ViewsForTesting.clickAbilityInfo(inventoryView: InventoryView) = clickOn(inventoryView.abilityInfoView)
+
 suspend fun ViewsForTesting.clickStorageSpace(
     inventoryView: InventoryView,
     index: Int,

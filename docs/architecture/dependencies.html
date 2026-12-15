@@ -227,12 +227,12 @@ const DATA = {
     {"name": "quest", "files": 28, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 23, "importsOut": 35},
     {"name": "recipe", "files": 16, "fanIn": 2, "fanOut": 6, "instability": 0.75, "importsIn": 5, "importsOut": 20},
     {"name": "save", "files": 11, "fanIn": 1, "fanOut": 1, "instability": 0.5, "importsIn": 12, "importsOut": 8},
-    {"name": "screen", "files": 130, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 148, "importsOut": 491},
+    {"name": "screen", "files": 130, "fanIn": 1, "fanOut": 26, "instability": 0.96, "importsIn": 148, "importsOut": 492},
     {"name": "shared", "files": 16, "fanIn": 27, "fanOut": 0, "instability": 0.0, "importsIn": 727, "importsOut": 0},
     {"name": "storybook", "files": 117, "fanIn": 0, "fanOut": 3, "instability": 1.0, "importsIn": 0, "importsOut": 172},
     {"name": "telemetry", "files": 47, "fanIn": 3, "fanOut": 5, "instability": 0.63, "importsIn": 9, "importsOut": 43},
     {"name": "terrain", "files": 12, "fanIn": 5, "fanOut": 1, "instability": 0.17, "importsIn": 22, "importsOut": 7},
-    {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 18, "importsOut": 11},
+    {"name": "unit", "files": 14, "fanIn": 6, "fanOut": 1, "instability": 0.14, "importsIn": 19, "importsOut": 11},
     {"name": "world", "files": 9, "fanIn": 2, "fanOut": 18, "instability": 0.9, "importsIn": 12, "importsOut": 22},
     {"name": "worldBuilder", "files": 34, "fanIn": 1, "fanOut": 4, "instability": 0.8, "importsIn": 21, "importsOut": 41}
   ],
@@ -1663,11 +1663,12 @@ const DATA = {
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderScene.kt", "layer": "adapters", "name": "terrain.adapters.presentation.TerrainApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/WorldBuilderScene.kt", "layer": "adapters", "name": "terrain.adapters.resources.ResourcesTerrainLoader"}
     ]},
-    {"from": "screen", "to": "unit", "weight": 5, "files": 4, "imports": [
+    {"from": "screen", "to": "unit", "weight": 6, "files": 5, "imports": [
       {"file": "com/mkz/tessavar/screen/adapters/presentation/AbilityInfoMapper.kt", "layer": "adapters", "name": "unit.domain.Unit"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/BattlefieldPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/GameScene.kt", "layer": "adapters", "name": "unit.adapters.resources.ResourcesUnitLoader"},
+      {"file": "com/mkz/tessavar/screen/adapters/presentation/InventoryPresenter.kt", "layer": "adapters", "name": "unit.adapters.presentation.UnitApi"},
       {"file": "com/mkz/tessavar/screen/adapters/presentation/ItemInfoMapper.kt", "layer": "adapters", "name": "unit.domain.Unit"}
     ]},
     {"from": "screen", "to": "world", "weight": 9, "files": 5, "imports": [

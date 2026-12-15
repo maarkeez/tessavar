@@ -37,7 +37,9 @@ open class InventoryView(
         private const val TEXT_HEIGHT = 20.0
 
         private const val TEXT_WIDTH = TITLE_LINE_WIDTH - 2 * ARROW_WIDTH - 3 * TITLE_SPACING
-        private const val HEIGHT = BAR_HEIGHT + 2 * STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING + PADDING
+        private const val STORAGE_SPACES_Y = BAR_HEIGHT + PADDING
+        private const val HEIGHT = STORAGE_SPACES_Y + 2 * STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING
+        private const val ITEM_INFO_Y = HEIGHT + PADDING
 
         const val SWIPE_THRESHOLD = 40.0
     }
@@ -75,6 +77,11 @@ open class InventoryView(
     internal lateinit var closeButton: GameButton
     internal val storageSpaceViews: List<StorageSpaceView> = List(STORAGE_SPACES) { StorageSpaceView(Size(STORAGE_SPACE_SIZE, STORAGE_SPACE_SIZE), resourcesLoader) }
 
+    private val storageSpaceRows = mutableListOf<UIContainer>()
+
+    internal val itemInfoView = ItemInfoView(WIDTH, resourcesLoader, messages)
+    internal val abilityInfoView = AbilityInfoView(WIDTH, resourcesLoader, messages)
+
     init {
         solidRect(Size(SCREEN_WIDTH, HEIGHT), Colors.TRANSPARENT)
         uiVerticalStack(padding = PADDING) {
@@ -84,10 +91,11 @@ open class InventoryView(
                 closeButton = button(messages[UiMessage.INVENTORY_CLOSE], CLOSE_WIDTH) { delegate?.inventoryClosed() }
             }
             storageSpaceViews.chunked(STORAGE_SPACES_PER_ROW).forEachIndexed { rowIndex, rowStorageSpaces ->
-                if (rowIndex > 0) uiSpacing(Size(0.0, STORAGE_SPACE_SPACING - PADDING))
+                if (rowIndex > 0) uiSpacing(Size(0.0, STORAGE_SPACE_SPACING - 2 * PADDING))
                 val row = UIContainer(Size(WIDTH, STORAGE_SPACE_SIZE))
                 rowStorageSpaces.forEachIndexed { columnIndex, storageSpaceView -> storageSpaceView.x = columnIndex * (STORAGE_SPACE_SIZE + STORAGE_SPACE_SPACING) }
                 rowStorageSpaces.forEach(row::addChild)
+                storageSpaceRows += row
                 addChild(row)
             }
         }
@@ -101,6 +109,10 @@ open class InventoryView(
                 else -> Unit
             }
         }
+        addChild(itemInfoView.position(HudStyle.SCREEN_MARGIN, ITEM_INFO_Y))
+        addChild(abilityInfoView.position(HudStyle.SCREEN_MARGIN, STORAGE_SPACES_Y))
+        itemInfoView.setOnTaughtAbilityTapped(::openAbilityInfo)
+        abilityInfoView.setOnTapped(::closeAbilityInfo)
         displayTitle(owner = null)
     }
 
@@ -118,12 +130,35 @@ open class InventoryView(
         owner: Owner? = null,
     ) {
         isPressedSinceDisplayed = false
+        hideItemInfo()
         displayTitle(owner)
         displayGold(gold, owner)
         storageSpaceViews.forEachIndexed { index, storageSpaceView ->
             val storageSpace = storageSpaces.getOrNull(index)
             storageSpaceView.display(lootableItemId = storageSpace?.lootableItemId, isEquipped = storageSpace?.isEquipped ?: false)
         }
+    }
+
+    open fun displayItemInfo(itemInfo: ItemInfoView.ItemInfo) {
+        closeAbilityInfo()
+        itemInfoView.display(itemInfo)
+    }
+
+    open fun hideItemInfo() {
+        closeAbilityInfo()
+        itemInfoView.hide()
+    }
+
+    internal fun openAbilityInfo(ability: AbilityInfoView.AbilityInfo) {
+        storageSpaceRows.forEach { row -> row.visible = false }
+        itemInfoView.visible = false
+        abilityInfoView.display(ability)
+    }
+
+    private fun closeAbilityInfo() {
+        abilityInfoView.hide()
+        storageSpaceRows.forEach { row -> row.visible = true }
+        itemInfoView.visible = itemInfoView.itemInfo != null
     }
 
     open fun selectStorageSpace(index: Int?) {

@@ -1,6 +1,7 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_TILE
+import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_CASTER
 import com.mkz.tessavar.ability.domain.Ability.Dto.ThemeDto.ARCANE
 import com.mkz.tessavar.ability.domain.AbilityMother.ability
@@ -11,6 +12,7 @@ import com.mkz.tessavar.effect.domain.EffectMother.healEffect
 import com.mkz.tessavar.effect.domain.EffectMother.increaseMaximumHealthEffect
 import com.mkz.tessavar.effect.domain.EffectMother.learnAbilityEffect
 import com.mkz.tessavar.effect.domain.EffectMother.summonEffect
+import com.mkz.tessavar.effect.domain.EffectMother.teleportEffect
 import com.mkz.tessavar.lootDrop.domain.LootDrop
 import com.mkz.tessavar.lootDrop.domain.LootDropMother.lootDrop
 import com.mkz.tessavar.lootTable.domain.LootTableMother.lootTable
@@ -28,6 +30,7 @@ import com.mkz.tessavar.screen.adapters.presentation.FakeHudView.Display
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneTimelineMother.gameSceneTimeline
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneTimelineMother.playLongStep
 import com.mkz.tessavar.screen.adapters.presentation.InventoryView.StorageSpace
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoView.ItemInfo
 import com.mkz.tessavar.screen.adapters.presentation.selection.domain.Selection.Dto.TileDto
 import com.mkz.tessavar.screen.adapters.presentation.selection.domain.SelectionEvent
 import com.mkz.tessavar.shared.adapters.presentation.GameButton
@@ -55,6 +58,7 @@ class InventoryPresenterTest {
                     summonEffect(id = "summon-bee", unitId = "bee").toDto(),
                     learnAbilityEffect(id = "learn-teleport", abilityId = "teleport").toDto(),
                     learnAbilityEffect(id = "learn-bee", abilityId = "bee").toDto(),
+                    teleportEffect(id = "teleport").toDto(),
                 ),
             abilities =
                 listOf(
@@ -65,6 +69,12 @@ class InventoryPresenterTest {
                         abilityEffects = listOf(abilityEffect(effectId = "summon-bee", target = TARGETED_TILE)),
                         targeting = VACANT_TILE_ADJACENT_TO_CASTER,
                         summonDuration = 5,
+                    ).toDto(),
+                    ability(
+                        id = "teleport",
+                        abilityEffects = listOf(abilityEffect(effectId = "teleport", target = TARGETED_TILE)),
+                        targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
+                        range = 4,
                     ).toDto(),
                 ),
             lootableItems =
@@ -107,6 +117,7 @@ class InventoryPresenterTest {
             battleUnitApi = apis.battleUnitApi,
             abilityApi = apis.abilityApi,
             effectApi = apis.effectApi,
+            unitApi = apis.unitApi,
             playerApi = apis.playerApi,
             battleApi = apis.battleApi,
             partyApi = apis.partyApi,
@@ -288,7 +299,7 @@ class InventoryPresenterTest {
     }
 
     @Test
-    fun `SelectItem should frame the item and display its sell price and actions when a consumable is selected`() {
+    fun `SelectItem should frame the item and display its actions when a consumable is selected`() {
         // Given
         loot("knight-1", "health-potion")
         openKnightInventory()
@@ -297,9 +308,45 @@ class InventoryPresenterTest {
         // Then
         inventoryView.selectedStorageSpace shouldBe 0
         val itemButtons = callToActionView.displayedItemButtons.shouldNotBeNull()
-        itemButtons.itemName shouldBe "Health Potion"
-        itemButtons.itemSellPrice shouldBe 5
         itemButtons.actions.map { action -> action.label to action.isEnabled }.shouldContainExactly("Cancel" to true, "Discard" to true, "Consume" to true)
+    }
+
+    @Test
+    fun `SelectItem should display the item info with its sell price when an item is tapped`() {
+        // Given
+        loot("knight-1", "health-potion")
+        openKnightInventory()
+        // When
+        clickStorageSpace(0)
+        // Then
+        inventoryView.displayedItemInfo shouldBe ItemInfo("health-potion", ItemInfo.Type.CONSUMABLE, gold = 5, sentences = listOf(ItemInfo.Sentence.Heal(10)))
+    }
+
+    @Test
+    fun `SelectItem should display why the ability can not be learned when the battle unit already knows it`() {
+        // Given
+        loot("knight-1", "bee-essence")
+        openKnightInventory()
+        // When
+        clickStorageSpace(0)
+        // Then
+        val itemInfo = inventoryView.displayedItemInfo.shouldNotBeNull()
+        itemInfo.reason shouldBe ItemInfo.Reason.AbilityKnown(unitId = "knight", abilityId = "bee")
+        itemInfo.taughtAbility.shouldNotBeNull().abilityId shouldBe "bee"
+    }
+
+    @Test
+    fun `SelectItem should display no reason when the battle unit can learn the ability`() {
+        // Given
+        loot("knight-1", "teleport-essence")
+        openKnightInventory()
+        // When
+        clickStorageSpace(0)
+        // Then
+        inventoryView.displayedItemInfo
+            .shouldNotBeNull()
+            .reason
+            .shouldBeNull()
     }
 
     @Test
@@ -311,7 +358,6 @@ class InventoryPresenterTest {
         clickStorageSpace(0)
         // Then
         val itemButtons = callToActionView.displayedItemButtons.shouldNotBeNull()
-        itemButtons.itemSellPrice shouldBe 1
         itemButtons.actions.map { action -> action.label to action.isEnabled }.shouldContainExactly("Cancel" to true, "Discard" to true)
     }
 
@@ -360,7 +406,7 @@ class InventoryPresenterTest {
         // When
         clickStorageSpace(0)
         // Then
-        callToActionView.displayedItemButtons.shouldNotBeNull().itemSellPrice shouldBe 25
+        inventoryView.displayedItemInfo.shouldNotBeNull().gold shouldBe 25
     }
 
     @Test
@@ -473,7 +519,8 @@ class InventoryPresenterTest {
         answerDiscardQuestion { onBack() }
         // Then
         callToActionView.displayedDiscardQuestion.shouldBeNull()
-        callToActionView.displayedItemButtons.shouldNotBeNull().itemName shouldBe "Health Potion"
+        callToActionView.displayedItemButtons.shouldNotBeNull()
+        inventoryView.displayedItemInfo.shouldNotBeNull().lootableItemId shouldBe "health-potion"
         inventoryView.selectedStorageSpace shouldBe 0
         apis.inventoryApi.searchInventoryByBattleUnitId("knight-1")?.storedItems shouldBe listOf("health-potion")
     }
@@ -490,7 +537,8 @@ class InventoryPresenterTest {
         clickStorageSpace(1)
         // Then
         callToActionView.displayedDiscardQuestion.shouldBeNull()
-        callToActionView.displayedItemButtons.shouldNotBeNull().itemName shouldBe "Hammer"
+        callToActionView.displayedItemButtons.shouldNotBeNull()
+        inventoryView.displayedItemInfo.shouldNotBeNull().lootableItemId shouldBe "hammer"
         inventoryView.selectedStorageSpace shouldBe 1
         apis.inventoryApi.searchInventoryByBattleUnitId("knight-1")?.storedItems shouldBe listOf("health-potion", "hammer")
     }
@@ -554,6 +602,30 @@ class InventoryPresenterTest {
     }
 
     @Test
+    fun `CancelItem should hide the item info when cancel is clicked`() {
+        // Given
+        loot("knight-1", "health-potion")
+        openKnightInventory()
+        clickStorageSpace(0)
+        // When
+        clickItemAction("Cancel")
+        // Then
+        inventoryView.displayedItemInfo.shouldBeNull()
+    }
+
+    @Test
+    fun `Discard should keep the item info while it asks when discard is clicked`() {
+        // Given
+        loot("knight-1", "health-potion")
+        openKnightInventory()
+        clickStorageSpace(0)
+        // When
+        clickItemAction("Discard")
+        // Then
+        inventoryView.displayedItemInfo.shouldNotBeNull().lootableItemId shouldBe "health-potion"
+    }
+
+    @Test
     fun `CloseInventory should display the battle unit info read again when the inventory is closed`() {
         // Given
         loot("knight-1", "hammer")
@@ -614,6 +686,35 @@ class InventoryPresenterTest {
         inventoryView.selectedStorageSpace.shouldBeNull()
         apis.inventoryApi.searchInventoryByBattleUnitId("knight-1")?.storedItems shouldBe List(12) { "health-potion" }
         timeline.isPlaying.shouldBeTrue()
+    }
+
+    @Test
+    fun `InventoryFull should display the info of the found item, then of the tapped one, and the found one again on back`() {
+        // Given
+        fillKnightInventoryWithHealthPotions()
+        // When
+        findWhileFull("hammer")
+        val found = inventoryView.displayedItemInfo
+        clickStorageSpace(0)
+        val tapped = inventoryView.displayedItemInfo
+        answerDiscardQuestion { onBack() }
+        val foundAgain = inventoryView.displayedItemInfo
+        // Then
+        listOf(found, tapped, foundAgain).map { itemInfo -> itemInfo?.lootableItemId }.shouldContainExactly("hammer", "health-potion", "hammer")
+    }
+
+    @Test
+    fun `InventoryFull should hide the item info when the found item is left`() {
+        // Given
+        fillKnightInventoryWithHealthPotions()
+        findWhileFull("hammer")
+        // When
+        callToActionView.displayedInventoryFull
+            .shouldNotBeNull()
+            .onLeft()
+        eventBus.dispatch()
+        // Then
+        inventoryView.displayedItemInfo.shouldBeNull()
     }
 
     @Test

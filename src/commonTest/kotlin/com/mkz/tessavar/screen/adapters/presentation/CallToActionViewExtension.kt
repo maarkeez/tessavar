@@ -29,10 +29,6 @@ suspend fun ViewsForTesting.clickConfirm(callToActionView: CallToActionView) = c
 
 fun CallToActionView.isDisplayingItemButtons(): Boolean = visible && callToAction is ItemButtonsView
 
-fun CallToActionView.itemName(): String = (callToAction as ItemButtonsView).itemNameView.nameText()
-
-fun CallToActionView.itemSellPrice(): String = (callToAction as ItemButtonsView).itemSellPriceView.nameText()
-
 fun CallToActionView.itemButtonLabels(): List<String> = (callToAction as ItemButtonsView).gameButtons.map { button -> button.text }
 
 fun CallToActionView.enabledItemButtonLabels(): List<String> = (callToAction as ItemButtonsView).gameButtons.filter { button -> button.enabled }.map { button -> button.text }

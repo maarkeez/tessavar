@@ -73,6 +73,7 @@ class InventoryPresenterSwitchTest {
             battleUnitApi = apis.battleUnitApi,
             abilityApi = apis.abilityApi,
             effectApi = apis.effectApi,
+            unitApi = apis.unitApi,
             playerApi = apis.playerApi,
             battleApi = apis.battleApi,
             partyApi = apis.partyApi,

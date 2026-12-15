@@ -17,6 +17,7 @@ object InventoryViewStories : StoryBinding {
     private const val GOLD = "gold"
     private const val EQUIPPED_STORAGE_SPACE = "equippedStorageSpace"
     private const val SELECTED_STORAGE_SPACE = "selectedStorageSpace"
+    private const val ABILITY_INFO = "abilityInfo"
     private const val EXPLORING = "exploring"
     private const val OWNER = "owner"
     private const val PARTY_INDEX = "partyIndex"
@@ -31,11 +32,18 @@ object InventoryViewStories : StoryBinding {
         StoryDto(
             id = "screen-inventory--selected",
             name = "Selected",
-            description = "The storage space tapped last, framed in dark gold.",
+            description = "The storage space tapped last, framed in dark gold, and what its item does, in a card under the storage spaces.",
             args =
                 mapOf(
                     SELECTED_STORAGE_SPACE to ValueDto.text("1"),
                 ),
+        )
+    private val abilityInfo =
+        StoryDto(
+            id = "screen-inventory--ability-info",
+            name = "Ability info",
+            description = "The ability an essence teaches, tapped on its card: what it does, in place of the storage spaces and the card, until it is tapped.",
+            args = mapOf(SELECTED_STORAGE_SPACE to ValueDto.text("3"), ABILITY_INFO to ValueDto.boolean(true)),
         )
     private val exploring =
         StoryDto(
@@ -79,6 +87,7 @@ object InventoryViewStories : StoryBinding {
                     ControlDto.int(GOLD, minimum = 0, maximum = GOLD_LIMIT),
                     ControlDto.pick(EQUIPPED_STORAGE_SPACE, storageSpaces()),
                     ControlDto.pick(SELECTED_STORAGE_SPACE, storageSpaces()),
+                    ControlDto.boolean(ABILITY_INFO),
                     ControlDto.boolean(EXPLORING),
                     ControlDto.text(OWNER),
                     ControlDto.int(PARTY_INDEX, minimum = 0, maximum = PARTY_LIMIT - 1),
@@ -90,12 +99,13 @@ object InventoryViewStories : StoryBinding {
                     GOLD to ValueDto.int(120),
                     EQUIPPED_STORAGE_SPACE to ValueDto.text(NO_STORAGE_SPACE),
                     SELECTED_STORAGE_SPACE to ValueDto.text(NO_STORAGE_SPACE),
+                    ABILITY_INFO to ValueDto.boolean(false),
                     EXPLORING to ValueDto.boolean(false),
                     OWNER to ValueDto.text("Knight"),
                     PARTY_INDEX to ValueDto.int(0),
                     PARTY_SIZE to ValueDto.int(PARTY_LIMIT),
                 ),
-            stories = listOf(empty, stored, full, equipped, selected, exploring, exploringLastMember, exploringOnlyMember, exploringNoGold),
+            stories = listOf(empty, stored, full, equipped, selected, abilityInfo, exploring, exploringLastMember, exploringOnlyMember, exploringNoGold),
         )
 
     override fun render(
@@ -132,6 +142,10 @@ object InventoryViewStories : StoryBinding {
                 owner = if (args.boolean(EXPLORING)) InventoryView.Owner(args.text(OWNER), partyIndex, partySize, canGiveGold = args.int(GOLD) > 0 && partySize > 1) else null,
             )
             selectStorageSpace(selectedStorageSpace)
+            if (selectedStorageSpace == null) return@apply
+            val itemInfo = context.itemInfo(itemIds[selectedStorageSpace % itemIds.size])
+            displayItemInfo(itemInfo)
+            if (args.boolean(ABILITY_INFO)) itemInfo.taughtAbility?.let(::openAbilityInfo)
         }
     }
 

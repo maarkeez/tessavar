@@ -185,6 +185,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-inventory--full",
                     "screen-inventory--equipped",
                     "screen-inventory--selected",
+                    "screen-inventory--ability-info",
                     "screen-inventory--exploring",
                     "screen-inventory--exploring-last-member",
                     "screen-inventory--exploring-only-member",

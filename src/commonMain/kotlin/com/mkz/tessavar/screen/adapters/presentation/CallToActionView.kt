@@ -65,11 +65,7 @@ open class CallToActionView(
         }
     }
 
-    open fun displayItemButtons(
-        itemName: String,
-        itemSellPrice: Int,
-        actions: List<ItemButtonsView.Button>,
-    ) {
+    open fun displayItemButtons(actions: List<ItemButtonsView.Button>) {
         lateinit var itemButtonsView: ItemButtonsView
         val itemButtons =
             actions.map { action ->
@@ -80,7 +76,7 @@ open class CallToActionView(
                     },
                 )
             }
-        itemButtonsView = ItemButtonsView(messages, itemName = itemName, itemSellPrice = itemSellPrice, actions = itemButtons)
+        itemButtonsView = ItemButtonsView(itemButtons)
         display(itemButtonsView)
     }
 

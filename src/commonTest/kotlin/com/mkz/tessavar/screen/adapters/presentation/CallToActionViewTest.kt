@@ -156,7 +156,7 @@ class CallToActionViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `DisplayItemButtons should display the item name, its sell price and its actions when the item buttons are displayed`() =
+    fun `DisplayItemButtons should display the actions of the item when the item buttons are displayed`() =
         sharedViewsTest {
             // Given
             val callToActionView = CallToActionView(MessagesMother.messages())
@@ -168,11 +168,9 @@ class CallToActionViewTest : ViewsForTesting() {
                     ItemButtonsView.Button(label = "Cancel") {},
                 )
             // When
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = actions)
+            callToActionView.displayItemButtons(actions = actions)
             // Then
             callToActionView.isDisplayingItemButtons().shouldBeTrue()
-            callToActionView.itemName() shouldBe "Hammer"
-            callToActionView.itemSellPrice() shouldBe "50 G"
             callToActionView.itemButtonLabels().shouldContainExactly("Equip", "Discard", "Cancel")
             callToActionView.enabledItemButtonLabels().shouldContainExactly("Equip", "Cancel")
             callToActionView.fadedItemButtonLabels().shouldContainExactly("Discard")
@@ -185,7 +183,7 @@ class CallToActionViewTest : ViewsForTesting() {
             val callToActionView = CallToActionView(MessagesMother.messages())
             val actions = listOf("Equip", "Discard", "Cancel").map { label -> ItemButtonsView.Button(label = label) {} }
             // When
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = actions)
+            callToActionView.displayItemButtons(actions = actions)
             // Then
             callToActionView.buttonSides().first shouldBe 12.0
             callToActionView.buttonSides().second shouldBe (378.0 plusOrMinus 0.001)
@@ -198,7 +196,7 @@ class CallToActionViewTest : ViewsForTesting() {
             var consumed = false
             val callToActionView = CallToActionView(MessagesMother.messages())
             callToActionView.displayFinishPlayerTurn(onPlayerTurnFinished = {})
-            callToActionView.displayItemButtons(itemName = "Health Potion", itemSellPrice = 10, actions = listOf(ItemButtonsView.Button(label = "Consume") { consumed = true }))
+            callToActionView.displayItemButtons(actions = listOf(ItemButtonsView.Button(label = "Consume") { consumed = true }))
             addChild(callToActionView)
             // When
             clickItemAction(callToActionView, "Consume")
@@ -214,7 +212,7 @@ class CallToActionViewTest : ViewsForTesting() {
             val callToActionView = CallToActionView(MessagesMother.messages())
             callToActionView.displayFinishPlayerTurn(onPlayerTurnFinished = {})
             val give = ItemButtonsView.Button(label = "Give") { callToActionView.displayGiveItem(itemName = "Hammer", onCancelled = {}) }
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = listOf(give))
+            callToActionView.displayItemButtons(actions = listOf(give))
             addChild(callToActionView)
             // When
             clickItemAction(callToActionView, "Give")
@@ -256,8 +254,6 @@ class CallToActionViewTest : ViewsForTesting() {
             addChild(callToActionView)
             // When
             callToActionView.displayItemButtons(
-                itemName = "Health Potion",
-                itemSellPrice = 10,
                 actions =
                     listOf(
                         ItemButtonsView.Button(label = "Cancel") {},
@@ -333,7 +329,7 @@ class CallToActionViewTest : ViewsForTesting() {
             // Given
             val callToActionView = CallToActionView(MessagesMother.messages())
             callToActionView.displayFinishPlayerTurn(onPlayerTurnFinished = {})
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
+            callToActionView.displayItemButtons(actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
             // When
             callToActionView.dismiss()
             // Then
@@ -345,7 +341,7 @@ class CallToActionViewTest : ViewsForTesting() {
         sharedViewsTest {
             // Given
             val callToActionView = CallToActionView(MessagesMother.messages())
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
+            callToActionView.displayItemButtons(actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
             // When
             callToActionView.dismiss()
             // Then
@@ -370,7 +366,7 @@ class CallToActionViewTest : ViewsForTesting() {
             // Given
             val callToActionView = CallToActionView(MessagesMother.messages())
             callToActionView.displayFinishPlayerTurn(onPlayerTurnFinished = {})
-            callToActionView.displayItemButtons(itemName = "Hammer", itemSellPrice = 50, actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
+            callToActionView.displayItemButtons(actions = listOf(ItemButtonsView.Button(label = "Cancel") {}))
             // When
             callToActionView.hideFinishPlayerTurn()
             // Then
@@ -384,7 +380,7 @@ class CallToActionViewTest : ViewsForTesting() {
             val callToActionView = CallToActionView(MessagesMother.messages())
             callToActionView.displayFinishPlayerTurn(onPlayerTurnFinished = {})
             callToActionView.hideFinishPlayerTurn()
-            callToActionView.displayItemButtons(itemName = "Health Potion", itemSellPrice = 10, actions = listOf(ItemButtonsView.Button(label = "Consume") {}))
+            callToActionView.displayItemButtons(actions = listOf(ItemButtonsView.Button(label = "Consume") {}))
             addChild(callToActionView)
             // When
             clickItemAction(callToActionView, "Consume")

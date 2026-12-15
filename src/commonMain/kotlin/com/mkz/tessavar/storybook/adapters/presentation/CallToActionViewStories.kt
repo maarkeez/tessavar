@@ -45,7 +45,7 @@ object CallToActionViewStories : StoryBinding {
         StoryDto(
             id = "screen-call-to-action--item-buttons",
             name = "Item buttons",
-            description = "An item selected in the inventory: its name and sell price, and what to do with it.",
+            description = "An item selected in the inventory: what to do with it.",
             args = mapOf(CALL_TO_ACTION to ValueDto.text(CallToAction.ITEM_BUTTONS.name)),
         )
     private val giveItem =
@@ -138,8 +138,6 @@ object CallToActionViewStories : StoryBinding {
                     )
                 CallToAction.ITEM_BUTTONS ->
                     displayItemButtons(
-                        itemName = args.text(ITEM_NAME),
-                        itemSellPrice = args.int(ITEM_SELL_PRICE),
                         actions =
                             listOf(UiMessage.ITEM_BUTTONS_CANCEL, UiMessage.ITEM_BUTTONS_DISCARD, UiMessage.ITEM_BUTTONS_CONSUME).map { text ->
                                 val label = messages[text]

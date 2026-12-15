@@ -10,8 +10,6 @@ class FakeCallToActionView : CallToActionView(MessagesMother.messages()) {
     val finishPlayerTurnEnabledChanges = mutableListOf<Boolean>()
 
     data class DisplayedItemButtons(
-        val itemName: String,
-        val itemSellPrice: Int,
         val actions: List<ItemButtonsView.Button>,
     )
 
@@ -132,11 +130,7 @@ class FakeCallToActionView : CallToActionView(MessagesMother.messages()) {
             }
     }
 
-    override fun displayItemButtons(
-        itemName: String,
-        itemSellPrice: Int,
-        actions: List<ItemButtonsView.Button>,
-    ) {
+    override fun displayItemButtons(actions: List<ItemButtonsView.Button>) {
         displayedDiscardQuestion = null
         displayedInventoryFull = null
         displayedGiveItem = null
@@ -144,8 +138,6 @@ class FakeCallToActionView : CallToActionView(MessagesMother.messages()) {
         lateinit var itemButtons: DisplayedItemButtons
         itemButtons =
             DisplayedItemButtons(
-                itemName = itemName,
-                itemSellPrice = itemSellPrice,
                 actions =
                     actions.map { action ->
                         action.copy(onSelected = {

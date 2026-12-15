@@ -11,6 +11,9 @@ class FakeInventoryView : InventoryView(GameSceneResourcesLoader(), MessagesMoth
     var selectedStorageSpace: Int? = null
         private set
 
+    var displayedItemInfo: ItemInfoView.ItemInfo? = null
+        private set
+
     override fun setDelegate(delegate: Delegate) {
         this.delegate = delegate
     }
@@ -24,6 +27,15 @@ class FakeInventoryView : InventoryView(GameSceneResourcesLoader(), MessagesMoth
         displayedGold = gold
         displayedOwner = owner
         selectedStorageSpace = null
+        displayedItemInfo = null
+    }
+
+    override fun displayItemInfo(itemInfo: ItemInfoView.ItemInfo) {
+        displayedItemInfo = itemInfo
+    }
+
+    override fun hideItemInfo() {
+        displayedItemInfo = null
     }
 
     override fun selectStorageSpace(index: Int?) {

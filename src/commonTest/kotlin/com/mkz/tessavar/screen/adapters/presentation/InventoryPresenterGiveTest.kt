@@ -83,6 +83,7 @@ class InventoryPresenterGiveTest {
             battleUnitApi = apis.battleUnitApi,
             abilityApi = apis.abilityApi,
             effectApi = apis.effectApi,
+            unitApi = apis.unitApi,
             playerApi = apis.playerApi,
             battleApi = apis.battleApi,
             partyApi = apis.partyApi,
@@ -273,7 +274,8 @@ class InventoryPresenterGiveTest {
         callToActionView.displayedGiveItem.shouldNotBeNull().onCancelled()
         eventBus.dispatch()
         // Then
-        callToActionView.displayedItemButtons.shouldNotBeNull().itemName shouldBe "Hammer"
+        callToActionView.displayedItemButtons.shouldNotBeNull()
+        inventoryView.displayedItemInfo.shouldNotBeNull().lootableItemId shouldBe "hammer"
         battlefieldView.tilesNotDimmed.last() shouldBe setOf(knightTile)
         tapTile(vikingTile).shouldBeFalse()
         storedItems("viking-1").shouldBeEmpty()
