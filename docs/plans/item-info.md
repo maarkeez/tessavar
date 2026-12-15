@@ -1,6 +1,6 @@
 # Plan: Item info, a card that tells what an item does
 
-> **Status:** M1 built on `main`, the screenshots of M1 still to be approved.
+> **Status:** M1 and M2 built on `main`, the screenshots of M1 and M2 still to be approved.
 >
 > **Summary:** Today, tapping an item in the inventory or the shop only tells its name and its gold. E.g.: the Health
 > Potion and the Health Elixir share the same picture, and nothing says that one heals 10 HP and the other 30. Consume is
@@ -50,7 +50,7 @@ Each milestone is a few commits straight on `main`, green on CI.
 | #  | Milestone    | Done when                                                                                                                              | Status | Done in  |
 |----|--------------|----------------------------------------------------------------------------------------------------------------------------------------|--------|----------|
 | M1 | Inventory    | Tapping an item in the inventory, or finding one with the inventory full, shows its card, with the reason an ability can't be learned. | ✅      | 9b129507 |
-| M2 | Shop         | Tapping an item in the shop shows its card, with its price or its sell price.                                                          | ⬜      |          |
+| M2 | Shop         | Tapping an item in the shop shows its card, with its price or its sell price.                                                          | ✅      | 45a3fec7 |
 | M3 | Quest reward | Tapping an item of the reward in the quest detail shows its card.                                                                      | ⬜      |          |
 
 ### M1 commits
@@ -239,3 +239,5 @@ and `ui.effectInfo.increaseMaximumMana`) are reused.
 - `ItemInfoMapper.reason` maps the refusal to the reason, so the inventory and the shop tell it the same way.
 - `ui.itemInfo.maximumAbilitiesKnown` also has its singular, "{name} already knows {count} ability.", as the catalogs need
   both forms.
+- `TaughtAbilityToggle` shows the ability info in place of the card and the views it covers, and brings them back, so the
+  inventory, the shop and the quest detail do it the same way.
