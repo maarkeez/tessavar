@@ -1,6 +1,6 @@
 # Plan: Ability icons on a tile in the colour of their theme
 
-> **Status:** to do.
+> **Status:** built on `main`, its screenshots still to be approved.
 >
 > **Summary:** Today the image of an ability is a full 16x16 square of pixel art: a coloured frame with a highlight in
 > its corner, a two-tone background, and the icon over it. The HUD then puts that square in a cream slot, so a button
@@ -188,3 +188,16 @@ The seven themes:
 - No test keeps a later icon from missing its outline.
 - The prototype on the local branch `prototype/ability-icons` is the reference for the look; it isn't merged, and it
   shows Bat, Bee and Teleport in green and Cleave not mirrored.
+
+## Changes while building
+
+- **Displaying a selected ability again removes its ring and its inset**, instead of keeping them. `display(...)` already
+  removed the ring, and has to: the six buttons are used again for the next battle unit selected, so a kept ring would
+  stay on an ability of another battle unit. The test is
+  `Display should fill the button with the tile again when a selected ability is displayed again`.
+- **An ability that doesn't exist fails when its battle unit is displayed**, instead of showing a button with no icon, as
+  it has no theme to look up. Tapping it failed already, and every ability the game data names exists. The test data of
+  `BattlefieldPresenterTest`, `InventoryPresenterGiveTest` and `InventoryPresenterGiveGoldTest` had such abilities, random
+  by default, and no longer does.
+- **`AbilityInfoViewStories` builds its sample abilities with the `StoryContext`**, so their themes come from
+  `StoryContext.abilityTheme` rather than from a second list.
