@@ -24,7 +24,7 @@ open class ItemInfoView(
         const val MAXIMUM_HEIGHT = 130.0
 
         private const val PADDING = 10.0
-        private const val SECTION_SPACING = 5.0
+        private const val SECTION_SPACING = 4.0
         private const val TEXT_SIZE = HudStyle.CAPTION
         private const val LINE_SPACING = 3.0
         private const val ICON_SCALE = 2.0
@@ -33,15 +33,15 @@ open class ItemInfoView(
         private const val SENTENCES_Y = PADDING + 24
         private const val TYPE_SPACING = 8.0
 
-        private const val BANNER_HEIGHT = 24.0
+        private const val BANNER_HEIGHT = 22.0
         private const val BANNER_RADIUS = 6.0
 
-        private const val ROW_HEIGHT = 36.0
+        private const val ROW_HEIGHT = 40.0
         private const val ROW_PADDING = 4.0
         private const val ROW_ICON_SIZE = ROW_HEIGHT - 2 * ROW_PADDING
         private const val ROW_TEXT_X = ROW_PADDING + ROW_ICON_SIZE + 8
-        private const val ROW_TARGETING_Y = 21.0
-        private const val ROW_PILL_Y = 1.0
+        private const val ROW_TARGETING_Y = 20.0
+        private const val ROW_PILL_Y = 2.0
         private const val PILL_SPACING = 4.0
     }
 
