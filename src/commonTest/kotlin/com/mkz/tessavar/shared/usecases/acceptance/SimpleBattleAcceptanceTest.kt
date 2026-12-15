@@ -88,6 +88,7 @@ class SimpleBattleAcceptanceTest {
                 abilityEffects = listOf(Ability.Dto.AbilityEffectDto(effectId = lowPhysicalDamage.id, target = EffectTargetDto(type = EffectTargetDto.Type.TARGETED_BATTLE_UNIT))),
                 targeting = Ability.Dto.TargetingDto.ADJACENT_ENEMY,
                 summonDuration = null,
+                range = null,
             )
         abilityApi.requestAbilityCreation(sword)
 

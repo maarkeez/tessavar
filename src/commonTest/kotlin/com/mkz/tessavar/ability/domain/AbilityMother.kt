@@ -13,6 +13,7 @@ object AbilityMother {
         abilityEffects: List<Ability.Dto.AbilityEffectDto> = abilityEffects(),
         targeting: Ability.Dto.TargetingDto = targeting(),
         summonDuration: Int? = null,
+        range: Int? = range(targeting),
     ) = Ability.create(
         dto =
             Ability.Dto(
@@ -22,6 +23,7 @@ object AbilityMother {
                 abilityEffects = abilityEffects,
                 targeting = targeting,
                 summonDuration = summonDuration,
+                range = range,
             ),
     )
 
@@ -30,6 +32,8 @@ object AbilityMother {
     fun manaCost() = Random.nextInt(0, 999)
 
     fun cooldown() = Random.nextInt(0, 99)
+
+    fun range(targeting: Ability.Dto.TargetingDto): Int? = if (targeting == Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT) 4 else null
 
     fun abilityEffects() = List(Random.nextInt(1, 4)) { abilityEffect() }
 

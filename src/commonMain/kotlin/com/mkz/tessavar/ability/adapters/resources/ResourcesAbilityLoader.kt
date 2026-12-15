@@ -33,6 +33,7 @@ class ResourcesAbilityLoader(
         val targeting: String,
         val effects: List<AbilityEffectDefinition>,
         val summonDuration: Int? = null,
+        val range: Int? = null,
     ) {
         fun toDto(abilityId: String): Ability.Dto =
             Ability.Dto(
@@ -42,6 +43,7 @@ class ResourcesAbilityLoader(
                 targeting = enumOf<TargetingDto>("targeting", targeting),
                 abilityEffects = effects.map { it.toDto() },
                 summonDuration = summonDuration,
+                range = range,
             )
     }
 

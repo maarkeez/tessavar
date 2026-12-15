@@ -18,6 +18,8 @@ fun AbilityInfoView.isReasonInBanner(): Boolean {
 
 fun AbilityInfoView.targeting(): String = targetingText.text
 
+fun AbilityInfoView.targetingRight(): Double = targetingText.x + targetingText.width
+
 fun AbilityInfoView.effects(): List<String> = effectWords.map { words -> words.joinToString(" ") { word -> word.text } }
 
 fun AbilityInfoView.highlightedWords(): List<String> = effectWords.flatten().filter { word -> word.color == HudStyle.SELECTION }.map { word -> word.text }

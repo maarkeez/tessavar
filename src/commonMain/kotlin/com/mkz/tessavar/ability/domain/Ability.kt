@@ -4,6 +4,10 @@ import com.mkz.tessavar.ability.domain.AbilityError.AbilityCooldownAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityEffectsAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityEmptyEffects
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityManaCostAboveLimit
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeAboveLimit
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeBelowMinimum
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeMissing
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeNotAllowed
 import com.mkz.tessavar.ability.domain.AbilityError.AbilitySummonDurationAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilitySummonDurationBelowMinimum
 import com.mkz.tessavar.ability.domain.AbilityError.EmptyAbilityId
@@ -19,9 +23,16 @@ data class Ability private constructor(
     private val cooldown: Cooldown,
     private val summonDuration: SummonDuration?,
     private val targeting: Targeting,
+    private val range: Range?,
     private val abilityEffects: AbilityEffects,
     private val events: Set<AbilityEvent>,
 ) {
+    init {
+        val requiresRange = targeting == Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
+        if (requiresRange && range == null) throw AbilityRangeMissing()
+        if (!requiresRange && range != null) throw AbilityRangeNotAllowed()
+    }
+
     companion object {
         fun create(dto: Dto): Ability =
             Ability(
@@ -30,6 +41,7 @@ data class Ability private constructor(
                 cooldown = Cooldown(dto.cooldown),
                 summonDuration = dto.summonDuration?.let(::SummonDuration),
                 targeting = Targeting(dto.targeting),
+                range = dto.range?.let(::Range),
                 abilityEffects = AbilityEffects.fromDtos(dto.abilityEffects),
                 events = setOf(AbilityCreated(abilityId = dto.id)),
             )
@@ -43,6 +55,7 @@ data class Ability private constructor(
             targeting = targeting.toDto(),
             abilityEffects = abilityEffects.toDto(),
             summonDuration = summonDuration?.value,
+            range = range?.value,
         )
 
     fun pullEvents(): Pair<Set<AbilityEvent>, Ability> = events to copy(events = emptySet())
@@ -79,6 +92,15 @@ data class Ability private constructor(
         init {
             if (value < 1) throw AbilitySummonDurationBelowMinimum()
             if (value > 99) throw AbilitySummonDurationAboveLimit()
+        }
+    }
+
+    @JvmInline private value class Range(
+        val value: Int,
+    ) {
+        init {
+            if (value < 1) throw AbilityRangeBelowMinimum()
+            if (value > 99) throw AbilityRangeAboveLimit()
         }
     }
 
@@ -181,6 +203,7 @@ data class Ability private constructor(
         val targeting: TargetingDto,
         val abilityEffects: List<AbilityEffectDto>,
         val summonDuration: Int?,
+        val range: Int?,
     ) {
         enum class TargetingDto {
             CASTER,

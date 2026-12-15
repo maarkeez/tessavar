@@ -1,9 +1,15 @@
 package com.mkz.tessavar.ability.domain
 
+import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.ADJACENT_ENEMY
+import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityCooldownAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityEffectsAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityEmptyEffects
 import com.mkz.tessavar.ability.domain.AbilityError.AbilityManaCostAboveLimit
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeAboveLimit
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeBelowMinimum
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeMissing
+import com.mkz.tessavar.ability.domain.AbilityError.AbilityRangeNotAllowed
 import com.mkz.tessavar.ability.domain.AbilityError.AbilitySummonDurationAboveLimit
 import com.mkz.tessavar.ability.domain.AbilityError.AbilitySummonDurationBelowMinimum
 import com.mkz.tessavar.ability.domain.AbilityError.EmptyAbilityId
@@ -269,5 +275,83 @@ class AbilityTest {
         val (pulledEvents, _) = updatedAbility.pullEvents()
         // Then
         pulledEvents.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Create should create ability when the range is at the minimum`() {
+        // Given
+        val dto =
+            ability(targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT)
+                .toDto()
+                .copy(range = 1)
+        // When
+        val createdAbility = Ability.create(dto = dto)
+        // Then
+        createdAbility.toDto().range shouldBe 1
+    }
+
+    @Test
+    fun `Create should create ability when the range is at the limit`() {
+        // Given
+        val dto =
+            ability(targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT)
+                .toDto()
+                .copy(range = 99)
+        // When
+        val createdAbility = Ability.create(dto = dto)
+        // Then
+        createdAbility.toDto().range shouldBe 99
+    }
+
+    @Test
+    fun `Create should fail when the range is below the minimum`() {
+        // Given
+        val dto =
+            ability(targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT)
+                .toDto()
+                .copy(range = 0)
+        // When
+        val createdAbility = runCatching { Ability.create(dto = dto) }
+        // Then
+        createdAbility.exceptionOrNull().shouldBeTypeOf<AbilityRangeBelowMinimum>()
+    }
+
+    @Test
+    fun `Create should fail when the range is above the limit`() {
+        // Given
+        val dto =
+            ability(targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT)
+                .toDto()
+                .copy(range = 100)
+        // When
+        val createdAbility = runCatching { Ability.create(dto = dto) }
+        // Then
+        createdAbility.exceptionOrNull().shouldBeTypeOf<AbilityRangeAboveLimit>()
+    }
+
+    @Test
+    fun `Create should fail when the targeting needs a range and there is none`() {
+        // Given
+        val dto =
+            ability(targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT)
+                .toDto()
+                .copy(range = null)
+        // When
+        val createdAbility = runCatching { Ability.create(dto = dto) }
+        // Then
+        createdAbility.exceptionOrNull().shouldBeTypeOf<AbilityRangeMissing>()
+    }
+
+    @Test
+    fun `Create should fail when there is a range and the targeting does not allow it`() {
+        // Given
+        val dto =
+            ability(targeting = ADJACENT_ENEMY)
+                .toDto()
+                .copy(range = 4)
+        // When
+        val createdAbility = runCatching { Ability.create(dto = dto) }
+        // Then
+        createdAbility.exceptionOrNull().shouldBeTypeOf<AbilityRangeNotAllowed>()
     }
 }

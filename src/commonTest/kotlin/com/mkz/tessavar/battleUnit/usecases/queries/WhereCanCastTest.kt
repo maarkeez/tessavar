@@ -1,6 +1,7 @@
 package com.mkz.tessavar.battleUnit.usecases.queries
 
 import com.mkz.tessavar.ability.domain.Ability
+import com.mkz.tessavar.ability.domain.AbilityMother
 import com.mkz.tessavar.ability.domain.AbilityMother.ability
 import com.mkz.tessavar.battleUnit.domain.BattleUnitMother.battleUnit
 import com.mkz.tessavar.battlefield.domain.BattlefieldMother.battlefield
@@ -18,7 +19,10 @@ class WhereCanCastTest {
     private val player = player(id = "player-1").toDto()
     private val opponent = player(id = "player-2").toDto()
 
-    private fun storeAbility(targeting: Ability.Dto.TargetingDto) = queries.abilityRepository.create(ability(id = "ability-1", targeting = targeting))
+    private fun storeAbility(
+        targeting: Ability.Dto.TargetingDto,
+        range: Int? = AbilityMother.range(targeting),
+    ) = queries.abilityRepository.create(ability(id = "ability-1", targeting = targeting, range = range))
 
     private fun battlefieldWith(
         map: String,
@@ -186,5 +190,60 @@ class WhereCanCastTest {
         val result = whereCanCast("C-1", "ability-1")
         // Then
         result.shouldContainExactly(WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(row = 0, column = 1))))
+    }
+
+    @Test
+    fun `should return only the vacant tiles within the range when the ability targets vacant tiles adjacent to other battle units`() {
+        // Given
+        storeAbility(targeting = Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range = 4)
+        battlefieldWith(
+            """
+            C . . . . .
+            . . A . . O
+            . . . . . .
+            """,
+            players = mapOf('C' to player.id, 'A' to player.id, 'O' to opponent.id),
+        )
+        // When
+        val result = whereCanCast("C-1", "ability-1")
+        // Then
+        result.shouldContainExactlyInAnyOrder(
+            WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(0, 2))),
+            WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(1, 1))),
+            WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(1, 3))),
+            WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(2, 2))),
+        )
+    }
+
+    @Test
+    fun `should return a tile exactly at the range when the ability targets vacant tiles adjacent to other battle units`() {
+        // Given
+        storeAbility(targeting = Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range = 4)
+        battlefieldWith(
+            """
+            C . . . . O
+            """,
+            players = mapOf('C' to player.id, 'O' to opponent.id),
+        )
+        // When
+        val result = whereCanCast("C-1", "ability-1")
+        // Then
+        result.shouldContainExactly(WhereCanCast.CastGroup(listOf(WhereCanCast.PositionDto(0, 4))))
+    }
+
+    @Test
+    fun `should return empty list when every other battle unit is out of range`() {
+        // Given
+        storeAbility(targeting = Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range = 4)
+        battlefieldWith(
+            """
+            C . . . . . O
+            """,
+            players = mapOf('C' to player.id, 'O' to opponent.id),
+        )
+        // When
+        val result = whereCanCast("C-1", "ability-1")
+        // Then
+        result.shouldBeEmpty()
     }
 }

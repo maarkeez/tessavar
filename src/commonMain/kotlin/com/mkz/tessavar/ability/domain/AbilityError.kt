@@ -25,6 +25,14 @@ sealed class AbilityError(
 
     class AbilitySummonDurationNotAllowed : AbilityError(message = "Only an ability deploying a battle unit can have a summon duration")
 
+    class AbilityRangeBelowMinimum : AbilityError(message = "Ability range is lower than 1")
+
+    class AbilityRangeAboveLimit : AbilityError(message = "Ability range is higher than 99")
+
+    class AbilityRangeMissing : AbilityError(message = "Ability cast on a vacant tile adjacent to another battle unit requires a range")
+
+    class AbilityRangeNotAllowed : AbilityError(message = "Only an ability cast on a vacant tile adjacent to another battle unit can have a range")
+
     class AbilityEmptyEffects : AbilityError(message = "At least one effect is required")
 
     class AbilityEffectsAboveLimit : AbilityError(message = "Maximum of 3 effects are allowed")

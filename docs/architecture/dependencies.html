@@ -209,10 +209,10 @@ const DATA = {
   "subdomains": [
     {"name": "ability", "files": 14, "fanIn": 4, "fanOut": 2, "instability": 0.33, "importsIn": 29, "importsOut": 15},
     {"name": "battle", "files": 21, "fanIn": 8, "fanOut": 1, "instability": 0.11, "importsIn": 40, "importsOut": 22},
-    {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 71, "importsOut": 176},
-    {"name": "battlefield", "files": 44, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 115, "importsOut": 40},
+    {"name": "battleUnit", "files": 66, "fanIn": 7, "fanOut": 7, "instability": 0.5, "importsIn": 71, "importsOut": 177},
+    {"name": "battlefield", "files": 45, "fanIn": 10, "fanOut": 4, "instability": 0.29, "importsIn": 118, "importsOut": 40},
     {"name": "building", "files": 11, "fanIn": 3, "fanOut": 2, "instability": 0.4, "importsIn": 7, "importsOut": 17},
-    {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 107},
+    {"name": "cpuBattleBrain", "files": 35, "fanIn": 2, "fanOut": 10, "instability": 0.83, "importsIn": 7, "importsOut": 109},
     {"name": "cpuWanderBrain", "files": 26, "fanIn": 1, "fanOut": 7, "instability": 0.88, "importsIn": 1, "importsOut": 56},
     {"name": "decoration", "files": 11, "fanIn": 2, "fanOut": 1, "instability": 0.33, "importsIn": 5, "importsOut": 9},
     {"name": "effect", "files": 13, "fanIn": 9, "fanOut": 1, "instability": 0.1, "importsIn": 82, "importsOut": 13},
@@ -307,7 +307,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/battleUnit/usecases/commands/RequestJoinBattle.kt", "layer": "usecases", "name": "battle.domain.BattleEvent"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/commands/RequestLeaveBattle.kt", "layer": "usecases", "name": "battle.domain.BattleEvent"}
     ]},
-    {"from": "battleUnit", "to": "battlefield", "weight": 36, "files": 22, "imports": [
+    {"from": "battleUnit", "to": "battlefield", "weight": 37, "files": 22, "imports": [
       {"file": "com/mkz/tessavar/battleUnit/adapters/events/OnTerrainEffectApplied.kt", "layer": "adapters", "name": "battlefield.domain.BattlefieldEvent"},
       {"file": "com/mkz/tessavar/battleUnit/adapters/presentation/BattleUnitApi.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/battleUnit/domain/BattleUnit.kt", "layer": "domain", "name": "battlefield.domain.Battlefield"},
@@ -336,6 +336,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.IsTileVacant"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchOccupant"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchPosition"},
+      {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchTilesApart"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchVacantTiles"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanWalk.kt", "layer": "usecases", "name": "battlefield.domain.Battlefield"},
       {"file": "com/mkz/tessavar/battleUnit/usecases/queries/WhereCanWalk.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchVacantTiles"},
@@ -578,7 +579,7 @@ const DATA = {
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWalk.kt", "layer": "usecases", "name": "battleUnit.usecases.queries.WhereCanWalk"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWander.kt", "layer": "usecases", "name": "battleUnit.usecases.queries.SearchBattleUnitById"}
     ]},
-    {"from": "cpuBattleBrain", "to": "battlefield", "weight": 17, "files": 10, "imports": [
+    {"from": "cpuBattleBrain", "to": "battlefield", "weight": 19, "files": 10, "imports": [
       {"file": "com/mkz/tessavar/cpuBattleBrain/adapters/events/OnTileOccupied.kt", "layer": "adapters", "name": "battlefield.domain.BattlefieldEvent"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/adapters/presentation/CpuBattleBrainApi.kt", "layer": "adapters", "name": "battlefield.adapters.presentation.BattlefieldApi"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/commands/MakeNextDecision.kt", "layer": "usecases", "name": "battlefield.domain.Battlefield"},
@@ -591,8 +592,10 @@ const DATA = {
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/SearchTerrainHealthEffect.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchTerrainId"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhatShouldCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchOccupant"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhatShouldCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchPosition"},
+      {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhatShouldCast.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchTilesApart"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWalk.kt", "layer": "usecases", "name": "battlefield.domain.Battlefield"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWalk.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchPosition"},
+      {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWalk.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchTilesApart"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWander.kt", "layer": "usecases", "name": "battlefield.domain.Battlefield.Dto.PositionDto"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWander.kt", "layer": "usecases", "name": "battlefield.usecases.queries.IsTileVacant"},
       {"file": "com/mkz/tessavar/cpuBattleBrain/usecases/queries/WhereShouldWander.kt", "layer": "usecases", "name": "battlefield.usecases.queries.SearchPosition"}

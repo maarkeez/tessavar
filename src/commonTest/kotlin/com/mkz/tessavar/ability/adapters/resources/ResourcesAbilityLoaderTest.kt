@@ -4,6 +4,7 @@ import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.CASTER
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_BATTLE_UNIT
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_TILE
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.ADJACENT_ENEMY
+import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_CASTER
 import com.mkz.tessavar.ability.domain.AbilityMother.ability
 import com.mkz.tessavar.ability.domain.AbilityMother.abilityEffect
@@ -98,5 +99,39 @@ class ResourcesAbilityLoaderTest {
             val initialisation = suspend { loader.initResources() }
             // Then
             shouldThrow<IllegalStateException> { initialisation() }.message.shouldContain("ability/skull.toml").shouldContain("ANYWHERE")
+        }
+
+    @Test
+    fun `should load the range of an ability cast next to another battle unit`() =
+        runTest {
+            // Given
+            val abilityRoot =
+                MemoryVfsMix(
+                    "ability/teleport.toml" to
+                        """
+                        manaCost = 5
+                        cooldown = 1
+                        targeting = "VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT"
+                        range = 3
+
+                        [[effects]]
+                        effectId = "teleport"
+                        target = "CASTER"
+                        """.trimIndent(),
+                )["ability"]
+            val loader = ResourcesAbilityLoader(abilityRoot = abilityRoot)
+            // When
+            loader.initResources()
+            // Then
+            loader.loadAbilities().shouldContainExactly(
+                ability(
+                    id = "teleport",
+                    manaCost = 5,
+                    cooldown = 1,
+                    targeting = VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
+                    abilityEffects = listOf(abilityEffect(effectId = "teleport", target = CASTER)),
+                    range = 3,
+                ).toDto(),
+            )
         }
 }

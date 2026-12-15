@@ -116,6 +116,7 @@ class BattleUnitApi(
             battlefieldApi.searchVacantTiles,
             adjacencyService,
             battlefieldApi.isTileVacant,
+            battlefieldApi.searchTilesApart,
         )
     val canCastAbility =
         CanCastAbility(

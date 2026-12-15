@@ -9,13 +9,13 @@ import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitById
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanCast
 import com.mkz.tessavar.battlefield.usecases.queries.SearchOccupant
 import com.mkz.tessavar.battlefield.usecases.queries.SearchPosition
+import com.mkz.tessavar.battlefield.usecases.queries.SearchTilesApart
 import com.mkz.tessavar.cpuBattleBrain.usecases.services.MINIMUM_UTILITY_GAIN
 import com.mkz.tessavar.effect.domain.Effect
 import com.mkz.tessavar.effect.domain.Effect.Dto.EffectOutcomeDto.TypeDto
 import com.mkz.tessavar.effect.domain.Effect.Dto.TimingDto.TimingTypeDto
 import com.mkz.tessavar.effect.usecases.queries.SearchEffectById
 import com.mkz.tessavar.unit.usecases.queries.SearchUnitById
-import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.random.Random
@@ -29,6 +29,7 @@ class WhatShouldCast(
     private val searchEffectById: SearchEffectById,
     private val searchOccupant: SearchOccupant,
     private val searchPosition: SearchPosition,
+    private val searchTilesApart: SearchTilesApart,
     private val searchEnemiesWithinReach: SearchEnemiesWithinReach,
     private val healingNeed: HealingNeed,
     private val random: Random = Random.Default,
@@ -267,7 +268,9 @@ class WhatShouldCast(
         val nearestEnemy =
             enemiesWithinReach
                 .mapNotNull { enemy ->
-                    searchPosition(occupantId = enemy.id)?.let { position -> enemy to abs(position.row - tile.row) + abs(position.column - tile.column) }
+                    searchPosition(occupantId = enemy.id)?.let { position ->
+                        enemy to searchTilesApart(fromRow = tile.row, fromColumn = tile.column, toRow = position.row, toColumn = position.column)
+                    }
                 }.minByOrNull { (_, distance) -> distance }
         if (damage <= 0 || nearestEnemy == null) return 0.0
         val (enemy, distance) = nearestEnemy

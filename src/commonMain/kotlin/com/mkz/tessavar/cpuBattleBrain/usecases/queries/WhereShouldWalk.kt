@@ -5,6 +5,7 @@ import com.mkz.tessavar.battleUnit.usecases.queries.SearchBattleUnitsByPlayerId
 import com.mkz.tessavar.battleUnit.usecases.queries.WhereCanWalk
 import com.mkz.tessavar.battlefield.domain.Battlefield
 import com.mkz.tessavar.battlefield.usecases.queries.SearchPosition
+import com.mkz.tessavar.battlefield.usecases.queries.SearchTilesApart
 import com.mkz.tessavar.cpuBattleBrain.usecases.services.MINIMUM_UTILITY_GAIN
 import com.mkz.tessavar.cpuBattleBrain.usecases.services.terrainHealthContribution
 import kotlin.math.abs
@@ -14,6 +15,7 @@ class WhereShouldWalk(
     private val whereCanWalk: WhereCanWalk,
     private val searchBattleUnitById: SearchBattleUnitById,
     private val searchPosition: SearchPosition,
+    private val searchTilesApart: SearchTilesApart,
     private val searchEnemiesWithinReach: SearchEnemiesWithinReach,
     private val healingNeed: HealingNeed,
     private val searchTerrainHealthEffect: SearchTerrainHealthEffect,
@@ -169,5 +171,5 @@ class WhereShouldWalk(
     private fun tilesApart(
         from: Battlefield.Dto.PositionDto,
         to: Battlefield.Dto.PositionDto,
-    ): Int = (abs(from.row - to.row) + abs(from.column - to.column))
+    ): Int = searchTilesApart(fromRow = from.row, fromColumn = from.column, toRow = to.row, toColumn = to.column)
 }

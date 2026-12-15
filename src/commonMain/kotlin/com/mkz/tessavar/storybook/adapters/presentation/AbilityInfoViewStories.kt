@@ -25,7 +25,7 @@ object AbilityInfoViewStories : StoryBinding {
             AbilityInfo("skull", manaCost = 10, cooldown = 0, Targeting.ADJACENT_ENEMY, listOf(Effect.Damage(10), Effect.OnDefeatedDamageAdjacentAllies(damage = 3, turns = 5))),
             AbilityInfo("bat", manaCost = 10, cooldown = 0, Targeting.VACANT_TILE_ADJACENT_TO_CASTER, listOf(Effect.Summon(unitId = "bat", turns = 5, baseMaximumHealth = 10))),
             AbilityInfo("mending", manaCost = 10, cooldown = 2, Targeting.CASTER, listOf(Effect.HealCaster(15), Effect.HealAdjacentAllies(15))),
-            AbilityInfo("teleport", manaCost = 5, cooldown = 1, Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, listOf(Effect.Teleport)),
+            AbilityInfo("teleport", manaCost = 5, cooldown = 1, Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, listOf(Effect.Teleport), range = 4),
             AbilityInfo("cleave", manaCost = 5, cooldown = 1, Targeting.ALL_ADJACENT_ENEMIES, listOf(Effect.Damage(15))),
             AbilityInfo(
                 "venom-strike",
@@ -103,6 +103,13 @@ object AbilityInfoViewStories : StoryBinding {
             description = "A heal of the caster and of its adjacent allies, marked green in the diagram.",
             args = mapOf(ABILITY to ValueDto.text("mending")),
         )
+    private val teleport =
+        StoryDto(
+            id = "screen-ability-info--teleport",
+            name = "Teleport",
+            description = "A tile next to another unit, with how far it can be.",
+            args = mapOf(ABILITY to ValueDto.text("teleport")),
+        )
     private val inCooldown =
         StoryDto(
             id = "screen-ability-info--in-cooldown",
@@ -174,7 +181,7 @@ object AbilityInfoViewStories : StoryBinding {
                     ControlDto.int(REMAINING_MANA, minimum = 0, maximum = MANA_LIMIT),
                 ),
             args = mapOf(ABILITY to ValueDto.text("sword"), COOLDOWN_TURNS_LEFT to ValueDto.int(0), REMAINING_MANA to ValueDto.int(MANA_LIMIT)),
-            stories = listOf(sword, skull, bat, mending, inCooldown, notEnoughMana, splash, fireball, thunder, firePunch, thunderPunch, waterPunch),
+            stories = listOf(sword, skull, bat, mending, teleport, inCooldown, notEnoughMana, splash, fireball, thunder, firePunch, thunderPunch, waterPunch),
         )
 
     override fun render(

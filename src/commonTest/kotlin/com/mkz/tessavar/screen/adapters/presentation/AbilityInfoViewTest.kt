@@ -67,6 +67,15 @@ class AbilityInfoViewTest : ViewsForTesting() {
                     Effect.IfOngoing(ongoingEffectId = "venom-damage", effect = Effect.DamageAdjacentAllies(effectId = "venom-damage", damage = 3, turns = 5)),
                 ),
         )
+    private val teleport =
+        AbilityInfo(
+            abilityId = "teleport",
+            manaCost = 5,
+            cooldown = 1,
+            targeting = Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
+            effects = listOf(Effect.Teleport),
+            range = 4,
+        )
 
     private suspend fun abilityInfoView() = AbilityInfoView(AbilityInfoView.WIDTH, loadedResourcesLoader(), MessagesMother.messages())
 
@@ -246,5 +255,28 @@ class AbilityInfoViewTest : ViewsForTesting() {
             abilityInfoView.hide()
             // Then
             abilityInfoView.isVisibleToUser().shouldBeFalse()
+        }
+
+    @Test
+    fun `AbilityInfoView should tell how far the tile can be when the ability has a range`() =
+        sharedViewsTest {
+            // Given
+            val abilityInfoView = abilityInfoView()
+            // When
+            abilityInfoView.display(teleport)
+            // Then
+            abilityInfoView.targeting() shouldBe "An empty tile next to another unit, up to 4 tiles away"
+        }
+
+    @Test
+    fun `AbilityInfoView should keep the range inside the card when the language is Spanish`() =
+        sharedViewsTest {
+            // Given
+            val abilityInfoView = AbilityInfoView(AbilityInfoView.WIDTH, loadedResourcesLoader(), MessagesMother.messages("es"))
+            // When
+            abilityInfoView.display(teleport)
+            // Then
+            abilityInfoView.targeting() shouldBe "Una casilla vacía junto a otra unidad, a 4 casillas o menos"
+            abilityInfoView.targetingRight() shouldBeLessThanOrEqual AbilityInfoView.WIDTH
         }
 }

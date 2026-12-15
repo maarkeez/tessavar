@@ -9,6 +9,7 @@ import com.mkz.tessavar.battlefield.domain.Battlefield
 import com.mkz.tessavar.battlefield.usecases.queries.IsTileVacant
 import com.mkz.tessavar.battlefield.usecases.queries.SearchOccupant
 import com.mkz.tessavar.battlefield.usecases.queries.SearchPosition
+import com.mkz.tessavar.battlefield.usecases.queries.SearchTilesApart
 import com.mkz.tessavar.battlefield.usecases.queries.SearchVacantTiles
 
 class WhereCanCast(
@@ -19,6 +20,7 @@ class WhereCanCast(
     private val searchVacantTiles: SearchVacantTiles,
     private val adjacencyService: AdjacencyService,
     private val isTileVacant: IsTileVacant,
+    private val searchTilesApart: SearchTilesApart,
 ) {
     operator fun invoke(
         battleUnitId: String,
@@ -34,7 +36,11 @@ class WhereCanCast(
                 if (positions.isEmpty()) emptyList() else listOf(CastGroup(positions))
             }
             Ability.Dto.TargetingDto.CASTER -> listOf(CastGroup(listOf(PositionDto(row = currentPosition.row, column = currentPosition.column))))
-            Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT -> searchVacantTilesAdjacentToBattleUnitsExcluding(battleUnit.toDto().id)
+            Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT ->
+                searchVacantTilesAdjacentToBattleUnitsExcluding(battleUnit.toDto().id)
+                    .filter { tilePosition ->
+                        searchTilesApart(fromRow = currentPosition.row, fromColumn = currentPosition.column, toRow = tilePosition.row, toColumn = tilePosition.column) <= ability.range!!
+                    }.map { tilePosition -> CastGroup(listOf(tilePosition)) }
             Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_CASTER ->
                 searchVacantTiles(occupantId = battleUnit.toDto().id, tilesAround = 1)
                     .filter { tilePosition ->
@@ -43,7 +49,7 @@ class WhereCanCast(
         }
     }
 
-    private fun searchVacantTilesAdjacentToBattleUnitsExcluding(id: String): List<CastGroup> {
+    private fun searchVacantTilesAdjacentToBattleUnitsExcluding(id: String): List<PositionDto> {
         return buildList {
             val allBattleUnits =
                 battleUnitRepository
@@ -75,7 +81,7 @@ class WhereCanCast(
                     )
                 listOf(northPosition, southPosition, eastPosition, westPosition).forEach { position ->
                     if (isTileVacant(position.row, position.column)) {
-                        add(CastGroup(listOf(position)))
+                        add(position)
                     }
                 }
             }

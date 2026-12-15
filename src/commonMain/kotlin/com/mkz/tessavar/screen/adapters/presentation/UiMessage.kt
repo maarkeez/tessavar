@@ -203,7 +203,7 @@ enum class UiMessage(
     ABILITY_INFO_TARGETING_ADJACENT_ENEMY("ui.abilityInfo.targeting.adjacentEnemy"),
     ABILITY_INFO_TARGETING_ALL_ADJACENT_ENEMIES("ui.abilityInfo.targeting.allAdjacentEnemies"),
     ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_CASTER("ui.abilityInfo.targeting.vacantTileAdjacentToCaster"),
-    ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT("ui.abilityInfo.targeting.vacantTileAdjacentToAnotherBattleUnit"),
+    ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT("ui.abilityInfo.targeting.vacantTileAdjacentToAnotherBattleUnit", isPlural = true),
     ABILITY_INFO_DAMAGE("ui.abilityInfo.effect.damage"),
     ABILITY_INFO_DAMAGE_ON_PLAYER_TURN_STARTED("ui.abilityInfo.effect.damageOnPlayerTurnStarted", isPlural = true),
     ABILITY_INFO_HEAL_CASTER("ui.abilityInfo.effect.healCaster"),

@@ -990,10 +990,12 @@ msgctxt "ui.abilityInfo.targeting.vacantTileAdjacentToCaster"
 msgid "An empty tile next to you"
 msgstr "Una casilla vacía junto a ti"
 
-#. Where an ability is cast: an empty tile next to another battle unit.
+#. Where an ability is cast: an empty tile next to another battle unit. {range}: the most tiles away from the caster it can be, rows plus columns.
 msgctxt "ui.abilityInfo.targeting.vacantTileAdjacentToAnotherBattleUnit"
-msgid "An empty tile next to another unit"
-msgstr "Una casilla vacía junto a otra unidad"
+msgid "An empty tile next to another unit, up to {range} tile away"
+msgid_plural "An empty tile next to another unit, up to {range} tiles away"
+msgstr[0] "Una casilla vacía junto a otra unidad, a {range} casilla o menos"
+msgstr[1] "Una casilla vacía junto a otra unidad, a {range} casillas o menos"
 
 #. {damage}: the health points the target loses.
 msgctxt "ui.abilityInfo.effect.damage"

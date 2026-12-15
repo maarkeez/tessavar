@@ -18,6 +18,7 @@ import com.mkz.tessavar.effect.domain.EffectMother.negateActionsEffect
 import com.mkz.tessavar.effect.domain.EffectMother.resistEffect
 import com.mkz.tessavar.effect.domain.EffectMother.restoreManaEffect
 import com.mkz.tessavar.effect.domain.EffectMother.summonEffect
+import com.mkz.tessavar.effect.domain.EffectMother.teleportEffect
 import com.mkz.tessavar.screen.adapters.presentation.AbilityInfoView.AbilityInfo
 import com.mkz.tessavar.unit.domain.UnitMother.unit
 import io.kotest.assertions.throwables.shouldThrow
@@ -191,5 +192,17 @@ class AbilityInfoMapperTest {
         // Then
         error.message shouldContain "'mana-burst'"
         error.message shouldContain "'mana-potion-restore'"
+    }
+
+    @Test
+    fun `AbilityInfoMapper should give the range when the ability has one`() {
+        // Given
+        val teleportEffect = teleportEffect(id = "teleport").toDto()
+        val teleport = ability(targeting = TargetingDto.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, abilityEffects = listOf(abilityEffect("teleport", CASTER)), range = 4).toDto()
+        // When
+        val abilityInfo = abilityInfo(teleport, teleportEffect)
+        // Then
+        abilityInfo.targeting shouldBe AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
+        abilityInfo.range shouldBe 4
     }
 }

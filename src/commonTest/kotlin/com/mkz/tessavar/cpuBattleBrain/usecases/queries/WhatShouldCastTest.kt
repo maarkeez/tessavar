@@ -437,4 +437,16 @@ class WhatShouldCastTest {
         // Then
         decision?.abilityId shouldBe "heal"
     }
+
+    @Test
+    fun `should not teleport when no tile is within the range`() {
+        // Given
+        val shortTeleport = Ability.create(teleport.toDto().copy(range = 1))
+        givenRat(remainingHealth = 20, abilities = listOf(sword, heal, shortTeleport))
+        givenKnight(id = "knight-1", position = WhereCanCast.PositionDto(row = 0, column = 3), remainingHealth = 100)
+        // When
+        val decision = whatShouldCast(ratId)
+        // Then
+        decision.shouldBeNull()
+    }
 }

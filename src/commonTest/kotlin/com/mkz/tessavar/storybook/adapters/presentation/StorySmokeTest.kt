@@ -127,6 +127,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-ability-info--skull",
                     "screen-ability-info--bat",
                     "screen-ability-info--mending",
+                    "screen-ability-info--teleport",
                     "screen-ability-info--in-cooldown",
                     "screen-ability-info--not-enough-mana",
                     "screen-ability-info--splash",

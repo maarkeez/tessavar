@@ -25,6 +25,7 @@ import com.mkz.tessavar.battlefield.usecases.queries.SearchOccupant
 import com.mkz.tessavar.battlefield.usecases.queries.SearchPosition
 import com.mkz.tessavar.battlefield.usecases.queries.SearchShortestPath
 import com.mkz.tessavar.battlefield.usecases.queries.SearchTerrainId
+import com.mkz.tessavar.battlefield.usecases.queries.SearchTilesApart
 import com.mkz.tessavar.battlefield.usecases.queries.SearchVacantTiles
 import com.mkz.tessavar.battlefield.usecases.queries.SearchWalkingDistance
 import com.mkz.tessavar.cpuBattleBrain.adapters.storage.InMemoryCpuBattleBrainRepository
@@ -107,6 +108,7 @@ class InMemoryQueries(
     val searchVacantTiles = SearchVacantTiles(isTileVacant, battlefieldRepository)
     val searchShortestPath = SearchShortestPath(isTileVacant)
     val searchWalkingDistance = SearchWalkingDistance(isTileVacant)
+    val searchTilesApart = SearchTilesApart()
 
     val adjacencyService = AdjacencyService()
     val adjacentAllies = AdjacentAllies(battleUnitRepository, searchOccupant, adjacencyService)
@@ -127,6 +129,7 @@ class InMemoryQueries(
             searchVacantTiles,
             adjacencyService,
             isTileVacant,
+            searchTilesApart,
         )
     val castResolution = CastResolution(battleUnitRepository, searchPosition, searchOccupant, searchEffectById, adjacencyService)
 
@@ -145,6 +148,7 @@ class InMemoryQueries(
             searchEffectById,
             searchOccupant,
             searchPosition,
+            searchTilesApart,
             searchEnemiesWithinReach,
             healingNeed,
             random,
@@ -155,6 +159,7 @@ class InMemoryQueries(
             whereCanWalk,
             searchBattleUnitById,
             searchPosition,
+            searchTilesApart,
             searchEnemiesWithinReach,
             healingNeed,
             searchTerrainHealthEffect,

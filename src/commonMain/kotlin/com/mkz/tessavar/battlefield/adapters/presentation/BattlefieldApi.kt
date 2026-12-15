@@ -30,6 +30,7 @@ import com.mkz.tessavar.battlefield.usecases.queries.SearchOccupant
 import com.mkz.tessavar.battlefield.usecases.queries.SearchPosition
 import com.mkz.tessavar.battlefield.usecases.queries.SearchShortestPath
 import com.mkz.tessavar.battlefield.usecases.queries.SearchTerrainId
+import com.mkz.tessavar.battlefield.usecases.queries.SearchTilesApart
 import com.mkz.tessavar.battlefield.usecases.queries.SearchVacantTiles
 import com.mkz.tessavar.battlefield.usecases.queries.SearchWalkingDistance
 import com.mkz.tessavar.battlefield.usecases.services.BattlefieldCreation
@@ -87,6 +88,7 @@ class BattlefieldApi(
     val searchPosition = SearchPosition(battlefieldRepository)
     val searchShortestPath = SearchShortestPath(isTileVacant)
     val searchWalkingDistance = SearchWalkingDistance(isTileVacant)
+    val searchTilesApart = SearchTilesApart()
     val previewBattlefield = PreviewBattlefield(battlefieldCreation)
     val exportBattlefield = ExportBattlefield(battlefieldEncoder)
     val parseBattlefield = ParseBattlefield(battlefieldDecoder)

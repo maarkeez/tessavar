@@ -25,6 +25,7 @@ internal object AbilityInfoMapper {
             targeting = targeting(ability.targeting),
             effects = ability.abilityEffects.map { abilityEffect -> effect(ability, abilityEffect, searchEffect, searchUnit) },
             reason = reason,
+            range = ability.range,
         )
 
     fun reason(

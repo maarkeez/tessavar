@@ -63,6 +63,7 @@ open class AbilityInfoView(
         val targeting: Targeting,
         val effects: List<Effect>,
         val reason: Reason? = null,
+        val range: Int? = null,
     ) {
         enum class Targeting {
             CASTER,
@@ -180,7 +181,7 @@ open class AbilityInfoView(
             }
         }
         nameText = content.text(messages.abilityName(abilityInfo.abilityId), font = HudFonts.TITLE, textSize = NAME_TEXT_SIZE, color = HudStyle.TEXT) { xy(NAME_X, PADDING + 2) }
-        targetingText = content.text(targeting(abilityInfo.targeting), font = HudFonts.BODY, textSize = TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, PADDING + 24) }
+        targetingText = content.text(targeting(abilityInfo), font = HudFonts.BODY, textSize = TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, PADDING + 24) }
         displayCosts(abilityInfo)
         var cursorY = PADDING + ICON_SLOT_SIZE + SPACING
 
@@ -248,16 +249,17 @@ open class AbilityInfoView(
             null -> null
         }
 
-    private fun targeting(targeting: AbilityInfo.Targeting): String =
-        messages[
-            when (targeting) {
-                AbilityInfo.Targeting.CASTER -> UiMessage.ABILITY_INFO_TARGETING_CASTER
-                AbilityInfo.Targeting.ADJACENT_ENEMY -> UiMessage.ABILITY_INFO_TARGETING_ADJACENT_ENEMY
-                AbilityInfo.Targeting.ALL_ADJACENT_ENEMIES -> UiMessage.ABILITY_INFO_TARGETING_ALL_ADJACENT_ENEMIES
-                AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_CASTER -> UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_CASTER
-                AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT -> UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
-            },
-        ]
+    private fun targeting(abilityInfo: AbilityInfo): String =
+        when (abilityInfo.targeting) {
+            AbilityInfo.Targeting.CASTER -> messages[UiMessage.ABILITY_INFO_TARGETING_CASTER]
+            AbilityInfo.Targeting.ADJACENT_ENEMY -> messages[UiMessage.ABILITY_INFO_TARGETING_ADJACENT_ENEMY]
+            AbilityInfo.Targeting.ALL_ADJACENT_ENEMIES -> messages[UiMessage.ABILITY_INFO_TARGETING_ALL_ADJACENT_ENEMIES]
+            AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_CASTER -> messages[UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_CASTER]
+            AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT -> {
+                val range = abilityInfo.range ?: error("The ability '${abilityInfo.abilityId}' is cast next to another battle unit with no range")
+                messages.plural(UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range, "range" to range)
+            }
+        }
 
     private fun sentence(effect: AbilityInfo.Effect): String =
         when (effect) {
