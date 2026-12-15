@@ -4,6 +4,7 @@ import com.mkz.tessavar.screen.adapters.presentation.AbilityIconView
 import com.mkz.tessavar.screen.adapters.presentation.EffectInfoView
 import com.mkz.tessavar.screen.adapters.presentation.EffectsView
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoader
+import com.mkz.tessavar.screen.adapters.presentation.ItemInfoView.ItemInfo
 import com.mkz.tessavar.screen.adapters.presentation.Messages
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ValueDto
 
@@ -45,6 +46,25 @@ class StoryContext(
                 "bee" to AbilityIconView.Theme.ARCANE,
                 "teleport" to AbilityIconView.Theme.ARCANE,
             )
+        val SAMPLE_ITEM_INFOS =
+            listOf(
+                ItemInfo("bat-wing", ItemInfo.Type.INGREDIENT, gold = 1, sentences = emptyList()),
+                ItemInfo("bat-wing-skewer", ItemInfo.Type.CONSUMABLE, gold = 6, sentences = listOf(ItemInfo.Sentence.Heal(20))),
+                ItemInfo("bee-essence", ItemInfo.Type.CONSUMABLE, gold = 60, sentences = listOf(ItemInfo.Sentence.LearnAbility("bee"))),
+                ItemInfo("fire-punch-essence", ItemInfo.Type.CONSUMABLE, gold = 10, sentences = listOf(ItemInfo.Sentence.LearnAbility("fire-punch"))),
+                ItemInfo("hammer", ItemInfo.Type.WEAPON, gold = 25, sentences = listOf(ItemInfo.Sentence.IncreaseMaximumHealth(20), ItemInfo.Sentence.IncreaseMaximumMana(20))),
+                ItemInfo("health-elixir", ItemInfo.Type.CONSUMABLE, gold = 12, sentences = listOf(ItemInfo.Sentence.Heal(30))),
+                ItemInfo("health-potion", ItemInfo.Type.CONSUMABLE, gold = 5, sentences = listOf(ItemInfo.Sentence.Heal(10))),
+                ItemInfo("iron-hammer", ItemInfo.Type.WEAPON, gold = 45, sentences = listOf(ItemInfo.Sentence.IncreaseMaximumHealth(40))),
+                ItemInfo("mana-elixir", ItemInfo.Type.CONSUMABLE, gold = 12, sentences = listOf(ItemInfo.Sentence.RestoreMana(30))),
+                ItemInfo("mana-potion", ItemInfo.Type.CONSUMABLE, gold = 5, sentences = listOf(ItemInfo.Sentence.RestoreMana(10))),
+                ItemInfo("rat-meat", ItemInfo.Type.INGREDIENT, gold = 1, sentences = emptyList()),
+                ItemInfo("rat-stew", ItemInfo.Type.CONSUMABLE, gold = 15, sentences = listOf(ItemInfo.Sentence.Heal(50))),
+                ItemInfo("rune-hammer", ItemInfo.Type.WEAPON, gold = 75, sentences = listOf(ItemInfo.Sentence.IncreaseMaximumHealth(30), ItemInfo.Sentence.IncreaseMaximumMana(40))),
+                ItemInfo("teleport-essence", ItemInfo.Type.CONSUMABLE, gold = 50, sentences = listOf(ItemInfo.Sentence.LearnAbility("teleport"))),
+                ItemInfo("thunder-punch-essence", ItemInfo.Type.CONSUMABLE, gold = 10, sentences = listOf(ItemInfo.Sentence.LearnAbility("thunder-punch"))),
+                ItemInfo("water-punch-essence", ItemInfo.Type.CONSUMABLE, gold = 10, sentences = listOf(ItemInfo.Sentence.LearnAbility("water-punch"))),
+            ).associateBy(ItemInfo::lootableItemId)
         const val TERRAIN_DIRECTORY = "terrain"
         val SAMPLE_DRAW_ORDER = listOf("void", "water", "lava", "sand", "grass")
         const val DECORATION_DIRECTORY = "decoration"
@@ -116,6 +136,12 @@ class StoryContext(
             "maximum-mana-20", "maximum-mana-40" -> EffectInfoView.EffectInfo.Sentence.IncreaseMaximumMana(amount = effectId.substringAfterLast('-').toInt())
             else -> EffectInfoView.EffectInfo.Sentence.DamageOnPlayerTurnStarted(damage = 3)
         }
+
+    fun itemInfo(lootableItemId: String): ItemInfo {
+        val itemInfo = SAMPLE_ITEM_INFOS[lootableItemId] ?: error("The item '$lootableItemId' has no sample item info in the Storybook")
+        val taughtAbilityId = itemInfo.sentences.firstNotNullOfOrNull { sentence -> (sentence as? ItemInfo.Sentence.LearnAbility)?.abilityId }
+        return itemInfo.copy(taughtAbility = taughtAbilityId?.let { abilityId -> AbilityInfoViewStories.abilityInfo(this, abilityId) })
+    }
 
     fun abilityIds(): List<String> = imageIds(ABILITIES_DIRECTORY)
 

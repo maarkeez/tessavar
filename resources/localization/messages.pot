@@ -356,7 +356,7 @@ msgctxt "ui.cooking.missing"
 msgid "Missing"
 msgstr ""
 
-#. What a dish of the cooking panel heals once consumed. {heal}: the health points, e.g.: 20.
+#. What an item heals once consumed, e.g.: a dish or a potion. {heal}: the health points, e.g.: 20.
 msgctxt "ui.cooking.heals"
 msgid "Heals {heal} HP."
 msgstr ""
@@ -1110,6 +1110,63 @@ msgstr[1] ""
 #. How a stack of an effect that has triggered for the last time reads in a battle: it ends when the battle unit's turn finishes, e.g.: the stun that took its actions this turn.
 msgctxt "ui.effectInfo.endsThisTurn"
 msgid "Ends this turn"
+msgstr ""
+
+#. What a consumable does. {mana}: how much mana it restores.
+msgctxt "ui.itemInfo.restoreMana"
+msgid "Restores {mana} mana."
+msgstr ""
+
+#. What an essence does when consumed. {ability}: the name of the ability it teaches.
+msgctxt "ui.itemInfo.learnAbility"
+msgid "Teaches {ability}."
+msgstr ""
+
+#. Why a party member can not learn the ability an essence teaches. {name}: the party member. {ability}: the name of the ability.
+msgctxt "ui.itemInfo.abilityKnown"
+msgid "{name} already knows {ability}."
+msgstr ""
+
+#. Why a party member can not learn one more ability. {name}: the party member. {count}: how many abilities it knows, the most it can.
+msgctxt "ui.itemInfo.maximumAbilitiesKnown"
+msgid "{name} already knows {count} ability."
+msgid_plural "{name} already knows {count} abilities."
+msgstr[0] ""
+msgstr[1] ""
+
+#. The type of an item used up when the battle unit consumes it, e.g.: a potion.
+msgctxt "ui.itemInfo.type.consumable"
+msgid "Consumable"
+msgstr ""
+
+#. The type of an item used up in a recipe, e.g.: rat meat.
+msgctxt "ui.itemInfo.type.ingredient"
+msgid "Ingredient"
+msgstr ""
+
+#. The type of an item to equip: where the battle unit wears it.
+msgctxt "ui.itemInfo.type.head"
+msgid "Head"
+msgstr ""
+
+#. The type of an item to equip: where the battle unit wears it.
+msgctxt "ui.itemInfo.type.body"
+msgid "Body"
+msgstr ""
+
+#. The type of an item to equip: where the battle unit wears it.
+msgctxt "ui.itemInfo.type.arms"
+msgid "Arms"
+msgstr ""
+
+#. The type of an item to equip: where the battle unit wears it.
+msgctxt "ui.itemInfo.type.legs"
+msgid "Legs"
+msgstr ""
+
+#. The type of an item to equip: where the battle unit wears it.
+msgctxt "ui.itemInfo.type.weapon"
+msgid "Weapon"
 msgstr ""
 
 #. A caption of the steps a battle unit has left this turn, before its points.

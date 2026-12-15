@@ -97,7 +97,7 @@ open class EffectInfoView(
             }
         }
         nameText = content.text(title(effectInfo), font = HudFonts.TITLE, textSize = NAME_TEXT_SIZE, color = HudStyle.TEXT) { xy(TEXT_X, PADDING + 2) }
-        val (words, sentenceHeight) = wrappedWords(sentence(effectInfo), top = SENTENCE_Y)
+        val (words, sentenceHeight) = content.sentenceWords(sentence(effectInfo), left = TEXT_X, top = SENTENCE_Y, right = panelWidth - PADDING)
         sentenceWords = words
         var bottom = SENTENCE_Y + sentenceHeight
         remainingDurationsText =
@@ -142,27 +142,4 @@ open class EffectInfoView(
                 }
             }.takeIf { lines -> lines.isNotEmpty() }
             ?.joinToString(STACK_SEPARATOR)
-
-    private fun wrappedWords(
-        sentence: String,
-        top: Double,
-    ): Pair<List<Text>, Double> {
-        val right = panelWidth - PADDING
-        val space = Text(" ", font = HudFonts.BODY, textSize = TEXT_SIZE).width
-        var x = TEXT_X
-        var y = top
-        val words =
-            sentence.split(" ").map { word ->
-                val isNumber = word.any(Char::isDigit)
-                content.text(word, font = HudFonts.BODY, textSize = TEXT_SIZE, color = if (isNumber) HudStyle.SELECTION else HudStyle.TEXT).also { text ->
-                    if (x > TEXT_X && x + text.width > right) {
-                        x = TEXT_X
-                        y += TEXT_SIZE + LINE_SPACING
-                    }
-                    text.xy(x, y)
-                    x += text.width + space
-                }
-            }
-        return words to (y + TEXT_SIZE - top)
-    }
 }

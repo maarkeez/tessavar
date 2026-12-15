@@ -45,6 +45,7 @@ class StorybookApi(
                 AbilityIconViewStories,
                 AbilityButtonViewStories,
                 AbilityInfoViewStories,
+                ItemInfoViewStories,
                 InventoryButtonViewStories,
                 FinishPlayerTurnViewStories,
                 CancelButtonStories,

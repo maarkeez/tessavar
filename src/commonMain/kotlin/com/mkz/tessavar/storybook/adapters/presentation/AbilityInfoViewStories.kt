@@ -205,8 +205,8 @@ object AbilityInfoViewStories : StoryBinding {
     internal fun abilityInfo(
         context: StoryContext,
         abilityId: String,
-        remainingCooldown: Int,
-        remainingMana: Int,
+        remainingCooldown: Int = 0,
+        remainingMana: Int = MANA_LIMIT,
     ): AbilityInfo {
         val ability = abilities(context).getValue(abilityId)
         val reason =

@@ -5,6 +5,7 @@ import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
+import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
 import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
@@ -39,7 +40,6 @@ open class AbilityInfoView(
         private const val SPACING = 8.0
         private const val TEXT_SIZE = HudStyle.CAPTION
         private const val NAME_TEXT_SIZE = HudStyle.BODY
-        private const val LINE_SPACING = 3.0
         private const val EFFECT_SPACING = 4.0
         private const val ICON_SCALE = 2.0
         private const val ICON_SIZE = 40.0
@@ -166,8 +166,15 @@ open class AbilityInfoView(
 
     internal var isOneOfTheAdjacentTiles = false
 
+    private var onTapped: (() -> Unit)? = null
+
     init {
         visible = false
+        onClick { onTapped?.invoke() }
+    }
+
+    fun setOnTapped(onTapped: () -> Unit) {
+        this.onTapped = onTapped
     }
 
     open fun display(abilityInfo: AbilityInfo) {
@@ -175,7 +182,7 @@ open class AbilityInfoView(
 
         abilityIconView.display(abilityInfo.abilityId, abilityInfo.theme)
         nameText = content.text(messages.abilityName(abilityInfo.abilityId), font = HudFonts.TITLE, textSize = NAME_TEXT_SIZE, color = HudStyle.TEXT) { xy(NAME_X, PADDING + 2) }
-        targetingText = content.text(targeting(abilityInfo), font = HudFonts.BODY, textSize = TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, PADDING + 24) }
+        targetingText = content.text(messages.targeting(abilityInfo), font = HudFonts.BODY, textSize = TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, PADDING + 24) }
         displayCosts(abilityInfo)
         var cursorY = PADDING + ICON_SIZE + SPACING
 
@@ -201,7 +208,7 @@ open class AbilityInfoView(
                     rotation = 45.degrees
                     xy(PADDING + 4, cursorY + 3)
                 }
-                val (words, height) = wrappedWords(sentence(effect), top = cursorY)
+                val (words, height) = content.sentenceWords(sentence(effect), left = PADDING + BULLET_INDENT, top = cursorY, right = panelWidth - PADDING - DIAGRAM_SIZE - DIAGRAM_MARGIN)
                 cursorY += height + EFFECT_SPACING
                 words
             }
@@ -241,18 +248,6 @@ open class AbilityInfoView(
             is AbilityInfo.Reason.Cooldown -> messages.plural(UiMessage.ABILITY_INFO_READY_IN, reason.turnsLeft, "turns" to reason.turnsLeft) to COOLDOWN_INK
             is AbilityInfo.Reason.NotEnoughMana -> messages[UiMessage.ABILITY_INFO_NOT_ENOUGH_MANA, "manaCost" to reason.manaCost, "mana" to reason.remainingMana] to HudStyle.MANA_INK
             null -> null
-        }
-
-    private fun targeting(abilityInfo: AbilityInfo): String =
-        when (abilityInfo.targeting) {
-            AbilityInfo.Targeting.CASTER -> messages[UiMessage.ABILITY_INFO_TARGETING_CASTER]
-            AbilityInfo.Targeting.ADJACENT_ENEMY -> messages[UiMessage.ABILITY_INFO_TARGETING_ADJACENT_ENEMY]
-            AbilityInfo.Targeting.ALL_ADJACENT_ENEMIES -> messages[UiMessage.ABILITY_INFO_TARGETING_ALL_ADJACENT_ENEMIES]
-            AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_CASTER -> messages[UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_CASTER]
-            AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT -> {
-                val range = abilityInfo.range ?: error("The ability '${abilityInfo.abilityId}' is cast next to another battle unit with no range")
-                messages.plural(UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range, "range" to range)
-            }
         }
 
     private fun sentence(effect: AbilityInfo.Effect): String =
@@ -298,30 +293,6 @@ open class AbilityInfoView(
                     "effect" to sentence(effect.effect).replaceFirstChar(Char::lowercaseChar),
                 ]
         }
-
-    private fun wrappedWords(
-        sentence: String,
-        top: Double,
-    ): Pair<List<Text>, Double> {
-        val left = PADDING + BULLET_INDENT
-        val right = panelWidth - PADDING - DIAGRAM_SIZE - DIAGRAM_MARGIN
-        val space = Text(" ", font = HudFonts.BODY, textSize = TEXT_SIZE).width
-        var x = left
-        var y = top
-        val words =
-            sentence.split(" ").map { word ->
-                val isNumber = word.any(Char::isDigit)
-                content.text(word, font = HudFonts.BODY, textSize = TEXT_SIZE, color = if (isNumber) HudStyle.SELECTION else HudStyle.TEXT).also { text ->
-                    if (x > left && x + text.width > right) {
-                        x = left
-                        y += TEXT_SIZE + LINE_SPACING
-                    }
-                    text.xy(x, y)
-                    x += text.width + space
-                }
-            }
-        return words to (y + TEXT_SIZE - top)
-    }
 
     private fun displayDiagram(
         abilityInfo: AbilityInfo,
@@ -370,3 +341,15 @@ open class AbilityInfoView(
         }
     }
 }
+
+internal fun Messages.targeting(abilityInfo: AbilityInfoView.AbilityInfo): String =
+    when (abilityInfo.targeting) {
+        AbilityInfoView.AbilityInfo.Targeting.CASTER -> this[UiMessage.ABILITY_INFO_TARGETING_CASTER]
+        AbilityInfoView.AbilityInfo.Targeting.ADJACENT_ENEMY -> this[UiMessage.ABILITY_INFO_TARGETING_ADJACENT_ENEMY]
+        AbilityInfoView.AbilityInfo.Targeting.ALL_ADJACENT_ENEMIES -> this[UiMessage.ABILITY_INFO_TARGETING_ALL_ADJACENT_ENEMIES]
+        AbilityInfoView.AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_CASTER -> this[UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_CASTER]
+        AbilityInfoView.AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT -> {
+            val range = abilityInfo.range ?: error("The ability '${abilityInfo.abilityId}' is cast next to another battle unit with no range")
+            plural(UiMessage.ABILITY_INFO_TARGETING_VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, range, "range" to range)
+        }
+    }
