@@ -18,6 +18,11 @@ _Avoid_: Cost
 The wait an ability imposes after a cast before it can be cast again.
 _Avoid_: Cool down, recharge
 
+**Theme**:
+What an ability is about, told by the colour of its icon: blade, fire, water, thunder, venom, healing, or arcane for
+summoning and teleporting.
+_Avoid_: Element, school, type
+
 **Summon duration**:
 How long the battle unit an ability summons stays on the battlefield.
 _Avoid_: Turns duration, deployment duration
