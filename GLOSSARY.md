@@ -47,8 +47,13 @@ Targeting where the ability is cast on a vacant tile adjacent to the caster.
 _Avoid_: Vacant tile adjacent to self, empty tile
 
 **Vacant tile adjacent to another battle unit**:
-Targeting where the ability is cast on a vacant tile adjacent to any battle unit other than the caster, ally or enemy.
+Targeting where the ability is cast on a vacant tile adjacent to any battle unit other than the caster, ally or enemy,
+within the ability's range.
 _Avoid_: Vacant tile adjacent to any battle unit, empty tile
+
+**Range**:
+The most tiles apart a caster and the tile it casts an ability on can be.
+_Avoid_: Reach, distance, maximum distance
 
 #### Effect target
 
@@ -298,6 +303,10 @@ _Avoid_: Coordinates
 Said of two tiles sharing a side: north, east, south or west, never diagonally.
 _Avoid_: Next to, neighbour, nearby
 
+**Tiles apart**:
+How many tiles separate two tiles along rows and columns, whatever stands between them.
+_Avoid_: Manhattan distance, tile distance
+
 **Terrain effect**:
 The effects a terrain has on the occupant standing on it.
 
@@ -400,10 +409,6 @@ _Avoid_: Attack, deploy
 
 **Healing need**:
 The share of its maximum health a battle unit has lost.
-
-**Tiles apart**:
-How many tiles separate two tiles along rows and columns, whatever stands between them.
-_Avoid_: Manhattan distance, tile distance
 
 #### Engaging
 
