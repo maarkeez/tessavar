@@ -24,6 +24,7 @@ data class Ability private constructor(
     private val summonDuration: SummonDuration?,
     private val targeting: Targeting,
     private val range: Range?,
+    private val theme: Theme,
     private val abilityEffects: AbilityEffects,
     private val events: Set<AbilityEvent>,
 ) {
@@ -42,6 +43,7 @@ data class Ability private constructor(
                 summonDuration = dto.summonDuration?.let(::SummonDuration),
                 targeting = Targeting(dto.targeting),
                 range = dto.range?.let(::Range),
+                theme = Theme(dto.theme),
                 abilityEffects = AbilityEffects.fromDtos(dto.abilityEffects),
                 events = setOf(AbilityCreated(abilityId = dto.id)),
             )
@@ -56,6 +58,7 @@ data class Ability private constructor(
             abilityEffects = abilityEffects.toDto(),
             summonDuration = summonDuration?.value,
             range = range?.value,
+            theme = theme.toDto(),
         )
 
     fun pullEvents(): Pair<Set<AbilityEvent>, Ability> = events to copy(events = emptySet())
@@ -196,6 +199,41 @@ data class Ability private constructor(
             }
     }
 
+    private enum class Theme {
+        BLADE,
+        FIRE,
+        WATER,
+        THUNDER,
+        VENOM,
+        HEALING,
+        ARCANE,
+        ;
+
+        companion object {
+            operator fun invoke(theme: Dto.ThemeDto): Theme =
+                when (theme) {
+                    Dto.ThemeDto.BLADE -> BLADE
+                    Dto.ThemeDto.FIRE -> FIRE
+                    Dto.ThemeDto.WATER -> WATER
+                    Dto.ThemeDto.THUNDER -> THUNDER
+                    Dto.ThemeDto.VENOM -> VENOM
+                    Dto.ThemeDto.HEALING -> HEALING
+                    Dto.ThemeDto.ARCANE -> ARCANE
+                }
+        }
+
+        fun toDto() =
+            when (this) {
+                BLADE -> Dto.ThemeDto.BLADE
+                FIRE -> Dto.ThemeDto.FIRE
+                WATER -> Dto.ThemeDto.WATER
+                THUNDER -> Dto.ThemeDto.THUNDER
+                VENOM -> Dto.ThemeDto.VENOM
+                HEALING -> Dto.ThemeDto.HEALING
+                ARCANE -> Dto.ThemeDto.ARCANE
+            }
+    }
+
     data class Dto(
         val id: String,
         val manaCost: Int,
@@ -204,6 +242,7 @@ data class Ability private constructor(
         val abilityEffects: List<AbilityEffectDto>,
         val summonDuration: Int?,
         val range: Int?,
+        val theme: ThemeDto,
     ) {
         enum class TargetingDto {
             CASTER,
@@ -211,6 +250,16 @@ data class Ability private constructor(
             ALL_ADJACENT_ENEMIES,
             VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
             VACANT_TILE_ADJACENT_TO_CASTER,
+        }
+
+        enum class ThemeDto {
+            BLADE,
+            FIRE,
+            WATER,
+            THUNDER,
+            VENOM,
+            HEALING,
+            ARCANE,
         }
 
         data class AbilityEffectDto(

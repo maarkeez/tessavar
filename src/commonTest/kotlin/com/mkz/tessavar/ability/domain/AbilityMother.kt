@@ -14,6 +14,7 @@ object AbilityMother {
         targeting: Ability.Dto.TargetingDto = targeting(),
         summonDuration: Int? = null,
         range: Int? = range(targeting),
+        theme: Ability.Dto.ThemeDto = theme(),
     ) = Ability.create(
         dto =
             Ability.Dto(
@@ -24,6 +25,7 @@ object AbilityMother {
                 targeting = targeting,
                 summonDuration = summonDuration,
                 range = range,
+                theme = theme,
             ),
     )
 
@@ -43,6 +45,11 @@ object AbilityMother {
     ) = Ability.Dto.AbilityEffectDto(effectId = effectId, target = EffectTargetDto(type = target))
 
     fun targetExpression() = EffectTargetDto.Type.values().random()
+
+    fun theme() =
+        Ability.Dto.ThemeDto
+            .values()
+            .random()
 
     fun targeting() =
         Ability.Dto.TargetingDto

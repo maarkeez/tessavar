@@ -34,6 +34,27 @@ class AbilityTest {
     }
 
     @Test
+    fun `Create should keep the theme when the ability has one of the seven themes`() {
+        // Given
+        val dtos =
+            Ability.Dto.ThemeDto
+                .values()
+                .map { theme -> ability(theme = theme).toDto() }
+        // When
+        val createdAbilities = dtos.map { dto -> Ability.create(dto = dto) }
+        // Then
+        createdAbilities.map { ability -> ability.toDto().theme }.shouldContainExactly(
+            Ability.Dto.ThemeDto.BLADE,
+            Ability.Dto.ThemeDto.FIRE,
+            Ability.Dto.ThemeDto.WATER,
+            Ability.Dto.ThemeDto.THUNDER,
+            Ability.Dto.ThemeDto.VENOM,
+            Ability.Dto.ThemeDto.HEALING,
+            Ability.Dto.ThemeDto.ARCANE,
+        )
+    }
+
+    @Test
     fun `Create should fail when the id is blank`() {
         // Given
         val dto =

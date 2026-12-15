@@ -4,6 +4,7 @@ import com.mkz.tessavar.ability.domain.Ability
 import com.mkz.tessavar.ability.domain.Ability.Dto.AbilityEffectDto
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto
+import com.mkz.tessavar.ability.domain.Ability.Dto.ThemeDto
 import com.mkz.tessavar.ability.usecases.services.AbilityLoader
 import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import com.mkz.tessavar.shared.adapters.toml.enumOf
@@ -31,6 +32,7 @@ class ResourcesAbilityLoader(
         val manaCost: Int,
         val cooldown: Int,
         val targeting: String,
+        val theme: String,
         val effects: List<AbilityEffectDefinition>,
         val summonDuration: Int? = null,
         val range: Int? = null,
@@ -44,6 +46,7 @@ class ResourcesAbilityLoader(
                 abilityEffects = effects.map { it.toDto() },
                 summonDuration = summonDuration,
                 range = range,
+                theme = enumOf<ThemeDto>("theme", theme),
             )
     }
 

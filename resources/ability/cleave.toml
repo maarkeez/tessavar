@@ -1,6 +1,7 @@
 manaCost = 5
 cooldown = 1
 targeting = "ALL_ADJACENT_ENEMIES"
+theme = "BLADE"
 
 [[effects]]
 effectId = "heavy-physical-damage"

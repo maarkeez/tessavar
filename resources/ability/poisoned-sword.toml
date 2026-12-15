@@ -1,6 +1,7 @@
 manaCost = 5
 cooldown = 1
 targeting = "ADJACENT_ENEMY"
+theme = "VENOM"
 
 [[effects]]
 effectId = "venom-damage"

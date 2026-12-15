@@ -1,6 +1,7 @@
 manaCost = 0
 cooldown = 0
 targeting = "ADJACENT_ENEMY"
+theme = "BLADE"
 
 [[effects]]
 effectId = "low-physical-damage"

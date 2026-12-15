@@ -1,6 +1,7 @@
 manaCost = 10
 cooldown = 1
 targeting = "ADJACENT_ENEMY"
+theme = "FIRE"
 
 [[effects]]
 effectId = "light-physical-damage"

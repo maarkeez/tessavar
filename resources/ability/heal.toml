@@ -1,6 +1,7 @@
 manaCost = 10
 cooldown = 2
 targeting = "CASTER"
+theme = "HEALING"
 
 [[effects]]
 effectId = "low-damage-heal"

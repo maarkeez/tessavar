@@ -89,6 +89,7 @@ class SimpleBattleAcceptanceTest {
                 targeting = Ability.Dto.TargetingDto.ADJACENT_ENEMY,
                 summonDuration = null,
                 range = null,
+                theme = Ability.Dto.ThemeDto.BLADE,
             )
         abilityApi.requestAbilityCreation(sword)
 
