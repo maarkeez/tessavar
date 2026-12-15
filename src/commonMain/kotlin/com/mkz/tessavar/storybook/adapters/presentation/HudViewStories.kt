@@ -126,13 +126,17 @@ object HudViewStories : StoryBinding {
                     battleUnit = heroInfo,
                     turnActions = BattleUnitInfoView.TurnActions(remainingSteps = MAXIMUM_STEPS, maximumSteps = MAXIMUM_STEPS, remainingCasts = MAXIMUM_CASTS, maximumCasts = MAXIMUM_CASTS),
                     remainingTurns = null,
-                    abilities = context.abilityIds().take(ABILITIES).map { abilityId -> BattleUnitInfoView.Ability(abilityId = abilityId, remainingCooldown = 0, hasEnoughMana = true, manaCost = 0) },
+                    abilities =
+                        context.abilityIds().take(ABILITIES).map { abilityId ->
+                            BattleUnitInfoView.Ability(abilityId = abilityId, theme = context.abilityTheme(abilityId), remainingCooldown = 0, hasEnoughMana = true, manaCost = 0)
+                        },
                 )
             }
         val castPreviewView =
             CastPreviewView(context.resourcesLoader, context.messages).apply {
                 display(
                     abilityId = "mushroom",
+                    theme = context.abilityTheme("mushroom"),
                     casterBattleUnit = heroInfo,
                     manaCost = 10,
                     recipients =

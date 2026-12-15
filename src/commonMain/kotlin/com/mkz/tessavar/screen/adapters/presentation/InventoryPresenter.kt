@@ -1,5 +1,6 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.adapters.presentation.AbilityApi
 import com.mkz.tessavar.battle.adapters.presentation.BattleApi
 import com.mkz.tessavar.battleUnit.adapters.presentation.BattleUnitApi
 import com.mkz.tessavar.battleUnit.domain.BattleUnitEvent.BattleUnitDefeated
@@ -39,6 +40,7 @@ class InventoryPresenter(
     private val inventoryApi: InventoryApi,
     private val lootableItemApi: LootableItemApi,
     private val battleUnitApi: BattleUnitApi,
+    private val abilityApi: AbilityApi,
     private val effectApi: EffectApi,
     private val playerApi: PlayerApi,
     private val battleApi: BattleApi,
@@ -690,7 +692,7 @@ class InventoryPresenter(
                         ),
                     turnActions = BattleUnitInfoMapper.turnActions(battleUnit),
                     remainingTurns = battleUnit.remainingSummonDuration,
-                    abilities = BattleUnitInfoMapper.abilities(abilityAvailabilities),
+                    abilities = BattleUnitInfoMapper.abilities(abilityAvailabilities, searchAbility = { abilityId -> abilityApi.searchAbilityById(abilityId) }),
                 )
                 hudView.displayBattleUnitInfoView()
             }

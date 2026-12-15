@@ -3,6 +3,7 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.ability.domain.Ability
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto
+import com.mkz.tessavar.ability.domain.Ability.Dto.ThemeDto
 import com.mkz.tessavar.effect.domain.Effect
 import com.mkz.tessavar.effect.domain.Effect.Dto.EffectOutcomeDto
 import com.mkz.tessavar.effect.domain.Effect.Dto.TimingDto.TimingTypeDto
@@ -20,6 +21,7 @@ internal object AbilityInfoMapper {
     ): AbilityInfo =
         AbilityInfo(
             abilityId = ability.id,
+            theme = theme(ability.theme),
             manaCost = ability.manaCost,
             cooldown = ability.cooldown,
             targeting = targeting(ability.targeting),
@@ -37,6 +39,17 @@ internal object AbilityInfoMapper {
             remainingCooldown > 0 -> AbilityInfo.Reason.Cooldown(turnsLeft = remainingCooldown)
             remainingMana < ability.manaCost -> AbilityInfo.Reason.NotEnoughMana(manaCost = ability.manaCost, remainingMana = remainingMana)
             else -> null
+        }
+
+    fun theme(theme: ThemeDto): AbilityIconView.Theme =
+        when (theme) {
+            ThemeDto.BLADE -> AbilityIconView.Theme.BLADE
+            ThemeDto.FIRE -> AbilityIconView.Theme.FIRE
+            ThemeDto.WATER -> AbilityIconView.Theme.WATER
+            ThemeDto.THUNDER -> AbilityIconView.Theme.THUNDER
+            ThemeDto.VENOM -> AbilityIconView.Theme.VENOM
+            ThemeDto.HEALING -> AbilityIconView.Theme.HEALING
+            ThemeDto.ARCANE -> AbilityIconView.Theme.ARCANE
         }
 
     private fun targeting(targeting: TargetingDto): AbilityInfo.Targeting =

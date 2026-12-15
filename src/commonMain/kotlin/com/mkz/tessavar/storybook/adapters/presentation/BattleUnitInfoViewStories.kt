@@ -150,6 +150,7 @@ object BattleUnitInfoViewStories : StoryBinding {
             List(args.int(ABILITIES)) { index ->
                 BattleUnitInfoView.Ability(
                     abilityId = abilityIds[index % abilityIds.size],
+                    theme = context.abilityTheme(abilityIds[index % abilityIds.size]),
                     remainingCooldown = if (index % 3 == 1) COOLDOWN_TURNS_LEFT else 0,
                     hasEnoughMana = index % 3 != 2,
                     manaCost = MANA_COST,
@@ -177,9 +178,9 @@ object BattleUnitInfoViewStories : StoryBinding {
             )
             abilities.getOrNull(args.int(SELECTED_ABILITY) - 1)?.let { ability ->
                 displayAbilitySelected(abilities.indexOf(ability))
-                val manaCost = AbilityInfoViewStories.abilityInfo(ability.abilityId, remainingCooldown = 0, remainingMana = Int.MAX_VALUE).manaCost
+                val manaCost = AbilityInfoViewStories.abilityInfo(context, ability.abilityId, remainingCooldown = 0, remainingMana = Int.MAX_VALUE).manaCost
                 val remainingMana = if (ability.hasEnoughMana) Int.MAX_VALUE else minOf(args.int(MANA), manaCost - 1)
-                displayAbilityInfo(AbilityInfoViewStories.abilityInfo(ability.abilityId, ability.remainingCooldown, remainingMana))
+                displayAbilityInfo(AbilityInfoViewStories.abilityInfo(context, ability.abilityId, ability.remainingCooldown, remainingMana))
             }
         }
     }

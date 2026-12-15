@@ -34,7 +34,7 @@ object AbilityButtonViewStories : StoryBinding {
         StoryDto(
             id = "screen-ability-button--not-enough-mana",
             name = "Not enough mana",
-            description = "An ability that costs more mana than the battle unit has: its icon in shades of blue, as the mana bar, with its mana cost in a blue badge.",
+            description = "An ability that costs more mana than the battle unit has: its tile greyed and its icon in shades of blue, as the mana bar, with its mana cost in a blue badge.",
             args = mapOf(HAS_ENOUGH_MANA to ValueDto.boolean(false)),
         )
 
@@ -43,7 +43,7 @@ object AbilityButtonViewStories : StoryBinding {
             id = "screen-ability-button",
             group = "Screen",
             title = "Ability button",
-            description = "An ability of the selected battle unit in a rounded slot, to tap to select it. A cooldown wins over a lack of mana, as it is the longer wait.",
+            description = "An ability of the selected battle unit on a rounded tile in the colour of its theme, to tap to select it. A cooldown wins over a lack of mana, as it is the longer wait.",
             controls =
                 listOf(
                     ControlDto.pick(ABILITY, context.abilityIds()),
@@ -73,7 +73,13 @@ object AbilityButtonViewStories : StoryBinding {
                     override fun abilitySelected(abilityId: String) = context.action("abilitySelected", abilityId, setArg = SELECTED to ValueDto.boolean(true))
                 },
             )
-            display(abilityId = args.text(ABILITY), remainingCooldown = args.int(COOLDOWN_TURNS_LEFT), hasEnoughMana = args.boolean(HAS_ENOUGH_MANA), manaCost = args.int(MANA_COST))
+            display(
+                abilityId = args.text(ABILITY),
+                theme = context.abilityTheme(args.text(ABILITY)),
+                remainingCooldown = args.int(COOLDOWN_TURNS_LEFT),
+                hasEnoughMana = args.boolean(HAS_ENOUGH_MANA),
+                manaCost = args.int(MANA_COST),
+            )
             if (args.boolean(SELECTED)) select()
         }
 }

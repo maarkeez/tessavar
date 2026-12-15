@@ -19,27 +19,36 @@ object AbilityInfoViewStories : StoryBinding {
     private const val COOLDOWN_TURNS_LEFT = "cooldownTurnsLeft"
     private const val REMAINING_MANA = "remainingMana"
 
-    private val abilities: Map<String, AbilityInfo> =
-        listOf(
-            AbilityInfo("sword", manaCost = 0, cooldown = 0, Targeting.ADJACENT_ENEMY, listOf(Effect.Damage(10))),
-            AbilityInfo("skull", manaCost = 10, cooldown = 0, Targeting.ADJACENT_ENEMY, listOf(Effect.Damage(10), Effect.OnDefeatedDamageAdjacentAllies(damage = 3, turns = 5))),
-            AbilityInfo("bat", manaCost = 10, cooldown = 0, Targeting.VACANT_TILE_ADJACENT_TO_CASTER, listOf(Effect.Summon(unitId = "bat", turns = 5, baseMaximumHealth = 10))),
-            AbilityInfo("mending", manaCost = 10, cooldown = 2, Targeting.CASTER, listOf(Effect.HealCaster(15), Effect.HealAdjacentAllies(15))),
-            AbilityInfo("teleport", manaCost = 5, cooldown = 1, Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, listOf(Effect.Teleport), range = 4),
-            AbilityInfo("cleave", manaCost = 5, cooldown = 1, Targeting.ALL_ADJACENT_ENEMIES, listOf(Effect.Damage(15))),
-            AbilityInfo(
+    private fun abilities(context: StoryContext): Map<String, AbilityInfo> {
+        fun ability(
+            abilityId: String,
+            manaCost: Int,
+            cooldown: Int,
+            targeting: Targeting,
+            effects: List<Effect>,
+            range: Int? = null,
+        ) = AbilityInfo(abilityId, context.abilityTheme(abilityId), manaCost, cooldown, targeting, effects, range = range)
+
+        return listOf(
+            ability("sword", manaCost = 0, cooldown = 0, Targeting.ADJACENT_ENEMY, listOf(Effect.Damage(10))),
+            ability("skull", manaCost = 10, cooldown = 0, Targeting.ADJACENT_ENEMY, listOf(Effect.Damage(10), Effect.OnDefeatedDamageAdjacentAllies(damage = 3, turns = 5))),
+            ability("bat", manaCost = 10, cooldown = 0, Targeting.VACANT_TILE_ADJACENT_TO_CASTER, listOf(Effect.Summon(unitId = "bat", turns = 5, baseMaximumHealth = 10))),
+            ability("mending", manaCost = 10, cooldown = 2, Targeting.CASTER, listOf(Effect.HealCaster(15), Effect.HealAdjacentAllies(15))),
+            ability("teleport", manaCost = 5, cooldown = 1, Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT, listOf(Effect.Teleport), range = 4),
+            ability("cleave", manaCost = 5, cooldown = 1, Targeting.ALL_ADJACENT_ENEMIES, listOf(Effect.Damage(15))),
+            ability(
                 "venom-strike",
                 manaCost = 5,
                 cooldown = 1,
                 Targeting.ADJACENT_ENEMY,
                 listOf(Effect.Damage(5), Effect.DamageOnPlayerTurnStarted(effectId = "venom-damage", damage = 3, turns = 5)),
             ),
-            AbilityInfo("poisoned-sword", manaCost = 5, cooldown = 1, Targeting.ADJACENT_ENEMY, listOf(Effect.DamageOnPlayerTurnStarted(effectId = "venom-damage", damage = 3, turns = 5))),
-            AbilityInfo("mushroom", manaCost = 10, cooldown = 0, Targeting.ALL_ADJACENT_ENEMIES, listOf(Effect.DamageOnPlayerTurnStarted(effectId = "venom-damage", damage = 3, turns = 5))),
-            AbilityInfo("heal", manaCost = 10, cooldown = 2, Targeting.CASTER, listOf(Effect.HealCaster(20))),
-            AbilityInfo("bee", manaCost = 10, cooldown = 0, Targeting.VACANT_TILE_ADJACENT_TO_CASTER, listOf(Effect.Summon(unitId = "bee", turns = 5, baseMaximumHealth = 10))),
-            AbilityInfo("splash", manaCost = 10, cooldown = 1, Targeting.ADJACENT_ENEMY, listOf(Effect.Resist(effectId = "soak", resistedEffectId = "burn", share = 50, turns = 2))),
-            AbilityInfo(
+            ability("poisoned-sword", manaCost = 5, cooldown = 1, Targeting.ADJACENT_ENEMY, listOf(Effect.DamageOnPlayerTurnStarted(effectId = "venom-damage", damage = 3, turns = 5))),
+            ability("mushroom", manaCost = 10, cooldown = 0, Targeting.ALL_ADJACENT_ENEMIES, listOf(Effect.DamageOnPlayerTurnStarted(effectId = "venom-damage", damage = 3, turns = 5))),
+            ability("heal", manaCost = 10, cooldown = 2, Targeting.CASTER, listOf(Effect.HealCaster(20))),
+            ability("bee", manaCost = 10, cooldown = 0, Targeting.VACANT_TILE_ADJACENT_TO_CASTER, listOf(Effect.Summon(unitId = "bee", turns = 5, baseMaximumHealth = 10))),
+            ability("splash", manaCost = 10, cooldown = 1, Targeting.ADJACENT_ENEMY, listOf(Effect.Resist(effectId = "soak", resistedEffectId = "burn", share = 50, turns = 2))),
+            ability(
                 "fireball",
                 manaCost = 10,
                 cooldown = 1,
@@ -49,14 +58,14 @@ object AbilityInfoViewStories : StoryBinding {
                     Effect.IfOngoing(ongoingEffectId = "venom-damage", effect = Effect.DamageAdjacentAllies(effectId = "venom-damage", damage = 3, turns = 5)),
                 ),
             ),
-            AbilityInfo(
+            ability(
                 "thunder",
                 manaCost = 10,
                 cooldown = 2,
                 Targeting.ADJACENT_ENEMY,
                 listOf(Effect.NegateActions(effectId = "stun", turns = 1), Effect.IfOngoing(ongoingEffectId = "soak", effect = Effect.NegateActions(effectId = "stun-long", turns = 2))),
             ),
-            AbilityInfo(
+            ability(
                 "fire-punch",
                 manaCost = 10,
                 cooldown = 1,
@@ -67,7 +76,7 @@ object AbilityInfoViewStories : StoryBinding {
                     Effect.IfOngoing(ongoingEffectId = "venom-damage", effect = Effect.DamageAdjacentAllies(effectId = "venom-damage", damage = 3, turns = 5)),
                 ),
             ),
-            AbilityInfo(
+            ability(
                 "thunder-punch",
                 manaCost = 10,
                 cooldown = 2,
@@ -78,7 +87,7 @@ object AbilityInfoViewStories : StoryBinding {
                     Effect.IfOngoing(ongoingEffectId = "soak", effect = Effect.NegateActions(effectId = "stun-long", turns = 2)),
                 ),
             ),
-            AbilityInfo(
+            ability(
                 "water-punch",
                 manaCost = 10,
                 cooldown = 1,
@@ -86,6 +95,7 @@ object AbilityInfoViewStories : StoryBinding {
                 listOf(Effect.Damage(5), Effect.Resist(effectId = "soak", resistedEffectId = "burn", share = 50, turns = 2)),
             ),
         ).associateBy(AbilityInfo::abilityId)
+    }
 
     private val sword = StoryDto(id = "screen-ability-info--sword", name = "Sword", description = "One effect, free and with no cooldown: no cooldown pill.", args = emptyMap())
     private val skull =
@@ -176,7 +186,7 @@ object AbilityInfoViewStories : StoryBinding {
             description = "What the selected ability does, as a card under the ability buttons: its costs as pills, why it can not be cast as a banner, its effects with their numbers in gold.",
             controls =
                 listOf(
-                    ControlDto.pick(ABILITY, abilities.keys.toList()),
+                    ControlDto.pick(ABILITY, abilities(context).keys.toList()),
                     ControlDto.int(COOLDOWN_TURNS_LEFT, minimum = 0, maximum = COOLDOWN_LIMIT),
                     ControlDto.int(REMAINING_MANA, minimum = 0, maximum = MANA_LIMIT),
                 ),
@@ -189,17 +199,16 @@ object AbilityInfoViewStories : StoryBinding {
         context: StoryContext,
     ): View =
         AbilityInfoView(AbilityInfoView.WIDTH, context.resourcesLoader, context.messages).apply {
-            display(abilityInfo(args))
+            display(abilityInfo(context, args.text(ABILITY), remainingCooldown = args.int(COOLDOWN_TURNS_LEFT), remainingMana = args.int(REMAINING_MANA)))
         }
 
-    private fun abilityInfo(args: Args): AbilityInfo = abilityInfo(args.text(ABILITY), remainingCooldown = args.int(COOLDOWN_TURNS_LEFT), remainingMana = args.int(REMAINING_MANA))
-
     internal fun abilityInfo(
+        context: StoryContext,
         abilityId: String,
         remainingCooldown: Int,
         remainingMana: Int,
     ): AbilityInfo {
-        val ability = abilities.getValue(abilityId)
+        val ability = abilities(context).getValue(abilityId)
         val reason =
             when {
                 remainingCooldown > 0 -> Reason.Cooldown(remainingCooldown)

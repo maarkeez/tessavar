@@ -6,6 +6,7 @@ import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.CASTER
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_BATTLE_UNIT
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_TILE
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto
+import com.mkz.tessavar.ability.domain.Ability.Dto.ThemeDto
 import com.mkz.tessavar.ability.domain.AbilityMother.ability
 import com.mkz.tessavar.ability.domain.AbilityMother.abilityEffect
 import com.mkz.tessavar.effect.domain.Effect
@@ -22,6 +23,7 @@ import com.mkz.tessavar.effect.domain.EffectMother.teleportEffect
 import com.mkz.tessavar.screen.adapters.presentation.AbilityInfoView.AbilityInfo
 import com.mkz.tessavar.unit.domain.UnitMother.unit
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlin.test.Test
@@ -45,6 +47,7 @@ class AbilityInfoMapperTest {
         val sword =
             ability(
                 id = "sword",
+                theme = ThemeDto.BLADE,
                 manaCost = 0,
                 cooldown = 0,
                 targeting = TargetingDto.ADJACENT_ENEMY,
@@ -56,6 +59,7 @@ class AbilityInfoMapperTest {
         abilityInfo shouldBe
             AbilityInfo(
                 abilityId = "sword",
+                theme = AbilityIconView.Theme.BLADE,
                 manaCost = 0,
                 cooldown = 0,
                 targeting = AbilityInfo.Targeting.ADJACENT_ENEMY,
@@ -204,5 +208,23 @@ class AbilityInfoMapperTest {
         // Then
         abilityInfo.targeting shouldBe AbilityInfo.Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT
         abilityInfo.range shouldBe 4
+    }
+
+    @Test
+    fun `AbilityInfoMapper should give the theme of the ability`() {
+        // Given
+        val themes = ThemeDto.values().toList()
+        // When
+        val mappedThemes = themes.map { theme -> AbilityInfoMapper.theme(theme) }
+        // Then
+        mappedThemes.shouldContainExactly(
+            AbilityIconView.Theme.BLADE,
+            AbilityIconView.Theme.FIRE,
+            AbilityIconView.Theme.WATER,
+            AbilityIconView.Theme.THUNDER,
+            AbilityIconView.Theme.VENOM,
+            AbilityIconView.Theme.HEALING,
+            AbilityIconView.Theme.ARCANE,
+        )
     }
 }

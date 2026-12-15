@@ -1,8 +1,11 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.domain.Ability
+import com.mkz.tessavar.ability.domain.AbilityMother.ability
 import com.mkz.tessavar.battleUnit.domain.BattleUnit
 import com.mkz.tessavar.battleUnit.domain.BattleUnit.Dto.OngoingEffectDto
 import com.mkz.tessavar.battleUnit.domain.BattleUnitMother
+import com.mkz.tessavar.battleUnit.usecases.queries.SearchAbilityAvailabilities.AbilityAvailability
 import com.mkz.tessavar.effect.domain.Effect
 import com.mkz.tessavar.effect.domain.EffectMother.damageEffect
 import com.mkz.tessavar.effect.domain.EffectMother.increaseMaximumHealthEffect
@@ -125,5 +128,17 @@ class BattleUnitInfoMapperTest {
             EffectsView.Effect(effectId = "venom-damage", stacks = 1, remainingDuration = 2),
             EffectsView.Effect(effectId = "soak", stacks = 1, remainingDuration = 2, isNew = true),
         )
+    }
+
+    @Test
+    fun `BattleUnitInfoMapper should give the theme of each ability`() {
+        // Given
+        val fireball = ability(id = "fireball", theme = Ability.Dto.ThemeDto.FIRE).toDto()
+        val bat = ability(id = "bat", theme = Ability.Dto.ThemeDto.ARCANE).toDto()
+        val abilityAvailabilities = listOf("bat", "fireball").map { abilityId -> AbilityAvailability(abilityId = abilityId, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10) }
+        // When
+        val abilities = BattleUnitInfoMapper.abilities(abilityAvailabilities, searchAbility = listOf(fireball, bat).associateBy(Ability.Dto::id)::get)
+        // Then
+        abilities.map { ability -> ability.theme }.shouldContainExactly(AbilityIconView.Theme.ARCANE, AbilityIconView.Theme.FIRE)
     }
 }

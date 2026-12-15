@@ -2,6 +2,7 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.screen.adapters.presentation.BattleUnitInfoMother.battleUnitInfo
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
+import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -23,7 +24,8 @@ class CastPreviewViewTest : ViewsForTesting() {
             )
         }
 
-    private fun CastPreviewView.display(recipients: List<CastPreviewView.Recipient>) = display(abilityId = "mushroom", casterBattleUnit = casterBattleUnit, manaCost = 10, recipients = recipients)
+    private fun CastPreviewView.display(recipients: List<CastPreviewView.Recipient>) =
+        display(abilityId = "mushroom", theme = AbilityIconView.Theme.VENOM, casterBattleUnit = casterBattleUnit, manaCost = 10, recipients = recipients)
 
     @Test
     fun `Display should be visible when is displayed`() =
@@ -56,7 +58,7 @@ class CastPreviewViewTest : ViewsForTesting() {
             // Given
             val castPreviewView = CastPreviewView(loadedResourcesLoader(), MessagesMother.messages())
             // When
-            castPreviewView.display(abilityId = "sword", casterBattleUnit = casterBattleUnit, manaCost = 0, recipients = recipients(1))
+            castPreviewView.display(abilityId = "sword", theme = AbilityIconView.Theme.BLADE, casterBattleUnit = casterBattleUnit, manaCost = 0, recipients = recipients(1))
             // Then
             castPreviewView.manaSpent().shouldBeNull()
         }
@@ -69,6 +71,7 @@ class CastPreviewViewTest : ViewsForTesting() {
             // When
             castPreviewView.display(
                 abilityId = "heal",
+                theme = AbilityIconView.Theme.HEALING,
                 casterBattleUnit = battleUnitInfo(unitId = "hero", remainingHealth = 10),
                 manaCost = 10,
                 recipients = emptyList(),
@@ -100,6 +103,7 @@ class CastPreviewViewTest : ViewsForTesting() {
             // When
             castPreviewView.display(
                 abilityId = "cleave",
+                theme = AbilityIconView.Theme.BLADE,
                 manaCost = 10,
                 casterBattleUnit = casterBattleUnit.copy(effects = listOf(EffectsView.Effect("venom-damage", remainingDuration = 5, isNew = true))),
                 recipients = recipients(4),
@@ -132,5 +136,17 @@ class CastPreviewViewTest : ViewsForTesting() {
             castPreviewView.hide()
             // Then
             castPreviewView.isVisibleToUser().shouldBeFalse()
+        }
+
+    @Test
+    fun `Display should display the icon on the tile of its theme when it is displayed`() =
+        sharedViewsTest {
+            // Given
+            val castPreviewView = CastPreviewView(loadedResourcesLoader(), MessagesMother.messages())
+            // When
+            castPreviewView.display(recipients = recipients(1))
+            // Then
+            castPreviewView.abilityIconView.isIconDisplayed().shouldBeTrue()
+            castPreviewView.abilityIconView.tileColor() shouldBe HudStyle.THEME_VENOM
         }
 }

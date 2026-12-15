@@ -6,6 +6,7 @@ import com.mkz.tessavar.screen.adapters.presentation.AbilityInfoView.AbilityInfo
 import com.mkz.tessavar.screen.adapters.presentation.AbilityInfoView.AbilityInfo.Targeting
 import com.mkz.tessavar.screen.adapters.presentation.AbilityInfoView.Mark
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
+import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -21,6 +22,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val skull =
         AbilityInfo(
             abilityId = "skull",
+            theme = AbilityIconView.Theme.VENOM,
             manaCost = 10,
             cooldown = 0,
             targeting = Targeting.ADJACENT_ENEMY,
@@ -29,6 +31,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val mending =
         AbilityInfo(
             abilityId = "mending",
+            theme = AbilityIconView.Theme.HEALING,
             manaCost = 10,
             cooldown = 2,
             targeting = Targeting.CASTER,
@@ -38,6 +41,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val thunder =
         AbilityInfo(
             abilityId = "thunder",
+            theme = AbilityIconView.Theme.THUNDER,
             manaCost = 10,
             cooldown = 2,
             targeting = Targeting.ADJACENT_ENEMY,
@@ -50,6 +54,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val splash =
         AbilityInfo(
             abilityId = "splash",
+            theme = AbilityIconView.Theme.WATER,
             manaCost = 10,
             cooldown = 1,
             targeting = Targeting.ADJACENT_ENEMY,
@@ -58,6 +63,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val fireball =
         AbilityInfo(
             abilityId = "fireball",
+            theme = AbilityIconView.Theme.FIRE,
             manaCost = 10,
             cooldown = 1,
             targeting = Targeting.ADJACENT_ENEMY,
@@ -70,6 +76,7 @@ class AbilityInfoViewTest : ViewsForTesting() {
     private val teleport =
         AbilityInfo(
             abilityId = "teleport",
+            theme = AbilityIconView.Theme.ARCANE,
             manaCost = 5,
             cooldown = 1,
             targeting = Targeting.VACANT_TILE_ADJACENT_TO_ANOTHER_BATTLE_UNIT,
@@ -278,5 +285,17 @@ class AbilityInfoViewTest : ViewsForTesting() {
             // Then
             abilityInfoView.targeting() shouldBe "Una casilla vacía junto a otra unidad, a 4 casillas o menos"
             abilityInfoView.targetingRight() shouldBeLessThanOrEqual AbilityInfoView.WIDTH
+        }
+
+    @Test
+    fun `AbilityInfoView should display the icon on the tile of its theme when it displays an ability`() =
+        sharedViewsTest {
+            // Given
+            val abilityInfoView = abilityInfoView()
+            // When
+            abilityInfoView.display(fireball)
+            // Then
+            abilityInfoView.abilityIconView.isIconDisplayed().shouldBeTrue()
+            abilityInfoView.abilityIconView.tileColor() shouldBe HudStyle.THEME_FIRE
         }
 }

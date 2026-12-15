@@ -221,6 +221,7 @@ class GameScene(
                 inventoryApi,
                 lootableItemApi,
                 battleUnitApi,
+                abilityApi,
                 effectApi,
                 playerApi,
                 battleApi,

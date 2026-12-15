@@ -15,6 +15,7 @@ class BattleUnitInfoResourcesTest : ViewsForTesting() {
     private val sword =
         AbilityInfoView.AbilityInfo(
             abilityId = "sword",
+            theme = AbilityIconView.Theme.BLADE,
             manaCost = 0,
             cooldown = 0,
             targeting = AbilityInfoView.AbilityInfo.Targeting.ADJACENT_ENEMY,

@@ -1,6 +1,7 @@
 package com.mkz.tessavar.shared.adapters.presentation
 
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import korlibs.image.color.RGBA
 import kotlin.math.max
 import kotlin.math.min
@@ -46,5 +47,24 @@ class HudStyleTest {
             val ratio = value / 255.0
             return if (ratio <= 0.03928) ratio / 12.92 else ((ratio + 0.055) / 1.055).pow(2.4)
         }
+    }
+
+    @Test
+    fun `HudStyle should give every theme its own colour`() {
+        // Given
+        val colors =
+            listOf(
+                HudStyle.THEME_BLADE,
+                HudStyle.THEME_FIRE,
+                HudStyle.THEME_WATER,
+                HudStyle.THEME_THUNDER,
+                HudStyle.THEME_VENOM,
+                HudStyle.THEME_HEALING,
+                HudStyle.THEME_ARCANE,
+            )
+        // When
+        val distinctColors = colors.distinct()
+        // Then
+        distinctColors.size shouldBe 7
     }
 }

@@ -2,6 +2,7 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.ability.domain.Ability.Dto.EffectTargetDto.Type.TARGETED_TILE
 import com.mkz.tessavar.ability.domain.Ability.Dto.TargetingDto.VACANT_TILE_ADJACENT_TO_CASTER
+import com.mkz.tessavar.ability.domain.Ability.Dto.ThemeDto.ARCANE
 import com.mkz.tessavar.ability.domain.AbilityMother.ability
 import com.mkz.tessavar.ability.domain.AbilityMother.abilityEffect
 import com.mkz.tessavar.battleUnit.usecases.services.BattleUnitLoader.Deployment
@@ -59,6 +60,7 @@ class InventoryPresenterTest {
                 listOf(
                     ability(
                         id = "bee",
+                        theme = ARCANE,
                         manaCost = 0,
                         abilityEffects = listOf(abilityEffect(effectId = "summon-bee", target = TARGETED_TILE)),
                         targeting = VACANT_TILE_ADJACENT_TO_CASTER,
@@ -103,6 +105,7 @@ class InventoryPresenterTest {
             inventoryApi = apis.inventoryApi,
             lootableItemApi = apis.lootableItemApi,
             battleUnitApi = apis.battleUnitApi,
+            abilityApi = apis.abilityApi,
             effectApi = apis.effectApi,
             playerApi = apis.playerApi,
             battleApi = apis.battleApi,
@@ -720,5 +723,21 @@ class InventoryPresenterTest {
         clickItemAction("Consume")
         // Then
         inventoryView.displayedStorageSpaces.last().shouldBeEmpty()
+    }
+
+    @Test
+    fun `InventoryClosed should display the abilities with their themes when the inventory closes`() {
+        // Given
+        openKnightInventory()
+        // When
+        inventoryView.delegate.shouldNotBeNull().inventoryClosed()
+        // Then
+        val ability =
+            battleUnitInfoView.displayedBattleUnits
+                .last()
+                .abilities
+                .single()
+        ability.abilityId shouldBe "bee"
+        ability.theme shouldBe AbilityIconView.Theme.ARCANE
     }
 }

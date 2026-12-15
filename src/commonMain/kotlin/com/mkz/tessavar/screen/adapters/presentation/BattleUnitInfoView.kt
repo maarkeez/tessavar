@@ -68,6 +68,7 @@ open class BattleUnitInfoView(
 
     data class Ability(
         val abilityId: String,
+        val theme: AbilityIconView.Theme,
         val remainingCooldown: Int,
         val hasEnoughMana: Boolean,
         val manaCost: Int,
@@ -152,6 +153,7 @@ open class BattleUnitInfoView(
         abilities.forEachIndexed { index, ability ->
             abilityButtons[index].display(
                 abilityId = ability.abilityId,
+                theme = ability.theme,
                 remainingCooldown = ability.remainingCooldown,
                 hasEnoughMana = ability.hasEnoughMana,
                 manaCost = ability.manaCost,

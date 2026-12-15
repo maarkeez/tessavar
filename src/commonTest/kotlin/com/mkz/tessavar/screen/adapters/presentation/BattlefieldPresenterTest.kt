@@ -87,7 +87,7 @@ class BattlefieldPresenterTest {
             units =
                 listOf(
                     unit(id = "knight", maximumSteps = 3, baseMaximumHealth = 30, baseMaximumMana = 4, startingAbilities = listOf("mushroom", "heal", "bee")).toDto(),
-                    unit(id = "rat", baseMaximumHealth = 21).toDto(),
+                    unit(id = "rat", baseMaximumHealth = 21, startingAbilities = listOf("mushroom")).toDto(),
                 ),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
             lootTables = listOf(lootTable(id = "rat-loot", entries = listOf(nothingEntry())).toDto()),
@@ -342,7 +342,7 @@ class BattlefieldPresenterTest {
         units =
             listOf(
                 unit(id = "knight", maximumSteps = 3, baseMaximumHealth = 30, baseMaximumMana = 4, startingAbilities = abilities.map(Ability.Dto::id)).toDto(),
-                unit(id = "rat", maximumSteps = 2).toDto(),
+                unit(id = "rat", maximumSteps = 2, startingAbilities = emptyList()).toDto(),
             ),
         effects = effects,
         abilities = abilities,
@@ -1165,6 +1165,7 @@ class BattlefieldPresenterTest {
             apis.battleUnitApi.searchAbilityAvailabilities("knight-1").map { availability ->
                 BattleUnitInfoView.Ability(
                     abilityId = availability.abilityId,
+                    theme = AbilityInfoMapper.theme(apis.abilityApi.searchAbilityById(availability.abilityId)!!.theme),
                     remainingCooldown = availability.remainingCooldown,
                     hasEnoughMana = availability.hasEnoughMana,
                     manaCost = availability.manaCost,
@@ -1312,7 +1313,7 @@ class BattlefieldPresenterTest {
         val battlingApis =
             SubdomainApis(
                 terrains = listOf(terrainThatCanBeOccupied(id = "sand").toDto()),
-                units = listOf(unit(id = "knight", maximumSteps = 3).toDto(), unit(id = "rat").toDto()),
+                units = listOf(unit(id = "knight", maximumSteps = 3, startingAbilities = emptyList()).toDto(), unit(id = "rat", startingAbilities = emptyList()).toDto()),
                 players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
                 tiles = List(4) { List(4) { "sand" } },
                 deployments = partyOfTwoKnights + Deployment(battleUnitId = "rat-1", unitId = "rat", playerId = "cpu", row = 1, column = 3),
@@ -1487,6 +1488,7 @@ class BattlefieldPresenterTest {
         eventBus.dispatch()
         // Then
         castPreviewView.displayedCastPreviews.single().abilityId shouldBe "mushroom"
+        castPreviewView.displayedCastPreviews.single().theme shouldBe AbilityInfoMapper.theme(apis.abilityApi.searchAbilityById("mushroom")!!.theme)
     }
 
     @Test

@@ -43,10 +43,10 @@ class InventoryPresenterGiveGoldTest {
             lootableItems = listOf(consumableLootableItem(id = "health-potion", price = 10, consumable = consumable(effectIds = setOf("heal"))).toDto()),
             units =
                 listOf(
-                    unit(id = "hero", startingGold = knightGold).toDto(),
-                    unit(id = "viking-warrior", startingGold = vikingGold).toDto(),
-                    unit(id = "mage", startingGold = mageGold).toDto(),
-                    unit(id = "rat").toDto(),
+                    unit(id = "hero", startingAbilities = emptyList(), startingGold = knightGold).toDto(),
+                    unit(id = "viking-warrior", startingAbilities = emptyList(), startingGold = vikingGold).toDto(),
+                    unit(id = "mage", startingAbilities = emptyList(), startingGold = mageGold).toDto(),
+                    unit(id = "rat", startingAbilities = emptyList()).toDto(),
                 ),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
             lootTables = listOf(lootTable(id = "rat-loot", entries = listOf(nothingEntry())).toDto()),
@@ -83,6 +83,7 @@ class InventoryPresenterGiveGoldTest {
                 inventoryApi = apis.inventoryApi,
                 lootableItemApi = apis.lootableItemApi,
                 battleUnitApi = apis.battleUnitApi,
+                abilityApi = apis.abilityApi,
                 effectApi = apis.effectApi,
                 playerApi = apis.playerApi,
                 battleApi = apis.battleApi,

@@ -44,7 +44,13 @@ class InventoryPresenterGiveTest {
                     consumableLootableItem(id = "health-potion", price = 10, consumable = consumable(effectIds = setOf("heal"))).toDto(),
                     equippableLootableItem(id = "hammer", price = 50, equippable = equippable(effectIds = setOf("maximum-health-20"), equipmentZone = WEAPON)).toDto(),
                 ),
-            units = listOf(unit(id = "knight").toDto(), unit(id = "viking").toDto(), unit(id = "mage").toDto(), unit(id = "rat").toDto()),
+            units =
+                listOf(
+                    unit(id = "knight", startingAbilities = emptyList()).toDto(),
+                    unit(id = "viking", startingAbilities = emptyList()).toDto(),
+                    unit(id = "mage", startingAbilities = emptyList()).toDto(),
+                    unit(id = "rat", startingAbilities = emptyList()).toDto(),
+                ),
             players = listOf(player(id = "human", type = HUMAN).toDto(), player(id = "cpu", type = CPU).toDto()),
             lootTables = listOf(lootTable(id = "rat-loot", entries = listOf(nothingEntry())).toDto()),
             lootDrops = listOf(lootDrop(unitId = "rat", lootTableIds = listOf("rat-loot")).toDto()),
@@ -75,6 +81,7 @@ class InventoryPresenterGiveTest {
             inventoryApi = apis.inventoryApi,
             lootableItemApi = apis.lootableItemApi,
             battleUnitApi = apis.battleUnitApi,
+            abilityApi = apis.abilityApi,
             effectApi = apis.effectApi,
             playerApi = apis.playerApi,
             battleApi = apis.battleApi,

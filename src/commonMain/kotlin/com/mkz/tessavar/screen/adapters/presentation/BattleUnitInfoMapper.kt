@@ -1,5 +1,6 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.ability.domain.Ability
 import com.mkz.tessavar.battleUnit.domain.BattleUnit
 import com.mkz.tessavar.battleUnit.usecases.queries.SearchAbilityAvailabilities.AbilityAvailability
 import com.mkz.tessavar.effect.domain.Effect
@@ -85,10 +86,15 @@ internal object BattleUnitInfoMapper {
             maximumCasts = battleUnit.remainingActions.maximumCasts,
         )
 
-    fun abilities(abilityAvailabilities: List<AbilityAvailability>): List<BattleUnitInfoView.Ability> =
+    fun abilities(
+        abilityAvailabilities: List<AbilityAvailability>,
+        searchAbility: (String) -> Ability.Dto?,
+    ): List<BattleUnitInfoView.Ability> =
         abilityAvailabilities.map { abilityAvailability ->
+            val ability = searchAbility(abilityAvailability.abilityId) ?: error("The ability '${abilityAvailability.abilityId}' does not exist")
             BattleUnitInfoView.Ability(
                 abilityId = abilityAvailability.abilityId,
+                theme = AbilityInfoMapper.theme(ability.theme),
                 remainingCooldown = abilityAvailability.remainingCooldown,
                 hasEnoughMana = abilityAvailability.hasEnoughMana,
                 manaCost = abilityAvailability.manaCost,

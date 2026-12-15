@@ -6,7 +6,7 @@ fun CastPreviewView.caster(): String = casterText.text
 
 fun CastPreviewView.manaSpent(): String? = manaPill.takeIf { pill -> pill.visible }?.labelText()
 
-fun CastPreviewView.isAbilityIconDisplayed(): Boolean = abilityIcon != null
+fun CastPreviewView.isAbilityIconDisplayed(): Boolean = abilityIconView.isIconDisplayed()
 
 fun CastPreviewView.rows(): List<RecipientPreviewView> = rowViews.filter { rowView -> rowView.visible }
 

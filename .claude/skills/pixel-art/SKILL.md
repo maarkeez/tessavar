@@ -22,6 +22,11 @@ These are enforced by the architecture tests (see [ADR 0005](../../../docs/adr/0
 - Sizes: units and npcs are 16x16 or 32x32; items, abilities and effects are 16x16; portraits and the chest are 32x32
   (`<id>_portrait`); the world builder's tool icons under `art/ui/` (`tool-<name>`) are 16x16, on a transparent background; buildings are 32 pixels per tile; terrain sheets (`art/terrain/<id>`) are 512x32, 16 terrain pieces of 32x32, and decoration sheets (`art/decoration/<id>`) are 512x32 too, 16 decoration pieces of 32x32 on a transparent background.
 
+No test enforces this one: an ability is only its icon, on a transparent background, with no frame nor background, as the
+HUD draws a rounded tile behind it, in the colour of the `theme` of its `resources/ability/<id>.toml`. The icon must read
+on that tile, and darkened or in blues when the ability can not be cast: look at it in the **Screen / Ability icon**
+stories.
+
 ## Colours
 
 Every colour has a fixed character, the same in every file; `.` is transparent. When painting, `-` keeps a pixel as it

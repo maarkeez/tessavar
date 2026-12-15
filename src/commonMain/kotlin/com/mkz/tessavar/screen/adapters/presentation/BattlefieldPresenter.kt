@@ -370,7 +370,7 @@ class BattlefieldPresenter(
                 battleUnit = battleUnitInfo(battleUnit),
                 turnActions = BattleUnitInfoMapper.turnActions(battleUnit),
                 remainingTurns = battleUnit.remainingSummonDuration,
-                abilities = BattleUnitInfoMapper.abilities(abilityAvailabilities),
+                abilities = BattleUnitInfoMapper.abilities(abilityAvailabilities, searchAbility = { abilityId -> abilityApi.searchAbilityById(abilityId) }),
             )
             hudView.displayBattleUnitInfoView()
             battleUnitSelectedEvent.walkingRange.forEach { tile ->
@@ -476,6 +476,7 @@ class BattlefieldPresenter(
         return {
             castPreviewView.display(
                 abilityId = event.abilityId,
+                theme = AbilityInfoMapper.theme(ability.theme),
                 casterBattleUnit = battleUnitInfo(casterBattleUnit, newEffectIds = newEffectIds[casterBattleUnit.id].orEmpty()),
                 manaCost = ability.manaCost,
                 recipients = emptyList(),
@@ -503,6 +504,7 @@ class BattlefieldPresenter(
         return {
             castPreviewView.display(
                 abilityId = event.abilityId,
+                theme = AbilityInfoMapper.theme(ability.theme),
                 casterBattleUnit = battleUnitInfo(casterBattleUnit, newEffectIds = newEffectIds[casterBattleUnit.id].orEmpty()),
                 manaCost = ability.manaCost,
                 recipients = recipients,

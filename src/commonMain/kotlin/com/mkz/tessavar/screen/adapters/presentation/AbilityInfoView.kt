@@ -9,7 +9,6 @@ import korlibs.korge.view.Container
 import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
-import korlibs.korge.view.image
 import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
@@ -20,7 +19,7 @@ import korlibs.math.geom.degrees
 
 open class AbilityInfoView(
     private val panelWidth: Double,
-    private val resourcesLoader: GameSceneResourcesLoader,
+    resourcesLoader: GameSceneResourcesLoader,
     private val messages: Messages,
 ) : Container() {
     companion object {
@@ -43,8 +42,8 @@ open class AbilityInfoView(
         private const val LINE_SPACING = 3.0
         private const val EFFECT_SPACING = 4.0
         private const val ICON_SCALE = 2.0
-        private const val ICON_SLOT_SIZE = 40.0
-        private const val NAME_X = PADDING + ICON_SLOT_SIZE + 8
+        private const val ICON_SIZE = 40.0
+        private const val NAME_X = PADDING + ICON_SIZE + 8
         private const val PILL_SPACING = 6.0
         private const val BANNER_HEIGHT = 24.0
         private const val BANNER_RADIUS = 6.0
@@ -58,6 +57,7 @@ open class AbilityInfoView(
 
     data class AbilityInfo(
         val abilityId: String,
+        val theme: AbilityIconView.Theme,
         val manaCost: Int,
         val cooldown: Int,
         val targeting: Targeting,
@@ -149,8 +149,9 @@ open class AbilityInfoView(
         EMPTY_TILE,
     }
 
-    private val background: RoundRect = panel(Size(panelWidth, ICON_SLOT_SIZE + 2 * PADDING))
+    private val background: RoundRect = panel(Size(panelWidth, ICON_SIZE + 2 * PADDING))
     private val content: Container = container()
+    internal val abilityIconView = AbilityIconView(ICON_SIZE, ICON_SCALE, resourcesLoader).also { view -> addChild(view) }.xy(PADDING, PADDING)
 
     internal lateinit var nameText: Text
     internal lateinit var manaCostPill: PillView
@@ -172,18 +173,11 @@ open class AbilityInfoView(
     open fun display(abilityInfo: AbilityInfo) {
         content.removeChildren()
 
-        content.panel(Size(ICON_SLOT_SIZE, ICON_SLOT_SIZE), fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS).xy(PADDING, PADDING)
-        resourcesLoader.bitmapOrNull("ability/${abilityInfo.abilityId}.png")?.let { bitmap ->
-            content.image(bitmap) {
-                smoothing = false
-                scale = ICON_SCALE
-                xy(PADDING + (ICON_SLOT_SIZE - bitmap.width * ICON_SCALE) / 2, PADDING + (ICON_SLOT_SIZE - bitmap.height * ICON_SCALE) / 2)
-            }
-        }
+        abilityIconView.display(abilityInfo.abilityId, abilityInfo.theme)
         nameText = content.text(messages.abilityName(abilityInfo.abilityId), font = HudFonts.TITLE, textSize = NAME_TEXT_SIZE, color = HudStyle.TEXT) { xy(NAME_X, PADDING + 2) }
         targetingText = content.text(targeting(abilityInfo), font = HudFonts.BODY, textSize = TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, PADDING + 24) }
         displayCosts(abilityInfo)
-        var cursorY = PADDING + ICON_SLOT_SIZE + SPACING
+        var cursorY = PADDING + ICON_SIZE + SPACING
 
         reasonText = null
         reasonBanner = null

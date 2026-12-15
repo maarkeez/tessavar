@@ -1,5 +1,6 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.AbilityIconView.Theme.VENOM
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoaderMother.loadedResourcesLoader
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
@@ -18,7 +19,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.isVisibleToUser().shouldBeTrue()
         }
@@ -29,7 +30,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.isAbilityIconDisplayed().shouldBeTrue()
         }
@@ -40,7 +41,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.isAbilityIconDarkened().shouldBeFalse()
             abilityButtonView.isAbilityIconTintedBlue().shouldBeFalse()
@@ -53,7 +54,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 2, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 2, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.isAbilityIconDarkened().shouldBeTrue()
             abilityButtonView.cooldownBadgeText() shouldBe "2"
@@ -65,7 +66,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = false, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = false, manaCost = 10)
             // Then
             abilityButtonView.isAbilityIconTintedBlue().shouldBeTrue()
             abilityButtonView.cooldownBadgeText() shouldBe null
@@ -77,7 +78,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 1, hasEnoughMana = false, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 1, hasEnoughMana = false, manaCost = 10)
             // Then
             abilityButtonView.isAbilityIconDarkened().shouldBeTrue()
             abilityButtonView.cooldownBadgeText() shouldBe "1"
@@ -88,9 +89,9 @@ class AbilityButtonViewTest : ViewsForTesting() {
         sharedViewsTest {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 1, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 1, hasEnoughMana = true, manaCost = 10)
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.cooldownBadgeCount() shouldBe 0
             abilityButtonView.isAbilityIconDarkened().shouldBeFalse()
@@ -102,7 +103,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = false, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = false, manaCost = 10)
             // Then
             abilityButtonView.costBadgeText() shouldBe "10"
         }
@@ -113,7 +114,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // Then
             abilityButtonView.costBadgeText() shouldBe null
         }
@@ -124,7 +125,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
             // When
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 2, hasEnoughMana = false, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 2, hasEnoughMana = false, manaCost = 10)
             // Then
             abilityButtonView.isCooldownCentered().shouldBeTrue()
             abilityButtonView.costBadgeText() shouldBe null
@@ -149,7 +150,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
             // When
             abilityButtonView.select()
             // Then
-            abilityButtonView.selectionFills().shouldContainExactly(HudStyle.BUTTON_BORDER, HudStyle.PANEL_RAISED, HudStyle.PANEL_RAISED)
+            abilityButtonView.selectionFills().shouldContainExactly(HudStyle.BUTTON_BORDER, HudStyle.PANEL_RAISED)
         }
 
     @Test
@@ -181,7 +182,7 @@ class AbilityButtonViewTest : ViewsForTesting() {
         sharedViewsTest {
             // Given
             val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             // When
             abilityButtonView.hide()
             // Then
@@ -201,11 +202,51 @@ class AbilityButtonViewTest : ViewsForTesting() {
                     }
                 },
             )
-            abilityButtonView.display(abilityId = "mushroom", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
             addChild(abilityButtonView)
             // When
             clickAbilityButton(abilityButtonView)
             // Then
             selectedAbilityIds.shouldContainExactly("mushroom")
+        }
+
+    @Test
+    fun `Select should show the cream ring around the tile when it is selected`() =
+        sharedViewsTest {
+            // Given
+            val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            // When
+            abilityButtonView.select()
+            // Then
+            abilityButtonView.tileInset() shouldBe 2.0
+            abilityButtonView.isRingUnderTile().shouldBeTrue()
+        }
+
+    @Test
+    fun `Unselect should fill the button with the tile when it is unselected`() =
+        sharedViewsTest {
+            // Given
+            val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.select()
+            // When
+            abilityButtonView.unselect()
+            // Then
+            abilityButtonView.tileInset() shouldBe 0.0
+        }
+
+    @Test
+    fun `Display should fill the button with the tile again when a selected ability is displayed again`() =
+        sharedViewsTest {
+            // Given
+            val abilityButtonView = AbilityButtonView(Size(width = 54, height = 54), loadedResourcesLoader())
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            abilityButtonView.select()
+            // When
+            abilityButtonView.display(abilityId = "mushroom", theme = VENOM, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10)
+            // Then
+            abilityButtonView.isSelected().shouldBeFalse()
+            abilityButtonView.tileInset() shouldBe 0.0
         }
 }

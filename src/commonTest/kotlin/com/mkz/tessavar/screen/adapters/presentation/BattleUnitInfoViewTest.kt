@@ -21,6 +21,7 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
     private val sword =
         AbilityInfoView.AbilityInfo(
             abilityId = "sword",
+            theme = AbilityIconView.Theme.BLADE,
             manaCost = 0,
             cooldown = 0,
             targeting = AbilityInfoView.AbilityInfo.Targeting.ADJACENT_ENEMY,
@@ -145,9 +146,9 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
             val battleUnitInfoView = BattleUnitInfoView(loadedResourcesLoader(), MessagesMother.messages())
             val abilities =
                 listOf(
-                    BattleUnitInfoView.Ability(abilityId = "sword", remainingCooldown = 0, hasEnoughMana = true, manaCost = 10),
-                    BattleUnitInfoView.Ability(abilityId = "mushroom", remainingCooldown = 2, hasEnoughMana = true, manaCost = 10),
-                    BattleUnitInfoView.Ability(abilityId = "heal", remainingCooldown = 0, hasEnoughMana = false, manaCost = 10),
+                    BattleUnitInfoView.Ability(abilityId = "sword", theme = AbilityIconView.Theme.BLADE, remainingCooldown = 0, hasEnoughMana = true, manaCost = 10),
+                    BattleUnitInfoView.Ability(abilityId = "mushroom", theme = AbilityIconView.Theme.VENOM, remainingCooldown = 2, hasEnoughMana = true, manaCost = 10),
+                    BattleUnitInfoView.Ability(abilityId = "heal", theme = AbilityIconView.Theme.HEALING, remainingCooldown = 0, hasEnoughMana = false, manaCost = 10),
                 )
             // When
             battleUnitInfoView.display(turnActions = turnActions(remainingCasts = 0, maximumCasts = 1), abilities = abilities)

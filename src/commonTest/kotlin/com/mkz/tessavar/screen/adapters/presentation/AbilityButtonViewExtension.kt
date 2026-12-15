@@ -6,17 +6,13 @@ import korlibs.korge.tests.ViewsForTesting
 import korlibs.korge.view.Container
 import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
-import korlibs.korge.view.filter.ColorMatrixFilter
-import korlibs.korge.view.filter.filter
 import kotlin.math.abs
 
-fun AbilityButtonView.isAbilityIconDisplayed(): Boolean = findViewByName(AbilityButtonView.ABILITY) != null
+fun AbilityButtonView.isAbilityIconDisplayed(): Boolean = abilityIconView.isIconDisplayed()
 
-private fun AbilityButtonView.abilityIconMatrix() = (findViewByName(AbilityButtonView.ABILITY)?.filter as? ColorMatrixFilter)?.colorMatrix
+fun AbilityButtonView.isAbilityIconDarkened(): Boolean = abilityIconView.state == AbilityIconView.State.COOLDOWN
 
-fun AbilityButtonView.isAbilityIconDarkened(): Boolean = abilityIconMatrix() == AbilityButtonView.DARK_MATRIX
-
-fun AbilityButtonView.isAbilityIconTintedBlue(): Boolean = abilityIconMatrix() == AbilityButtonView.BLUE_MATRIX
+fun AbilityButtonView.isAbilityIconTintedBlue(): Boolean = abilityIconView.state == AbilityIconView.State.NOT_ENOUGH_MANA
 
 fun AbilityButtonView.cooldownBadgeText(): String? =
     (findViewByName(AbilityButtonView.COOLDOWN) as? Container)
@@ -43,3 +39,7 @@ suspend fun ViewsForTesting.clickAbilityButton(abilityButtonView: AbilityButtonV
 
 fun AbilityButtonView.selectionFills(): List<Paint> =
     (findViewByName(AbilityButtonView.ABILITY_SELECTION) as? Container)?.children?.filterIsInstance<RoundRect>()?.map { frame -> frame.fill } ?: emptyList()
+
+fun AbilityButtonView.tileInset(): Double = abilityIconView.inset
+
+fun AbilityButtonView.isRingUnderTile(): Boolean = findViewByName(AbilityButtonView.ABILITY_SELECTION)!!.index < abilityIconView.index

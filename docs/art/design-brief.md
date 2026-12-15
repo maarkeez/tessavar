@@ -24,7 +24,8 @@ sustainability.
   than introducing arbitrary shades.
 - **Pixel art and vector chrome:** Pixel art for what the artist draws: the battlefield's terrains and buildings, battle
   units, npcs, lootable items, portraits, and ability and effect icons. Vector chrome around it, where it improves
-  readability: the panels, bars and buttons of the HUD and the call to action, and their text (see
+  readability: the panels, bars and buttons of the HUD and the call to action, the tile behind an ability icon, in the
+  colour of the ability's theme, and their text (see
   [ADR 0007](../adr/0007-vector-hud-chrome-around-pixel-art.md)).
 - **Presentation:** Modern information hierarchy without losing the retro aesthetic. Use clean spacing, restrained
   framing, and clear contrast.

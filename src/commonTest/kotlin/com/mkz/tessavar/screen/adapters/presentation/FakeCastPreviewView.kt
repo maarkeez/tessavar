@@ -3,6 +3,7 @@ package com.mkz.tessavar.screen.adapters.presentation
 class FakeCastPreviewView : CastPreviewView(GameSceneResourcesLoader(), MessagesMother.messages()) {
     data class DisplayedCastPreview(
         val abilityId: String,
+        val theme: AbilityIconView.Theme,
         val casterBattleUnit: BattleUnitInfo,
         val manaCost: Int,
         val recipients: List<Recipient>,
@@ -15,12 +16,13 @@ class FakeCastPreviewView : CastPreviewView(GameSceneResourcesLoader(), Messages
 
     override fun display(
         abilityId: String,
+        theme: AbilityIconView.Theme,
         casterBattleUnit: BattleUnitInfo,
         manaCost: Int,
         recipients: List<Recipient>,
         casterRemainingHealth: Int,
     ) {
-        displayedCastPreviews += DisplayedCastPreview(abilityId, casterBattleUnit, manaCost, recipients, casterRemainingHealth)
+        displayedCastPreviews += DisplayedCastPreview(abilityId, theme, casterBattleUnit, manaCost, recipients, casterRemainingHealth)
     }
 
     override fun hide() {

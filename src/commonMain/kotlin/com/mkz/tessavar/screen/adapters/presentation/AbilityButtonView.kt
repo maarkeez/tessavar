@@ -2,7 +2,6 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
-import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.korge.input.onClick
@@ -10,68 +9,23 @@ import korlibs.korge.ui.UIButton
 import korlibs.korge.view.Container
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.container
-import korlibs.korge.view.filter.ColorMatrixFilter
-import korlibs.korge.view.filter.filter
-import korlibs.korge.view.image
 import korlibs.korge.view.roundRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.Matrix4
 import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class AbilityButtonView(
     size: Size,
-    private val resourcesLoader: GameSceneResourcesLoader,
+    resourcesLoader: GameSceneResourcesLoader,
 ) : UIButton(size) {
     companion object {
-        const val ABILITY = "ABILITY"
         const val ABILITY_SELECTION = "ABILITY_SELECTION"
         const val COOLDOWN = "COOLDOWN"
 
-        internal val DARK_MATRIX =
-            Matrix4.fromRows(
-                0.5f,
-                0f,
-                0f,
-                0f,
-                0f,
-                0.5f,
-                0f,
-                0f,
-                0f,
-                0f,
-                0.5f,
-                0f,
-                0f,
-                0f,
-                0f,
-                1f,
-            )
-
-        internal val BLUE_MATRIX =
-            Matrix4.fromRows(
-                0.06f,
-                0.12f,
-                0.02f,
-                0f,
-                0.18f,
-                0.35f,
-                0.07f,
-                0f,
-                0.39f,
-                0.76f,
-                0.15f,
-                0f,
-                0f,
-                0f,
-                0f,
-                1f,
-            )
-
-        const val SLOT = "SLOT"
         const val COST = "COST"
 
+        private const val ICON_SCALE = 3.0
         private const val COOLDOWN_TEXT_SIZE = HudStyle.TITLE
         private val COOLDOWN_OVERLAY_COLOR = RGBA(0, 0, 0, 0x70)
 
@@ -86,13 +40,13 @@ class AbilityButtonView(
 
     private var delegate: Delegate? = null
     private var abilityId: String? = null
+    internal val abilityIconView = AbilityIconView(size.width, ICON_SCALE, resourcesLoader).also { view -> addChild(view) }
 
     init {
         bgColorOut = Colors.TRANSPARENT
         bgColorOver = Colors.TRANSPARENT
         background.borderColor = Colors.TRANSPARENT
         background.bgColor = Colors.TRANSPARENT
-        panel(size, fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS).name = SLOT
 
         onClick {
             if (delegate == null) return@onClick
@@ -107,31 +61,26 @@ class AbilityButtonView(
 
     fun display(
         abilityId: String,
+        theme: AbilityIconView.Theme,
         remainingCooldown: Int,
         hasEnoughMana: Boolean,
         manaCost: Int,
     ) {
-        val abilityButton = this
         this.abilityId = abilityId
-        findViewByName(ABILITY)?.removeFromParent()
-        findViewByName(ABILITY_SELECTION)?.removeFromParent()
+        unselect()
         findViewByName(COOLDOWN)?.removeFromParent()
         findViewByName(COST)?.removeFromParent()
         val isInCooldown = remainingCooldown > 0
-        resourcesLoader.bitmapOrNull("ability/$abilityId.png")?.let { avatarBitmap ->
-            abilityButton.image(avatarBitmap) {
-                name = ABILITY
-                smoothing = false
-                scale = 3.0
-                centerOn(abilityButton)
-                filter =
-                    when {
-                        isInCooldown -> ColorMatrixFilter(DARK_MATRIX)
-                        !hasEnoughMana -> ColorMatrixFilter(BLUE_MATRIX)
-                        else -> null
-                    }
-            }
-        }
+        abilityIconView.display(
+            abilityId = abilityId,
+            theme = theme,
+            state =
+                when {
+                    isInCooldown -> AbilityIconView.State.COOLDOWN
+                    !hasEnoughMana -> AbilityIconView.State.NOT_ENOUGH_MANA
+                    else -> AbilityIconView.State.READY
+                },
+        )
         if (isInCooldown) {
             displayCooldownOverlay(remainingCooldown)
         } else if (!hasEnoughMana) {
@@ -176,18 +125,14 @@ class AbilityButtonView(
                     fill = SELECTION_BAND,
                 ) { xy(-BAND_THICKNESS, -BAND_THICKNESS) }
                 roundRect(abilityButton.size, RectCorners(HudStyle.SLOT_RADIUS), fill = SELECTION_RING)
-                roundRect(
-                    Size(abilityButton.width - 2 * SELECTION_THICKNESS, abilityButton.height - 2 * SELECTION_THICKNESS),
-                    RectCorners(HudStyle.SLOT_RADIUS - SELECTION_THICKNESS),
-                    fill = HudStyle.PANEL_RAISED,
-                ) { xy(SELECTION_THICKNESS, SELECTION_THICKNESS) }
             }
-        val slot = findViewByName(SLOT)!!
-        addChildAt(selection, slot.index + 1)
+        addChildAt(selection, abilityIconView.index)
+        abilityIconView.inset = SELECTION_THICKNESS
     }
 
     fun unselect() {
         findViewByName(ABILITY_SELECTION)?.removeFromParent()
+        abilityIconView.inset = 0.0
     }
 
     fun hide() {

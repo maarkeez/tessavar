@@ -42,6 +42,7 @@ class StorybookApi(
                 EffectViewStories,
                 EffectsViewStories,
                 EffectInfoViewStories,
+                AbilityIconViewStories,
                 AbilityButtonViewStories,
                 AbilityInfoViewStories,
                 InventoryButtonViewStories,

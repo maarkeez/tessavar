@@ -1,5 +1,6 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.screen.adapters.presentation.AbilityIconView
 import com.mkz.tessavar.screen.adapters.presentation.EffectInfoView
 import com.mkz.tessavar.screen.adapters.presentation.EffectsView
 import com.mkz.tessavar.screen.adapters.presentation.GameSceneResourcesLoader
@@ -24,6 +25,26 @@ class StoryContext(
         const val NPCS_DIRECTORY = "npc"
         const val EFFECTS_DIRECTORY = "effect"
         const val ABILITIES_DIRECTORY = "ability"
+        val SAMPLE_ABILITY_THEMES =
+            mapOf(
+                "sword" to AbilityIconView.Theme.BLADE,
+                "cleave" to AbilityIconView.Theme.BLADE,
+                "fireball" to AbilityIconView.Theme.FIRE,
+                "fire-punch" to AbilityIconView.Theme.FIRE,
+                "splash" to AbilityIconView.Theme.WATER,
+                "water-punch" to AbilityIconView.Theme.WATER,
+                "thunder" to AbilityIconView.Theme.THUNDER,
+                "thunder-punch" to AbilityIconView.Theme.THUNDER,
+                "venom-strike" to AbilityIconView.Theme.VENOM,
+                "poisoned-sword" to AbilityIconView.Theme.VENOM,
+                "mushroom" to AbilityIconView.Theme.VENOM,
+                "skull" to AbilityIconView.Theme.VENOM,
+                "heal" to AbilityIconView.Theme.HEALING,
+                "mending" to AbilityIconView.Theme.HEALING,
+                "bat" to AbilityIconView.Theme.ARCANE,
+                "bee" to AbilityIconView.Theme.ARCANE,
+                "teleport" to AbilityIconView.Theme.ARCANE,
+            )
         const val TERRAIN_DIRECTORY = "terrain"
         val SAMPLE_DRAW_ORDER = listOf("void", "water", "lava", "sand", "grass")
         const val DECORATION_DIRECTORY = "decoration"
@@ -97,6 +118,8 @@ class StoryContext(
         }
 
     fun abilityIds(): List<String> = imageIds(ABILITIES_DIRECTORY)
+
+    fun abilityTheme(abilityId: String): AbilityIconView.Theme = SAMPLE_ABILITY_THEMES[abilityId] ?: error("The ability '$abilityId' has no sample theme in the Storybook")
 
     fun terrainIds(): List<String> = imageIds(TERRAIN_DIRECTORY)
 

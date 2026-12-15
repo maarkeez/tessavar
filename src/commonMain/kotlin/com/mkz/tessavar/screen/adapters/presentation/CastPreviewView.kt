@@ -4,10 +4,8 @@ import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
 import korlibs.korge.view.Container
-import korlibs.korge.view.Image
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
-import korlibs.korge.view.image
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
 import korlibs.math.geom.Size
@@ -20,7 +18,7 @@ open class CastPreviewView(
         private const val WIDTH = 390.0
         private const val MARGIN = 4.0
         private const val HEADER_HEIGHT = 52.0
-        private const val ICON_SLOT_SIZE = 40.0
+        private const val ICON_SIZE = 40.0
         private const val ICON_SCALE = 2.0
         private const val NAME_X = MARGIN + 54
         private const val NAME_TEXT_SIZE = HudStyle.BODY
@@ -38,9 +36,8 @@ open class CastPreviewView(
     private val header: Container =
         container {
             panel(Size(WIDTH - 2 * MARGIN, HEADER_HEIGHT)).xy(MARGIN, 0.0)
-            panel(Size(ICON_SLOT_SIZE, ICON_SLOT_SIZE), fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS).xy(MARGIN + 6, 6.0)
         }
-    internal var abilityIcon: Image? = null
+    internal val abilityIconView = AbilityIconView(ICON_SIZE, ICON_SCALE, resourcesLoader).also(header::addChild).xy(MARGIN + 6, 6.0)
     internal val abilityNameText: Text = header.text("", font = HudFonts.TITLE, textSize = NAME_TEXT_SIZE, color = HudStyle.TEXT) { xy(NAME_X, 8.0) }
     internal val casterText: Text = header.text("", font = HudFonts.TITLE, textSize = CASTER_TEXT_SIZE, color = HudStyle.MUTED) { xy(NAME_X, 28.0) }
     internal val manaPill = PillView(color = HudStyle.MANA, ink = HudStyle.MANA_INK, glyph = PillView.Glyph.MANA, textSize = MANA_TEXT_SIZE).also(header::addChild)
@@ -55,12 +52,13 @@ open class CastPreviewView(
 
     open fun display(
         abilityId: String,
+        theme: AbilityIconView.Theme,
         casterBattleUnit: BattleUnitInfo,
         manaCost: Int,
         recipients: List<Recipient>,
         casterRemainingHealth: Int = casterBattleUnit.remainingHealth,
     ) {
-        displayHeader(abilityId, casterBattleUnit, manaCost)
+        displayHeader(abilityId, theme, casterBattleUnit, manaCost)
 
         val isCasterChanged = casterRemainingHealth != casterBattleUnit.remainingHealth || casterBattleUnit.effects.any { effect -> effect.isNew }
         val rows =
@@ -92,18 +90,11 @@ open class CastPreviewView(
 
     private fun displayHeader(
         abilityId: String,
+        theme: AbilityIconView.Theme,
         casterBattleUnit: BattleUnitInfo,
         manaCost: Int,
     ) {
-        abilityIcon?.removeFromParent()
-        abilityIcon =
-            resourcesLoader.bitmapOrNull("ability/$abilityId.png")?.let { bitmap ->
-                header.image(bitmap) {
-                    smoothing = false
-                    scale = ICON_SCALE
-                    xy(MARGIN + 6 + (ICON_SLOT_SIZE - bitmap.width * ICON_SCALE) / 2, 6 + (ICON_SLOT_SIZE - bitmap.height * ICON_SCALE) / 2)
-                }
-            }
+        abilityIconView.display(abilityId, theme)
         abilityNameText.text = messages.abilityName(abilityId)
         casterText.text = messages[UiMessage.CAST_PREVIEW_BY, "unit" to messages.unitName(casterBattleUnit.unitId)]
         if (manaCost > 0) {

@@ -155,6 +155,7 @@ object CastPreviewViewStories : StoryBinding {
         return CastPreviewView(context.resourcesLoader, context.messages).apply {
             display(
                 abilityId = args.text(ABILITY),
+                theme = context.abilityTheme(args.text(ABILITY)),
                 casterBattleUnit = caster,
                 manaCost = args.int(MANA_COST),
                 recipients = List(args.int(RECIPIENTS)) { recipient },
