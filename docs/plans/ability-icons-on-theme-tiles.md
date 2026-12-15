@@ -1,6 +1,6 @@
 # Plan: Ability icons on a tile in the colour of their theme
 
-> **Status:** built on `main`, its screenshots still to be approved.
+> **Status:** done.
 >
 > **Summary:** Today the image of an ability is a full 16x16 square of pixel art: a coloured frame with a highlight in
 > its corner, a two-tone background, and the icon over it. The HUD then puts that square in a cream slot, so a button
