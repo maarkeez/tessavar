@@ -87,10 +87,10 @@ tiles = [
 One table per decoration. A decoration lies on the terrain of its tiles only for its looks: it changes nothing in the
 game, and lies under whatever stands on them.
 
-| Key            | Type      | Default | Required | Description                                                                                                             |
-|----------------|-----------|---------|----------|-------------------------------------------------------------------------------------------------------------------------|
-| `decorationId` | `string`  | none    | Yes      | The decoration, from `resources/decoration/`. Accepted values: `flowers`, `grass-over-sand`, `grass-tufts`.             |
-| `tiles`        | `int[][]` | none    | Yes      | The tiles it lies on, as `[row, column]`, each inside the world. Any terrain will do, occupied or not, `void` included. |
+| Key            | Type      | Default | Required | Description                                                                                                                    |
+|----------------|-----------|---------|----------|--------------------------------------------------------------------------------------------------------------------------------|
+| `decorationId` | `string`  | none    | Yes      | The decoration, from `resources/decoration/`. Accepted values: `flowers`, `grass-over-sand`, `grass-tufts`, `sand-over-water`. |
+| `tiles`        | `int[][]` | none    | Yes      | The tiles it lies on, as `[row, column]`, each inside the world. Any terrain will do, occupied or not, `void` included.        |
 
 A tile can hold several decorations, each once. The one with the higher `drawOrder` in its catalog file is drawn over
 the others.

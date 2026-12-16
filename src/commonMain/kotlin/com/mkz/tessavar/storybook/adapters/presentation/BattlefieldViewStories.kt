@@ -34,6 +34,15 @@ object BattlefieldViewStories : StoryBinding {
             "GGGSGG",
             "GGGSGG",
         )
+    private val SAND_OVER_WATER_MAP =
+        listOf(
+            "GGGGGG",
+            "SSSSSS",
+            "SWSWWW",
+            "SSSWSW",
+            "SWWWWW",
+            "SSSSSS",
+        )
     private val TERRAINS = mapOf('S' to "sand", 'G' to "grass", 'W' to "water", 'L' to "lava", 'V' to "void")
     private val THREE_TERRAINS_TILE = TilePosition(row = 1, column = 1)
 
@@ -48,11 +57,13 @@ object BattlefieldViewStories : StoryBinding {
     private val GRASS_TUFTS_TILES = setOf(TilePosition(row = 0, column = 1), TilePosition(row = 1, column = 0), BATTLE_UNIT_TILE)
 
     private const val GRASS_OVER_SAND = "grass-over-sand"
-    private val GRASS_OVER_SAND_TILES =
-        GRASS_OVER_SAND_MAP
-            .flatMapIndexed { row, letters -> letters.indices.filter { column -> letters[column] != 'G' }.map { column -> TilePosition(row, column) } }
-            .toSet()
+    private val GRASS_OVER_SAND_TILES = tiles(GRASS_OVER_SAND_MAP) { letter -> letter != 'G' }
     private val GRASS_OVER_SAND_BATTLE_UNIT_TILE = TilePosition(row = 3, column = 2)
+
+    private const val SAND_OVER_WATER = "sand-over-water"
+    private val SAND_OVER_WATER_TILES = tiles(SAND_OVER_WATER_MAP) { letter -> letter == 'W' }
+    private val SAND_OVER_WATER_GRASS_OVER_SAND_TILES = tiles(SAND_OVER_WATER_MAP) { letter -> letter != 'G' }
+    private val SAND_OVER_WATER_BATTLE_UNIT_TILE = TilePosition(row = 3, column = 2)
 
     private const val TREE = "woodland-tree"
     private val LONE_TREE = TilePosition(row = 0, column = 4)
@@ -91,7 +102,7 @@ object BattlefieldViewStories : StoryBinding {
     private const val REPLAY = "replay"
     private const val REPLAY_MAXIMUM = 9
 
-    private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND }
+    private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND, SAND_OVER_WATER }
 
     private enum class Layer {
         NONE,
@@ -183,6 +194,16 @@ object BattlefieldViewStories : StoryBinding {
             args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.GRASS_OVER_SAND.name)),
         )
 
+    private val sandOverWater =
+        StoryDto(
+            id = "screen-battlefield--sand-over-water",
+            name = "Sand over water",
+            description =
+                "Sand over water lies on every tile of water: wet sand, a thin line and foam cover each terrain transition between the sand and the water, " +
+                    "around a pond, along a lake and around an island.",
+            args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.SAND_OVER_WATER.name)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-battlefield",
@@ -190,12 +211,12 @@ object BattlefieldViewStories : StoryBinding {
             title = "Battlefield",
             description =
                 "The map of the game, dragged to scroll, with its battle units, npcs, buildings and dropped items. " +
-                    "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, or grass over sand. " +
+                    "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, grass over sand, or sand over water. " +
                     "layer: what is drawn over the tiles. selectedTile: `row,column`, or none. healthPreview: what a cast leaves, " +
                     "or the health left blinked. replay: changed to play the health blink again.",
             controls =
                 listOf(
-                    ControlDto.enum(MAP_CONTROL, StoryMap.entries.map { map -> map.name }),
+                    ControlDto.pick(MAP_CONTROL, StoryMap.entries.map { map -> map.name }),
                     ControlDto.pick(LAYER, Layer.entries.map { layer -> layer.name }),
                     ControlDto.text(SELECTED_TILE),
                     ControlDto.pick(HEALTH_PREVIEW, PreviewOption.entries.map { option -> option.name }),
@@ -215,7 +236,7 @@ object BattlefieldViewStories : StoryBinding {
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
                     REPLAY to ValueDto.int(0),
                 ),
-            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand),
+            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand, sandOverWater),
         )
 
     override fun render(
@@ -236,6 +257,7 @@ object BattlefieldViewStories : StoryBinding {
                 StoryMap.TINY -> displayTinyMap(args, context, selected)
                 StoryMap.WOODLAND -> displayWoodland(args, context)
                 StoryMap.GRASS_OVER_SAND -> displayGrassOverSand(args, context)
+                StoryMap.SAND_OVER_WATER -> displaySandOverWater(args, context)
             }
             selected?.let { tile -> displayTileSelection(tile.row, tile.column) }
         }
@@ -293,6 +315,15 @@ object BattlefieldViewStories : StoryBinding {
         displayBattleUnit(GRASS_OVER_SAND_BATTLE_UNIT_TILE.row, GRASS_OVER_SAND_BATTLE_UNIT_TILE.column, args.text(UNIT))
     }
 
+    private fun BattlefieldView.displaySandOverWater(
+        args: Args,
+        context: StoryContext,
+    ) {
+        val decorations = mapOf(GRASS_OVER_SAND to SAND_OVER_WATER_GRASS_OVER_SAND_TILES, SAND_OVER_WATER to SAND_OVER_WATER_TILES)
+        displayBattlefield(terrain(SAND_OVER_WATER_MAP, decorations, context))
+        displayBattleUnit(SAND_OVER_WATER_BATTLE_UNIT_TILE.row, SAND_OVER_WATER_BATTLE_UNIT_TILE.column, args.text(UNIT))
+    }
+
     private fun BattlefieldView.blinkHealthOnScreen(
         unitId: String,
         previewOption: PreviewOption,
@@ -313,6 +344,14 @@ object BattlefieldViewStories : StoryBinding {
         if (row == null || column == null || row !in MAP.indices || column !in MAP.first().indices) return null
         return TilePosition(row, column)
     }
+
+    private fun tiles(
+        map: List<String>,
+        holds: (letter: Char) -> Boolean,
+    ): Set<TilePosition> =
+        map
+            .flatMapIndexed { row, letters -> letters.indices.filter { column -> holds(letters[column]) }.map { column -> TilePosition(row, column) } }
+            .toSet()
 
     private fun terrain(
         map: List<String>,
