@@ -68,7 +68,7 @@ class StoryContext(
         const val TERRAIN_DIRECTORY = "terrain"
         val SAMPLE_DRAW_ORDER = listOf("void", "water", "lava", "sand", "grass")
         const val DECORATION_DIRECTORY = "decoration"
-        val SAMPLE_DECORATION_DRAW_ORDER = listOf("grass-over-sand", "sand-over-water", "grass-tufts", "flowers")
+        val SAMPLE_DECORATION_DRAW_ORDER = listOf("grass-over-sand", "sand-over-water", "sand-over-lava", "grass-tufts", "flowers")
         const val PORTRAIT_SUFFIX = "_portrait"
         const val IMAGE_EXTENSION = ".png"
         const val ON_DEFEATED_EFFECT_ID = "venom-on-defeat"

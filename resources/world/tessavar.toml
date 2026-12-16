@@ -241,6 +241,13 @@ tiles = [
 ]
 
 [[decorations]]
+decorationId = "sand-over-lava"
+tiles = [
+    [41, 8], [41, 17],
+    [44, 8], [44, 17],
+]
+
+[[decorations]]
 decorationId = "sand-over-water"
 tiles = [
     [12, 18], [12, 19],

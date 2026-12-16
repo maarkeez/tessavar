@@ -141,24 +141,32 @@ Learned, on the grass tufts.
 - **Clear feet:** every unit stands on the same spot of the texture. Keep columns 25–31 and 0–6 of rows 10–12 of the
   full terrain piece empty, the 14x3 px under the feet of the hero.
 
-## Edges between two terrains
+## Terrain transitions
 
-Learned, on [grass over sand](../../resources/decoration/grass-over-sand.png) and
-[sand over water](../../resources/decoration/sand-over-water.png), the decorations that cover a terrain transition. The
-sheet shows no edge between two terrains.
+Learned, on [grass over sand](../../resources/decoration/grass-over-sand.png),
+[sand over water](../../resources/decoration/sand-over-water.png) and
+[sand over lava](../../resources/decoration/sand-over-lava.png), the decorations that cover a terrain transition. The
+sheet shows no terrain transition.
 
-- **Keyed to the lower terrain:** the decoration lies on the tiles of the terrain drawn below, the sand or the water.
-  Its pieces are opaque and paint both sides of the edge, so the straight border under them never shows. Pieces 0 and 15
-  are empty.
+- **Keyed to the lower terrain:** the decoration lies on the tiles of the terrain drawn below: the sand, the water or
+  the lava. Its pieces are opaque and paint both sides of the terrain transition, so the straight border under them
+  never shows. Pieces 0 and 15 are empty.
 - **Pieces join in the middle of the tile sides.** The pixels there must be the same for every pair of pieces that can
   be neighbours: check it with a script, not by eye.
-- **A shore has a thin line and foam**, brighter than the ground, although plants have neither: wet sand `t` `#c59782`,
-  the line `v` `#5c3c0d`, broken foam `=` `#ffffff`. Its line is lighter than the outline of the units, so they still
-  stand out on it.
+- **The lower terrain decides what separates the two:**
+  - **Water has a thin dark line and foam**, brighter than the ground, although plants have neither: wet sand `t`
+    `#c59782`, the line `v` `#5c3c0d`, broken foam `=` `#ffffff`. Its line is lighter than the outline of the units, so
+    they still stand out on it.
+  - **Lava has no dark line:** a bright lip does it, so the outline of the units is the only dark line around. Burnt
+    sand `x` `#ad4e1a`, the lip `y` `#f68f37` and its broken streak `A` `#ffbb31`.
+- **The curves tell what the lower terrain is:** water laps in swells, lava creeps in fat tongues.
 - **One blunt swell every 32 px, leaning to a side**, and a curve of its own for each of the four straight pieces. A
   sharp tooth per tile looks stamped.
-- **A band of 3 to 7 px**, so a strip of one tile between two edges keeps its own colour in the middle.
-- **A unit may stand on the edge:** the empty strip under the feet only holds for the full terrain piece.
+- **The swells of facing sides don't line up:** when they do, a strip of one tile looks like a caterpillar.
+- **A band of 3 to 7 px**, so a strip of one tile between two terrain transitions keeps its own colour in the middle.
+- **Nothing small inside the band:** cracks or embers look like stitching at this size.
+- **Judge a strip at 1x:** a zoom hides its rhythm.
+- **A unit may stand on a terrain transition:** the empty strip under the feet only holds for the full terrain piece.
 
 ## In the game
 
@@ -188,5 +196,5 @@ sheet shows no edge between two terrains.
 7. Walkable ground: marks, flowers aside, at most 5 px tall, no filled shape, the strip under the feet empty.
 8. The same texture in all 16 pieces, no mark cut by a border.
 9. A look at the field at 1x and 2x, with the hero on it, beside today's terrain.
-10. A drawing that covers a terrain transition follows [Edges between two terrains](#edges-between-two-terrains) instead
-    where the two differ.
+10. A drawing that covers a terrain transition follows [Terrain transitions](#terrain-transitions) instead where the two
+    differ.

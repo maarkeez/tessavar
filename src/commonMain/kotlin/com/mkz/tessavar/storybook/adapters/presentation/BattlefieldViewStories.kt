@@ -43,6 +43,15 @@ object BattlefieldViewStories : StoryBinding {
             "SWWWWW",
             "SSSSSS",
         )
+    private val SAND_OVER_LAVA_MAP =
+        listOf(
+            "GGGGGG",
+            "SSSSSS",
+            "SLSLLL",
+            "SSSLSL",
+            "SLLLLL",
+            "SSSSSS",
+        )
     private val TERRAINS = mapOf('S' to "sand", 'G' to "grass", 'W' to "water", 'L' to "lava", 'V' to "void")
     private val THREE_TERRAINS_TILE = TilePosition(row = 1, column = 1)
 
@@ -64,6 +73,11 @@ object BattlefieldViewStories : StoryBinding {
     private val SAND_OVER_WATER_TILES = tiles(SAND_OVER_WATER_MAP) { letter -> letter == 'W' }
     private val SAND_OVER_WATER_GRASS_OVER_SAND_TILES = tiles(SAND_OVER_WATER_MAP) { letter -> letter != 'G' }
     private val SAND_OVER_WATER_BATTLE_UNIT_TILE = TilePosition(row = 3, column = 2)
+
+    private const val SAND_OVER_LAVA = "sand-over-lava"
+    private val SAND_OVER_LAVA_TILES = tiles(SAND_OVER_LAVA_MAP) { letter -> letter == 'L' }
+    private val SAND_OVER_LAVA_GRASS_OVER_SAND_TILES = tiles(SAND_OVER_LAVA_MAP) { letter -> letter != 'G' }
+    private val SAND_OVER_LAVA_BATTLE_UNIT_TILE = TilePosition(row = 3, column = 2)
 
     private const val TREE = "woodland-tree"
     private val LONE_TREE = TilePosition(row = 0, column = 4)
@@ -102,7 +116,7 @@ object BattlefieldViewStories : StoryBinding {
     private const val REPLAY = "replay"
     private const val REPLAY_MAXIMUM = 9
 
-    private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND, SAND_OVER_WATER }
+    private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND, SAND_OVER_WATER, SAND_OVER_LAVA }
 
     private enum class Layer {
         NONE,
@@ -204,6 +218,16 @@ object BattlefieldViewStories : StoryBinding {
             args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.SAND_OVER_WATER.name)),
         )
 
+    private val sandOverLava =
+        StoryDto(
+            id = "screen-battlefield--sand-over-lava",
+            name = "Sand over lava",
+            description =
+                "Sand over lava lies on every tile of lava: a burnt edge covers each terrain transition between the sand and the lava, " +
+                    "around a pool of one tile, along a lake and around an island.",
+            args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.SAND_OVER_LAVA.name)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-battlefield",
@@ -211,7 +235,7 @@ object BattlefieldViewStories : StoryBinding {
             title = "Battlefield",
             description =
                 "The map of the game, dragged to scroll, with its battle units, npcs, buildings and dropped items. " +
-                    "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, grass over sand, or sand over water. " +
+                    "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, grass over sand, sand over water, or sand over lava. " +
                     "layer: what is drawn over the tiles. selectedTile: `row,column`, or none. healthPreview: what a cast leaves, " +
                     "or the health left blinked. replay: changed to play the health blink again.",
             controls =
@@ -236,7 +260,7 @@ object BattlefieldViewStories : StoryBinding {
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
                     REPLAY to ValueDto.int(0),
                 ),
-            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand, sandOverWater),
+            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand, sandOverWater, sandOverLava),
         )
 
     override fun render(
@@ -258,6 +282,7 @@ object BattlefieldViewStories : StoryBinding {
                 StoryMap.WOODLAND -> displayWoodland(args, context)
                 StoryMap.GRASS_OVER_SAND -> displayGrassOverSand(args, context)
                 StoryMap.SAND_OVER_WATER -> displaySandOverWater(args, context)
+                StoryMap.SAND_OVER_LAVA -> displaySandOverLava(args, context)
             }
             selected?.let { tile -> displayTileSelection(tile.row, tile.column) }
         }
@@ -322,6 +347,15 @@ object BattlefieldViewStories : StoryBinding {
         val decorations = mapOf(GRASS_OVER_SAND to SAND_OVER_WATER_GRASS_OVER_SAND_TILES, SAND_OVER_WATER to SAND_OVER_WATER_TILES)
         displayBattlefield(terrain(SAND_OVER_WATER_MAP, decorations, context))
         displayBattleUnit(SAND_OVER_WATER_BATTLE_UNIT_TILE.row, SAND_OVER_WATER_BATTLE_UNIT_TILE.column, args.text(UNIT))
+    }
+
+    private fun BattlefieldView.displaySandOverLava(
+        args: Args,
+        context: StoryContext,
+    ) {
+        val decorations = mapOf(GRASS_OVER_SAND to SAND_OVER_LAVA_GRASS_OVER_SAND_TILES, SAND_OVER_LAVA to SAND_OVER_LAVA_TILES)
+        displayBattlefield(terrain(SAND_OVER_LAVA_MAP, decorations, context))
+        displayBattleUnit(SAND_OVER_LAVA_BATTLE_UNIT_TILE.row, SAND_OVER_LAVA_BATTLE_UNIT_TILE.column, args.text(UNIT))
     }
 
     private fun BattlefieldView.blinkHealthOnScreen(
