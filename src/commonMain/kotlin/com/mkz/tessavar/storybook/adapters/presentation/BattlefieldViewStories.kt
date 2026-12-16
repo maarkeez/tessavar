@@ -25,6 +25,15 @@ object BattlefieldViewStories : StoryBinding {
             "WWSSVL",
         )
     private val WOODLAND_MAP = List(6) { "GGGGGG" }
+    private val GRASS_OVER_SAND_MAP =
+        listOf(
+            "GGGGGG",
+            "SSSSSG",
+            "SGSWSG",
+            "SSSSSG",
+            "GGGSGG",
+            "GGGSGG",
+        )
     private val TERRAINS = mapOf('S' to "sand", 'G' to "grass", 'W' to "water", 'L' to "lava", 'V' to "void")
     private val THREE_TERRAINS_TILE = TilePosition(row = 1, column = 1)
 
@@ -37,6 +46,13 @@ object BattlefieldViewStories : StoryBinding {
 
     private const val GRASS_TUFTS = "grass-tufts"
     private val GRASS_TUFTS_TILES = setOf(TilePosition(row = 0, column = 1), TilePosition(row = 1, column = 0), BATTLE_UNIT_TILE)
+
+    private const val GRASS_OVER_SAND = "grass-over-sand"
+    private val GRASS_OVER_SAND_TILES =
+        GRASS_OVER_SAND_MAP
+            .flatMapIndexed { row, letters -> letters.indices.filter { column -> letters[column] != 'G' }.map { column -> TilePosition(row, column) } }
+            .toSet()
+    private val GRASS_OVER_SAND_BATTLE_UNIT_TILE = TilePosition(row = 3, column = 2)
 
     private const val TREE = "woodland-tree"
     private val LONE_TREE = TilePosition(row = 0, column = 4)
@@ -75,7 +91,7 @@ object BattlefieldViewStories : StoryBinding {
     private const val REPLAY = "replay"
     private const val REPLAY_MAXIMUM = 9
 
-    private enum class StoryMap { TINY, WOODLAND }
+    private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND }
 
     private enum class Layer {
         NONE,
@@ -157,6 +173,16 @@ object BattlefieldViewStories : StoryBinding {
             args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.WOODLAND.name)),
         )
 
+    private val grassOverSand =
+        StoryDto(
+            id = "screen-battlefield--grass-over-sand",
+            name = "Grass over sand",
+            description =
+                "Grass over sand lies on every tile that isn't grass: a wavy band covers each terrain transition between the grass and the sand, " +
+                    "and the pond, with only sand around it, keeps its shore.",
+            args = mapOf(MAP_CONTROL to ValueDto.text(StoryMap.GRASS_OVER_SAND.name)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-battlefield",
@@ -164,7 +190,7 @@ object BattlefieldViewStories : StoryBinding {
             title = "Battlefield",
             description =
                 "The map of the game, dragged to scroll, with its battle units, npcs, buildings and dropped items. " +
-                    "map: the tiny map with everything on it, or a woodland with only trees and the battle unit, without layers. " +
+                    "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, or grass over sand. " +
                     "layer: what is drawn over the tiles. selectedTile: `row,column`, or none. healthPreview: what a cast leaves, " +
                     "or the health left blinked. replay: changed to play the health blink again.",
             controls =
@@ -189,7 +215,7 @@ object BattlefieldViewStories : StoryBinding {
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
                     REPLAY to ValueDto.int(0),
                 ),
-            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees),
+            stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand),
         )
 
     override fun render(
@@ -206,44 +232,66 @@ object BattlefieldViewStories : StoryBinding {
                 },
             )
             val selected = selectedTile(args.text(SELECTED_TILE))
-            if (StoryMap.valueOf(args.text(MAP_CONTROL)) == StoryMap.WOODLAND) {
-                displayBattlefield(terrain(WOODLAND_MAP, grassTuftsTiles = emptySet(), context))
-                (FOREST + LONE_TREE).sortedWith(compareBy(TilePosition::row, TilePosition::column)).forEach { tree -> displayBuilding(tree.row, tree.column, TREE) }
-                displayBattleUnit(WOODLAND_BATTLE_UNIT_TILE.row, WOODLAND_BATTLE_UNIT_TILE.column, args.text(UNIT))
-                selected?.let { tile -> displayTileSelection(tile.row, tile.column) }
-                return@apply
-            }
-            displayBattlefield(terrain(MAP, GRASS_TUFTS_TILES, context))
-            displayBuilding(BUILDING_TILE.row, BUILDING_TILE.column, BUILDING)
-            args.text(NPC).takeUnless { npcId -> npcId == NONE }?.let { npcId -> displayNpc(NPC_TILE.row, NPC_TILE.column, npcId, unitId = null) }
-            displayBattleUnit(BATTLE_UNIT_TILE.row, BATTLE_UNIT_TILE.column, args.text(UNIT))
-            displayBattleUnit(OTHER_BATTLE_UNIT_TILE.row, OTHER_BATTLE_UNIT_TILE.column, OTHER_UNIT)
-            displayDroppedItems(DROPPED_ITEM_TILE.row, DROPPED_ITEM_TILE.column, listOf(args.text(DROPPED_ITEM)))
-            displayDroppedItems(CHEST_TILE.row, CHEST_TILE.column, List(CHEST_ITEMS) { args.text(DROPPED_ITEM) })
-            when (Layer.valueOf(args.text(LAYER))) {
-                Layer.NONE -> Unit
-                Layer.WALKING_RANGE -> {
-                    WALKING_RANGE.forEach { tile -> displayPotentialMovement(tile.row, tile.column) }
-                    dimTilesExcept((WALKING_RANGE + selected + BATTLE_UNIT_TILE).filterNotNull().toSet())
-                }
-                Layer.CAST_RANGE -> {
-                    CAST_RANGE.forEach { tile -> displayPotentialCast(tile.row, tile.column) }
-                    dimTilesExcept((CAST_RANGE + BATTLE_UNIT_TILE).toSet())
-                }
-                Layer.HEALTH_PREVIEW -> {
-                    CAST_GROUP.forEach { tile ->
-                        if (tile == OTHER_BATTLE_UNIT_TILE) {
-                            displayHealthPreview(tile.row, tile.column, PreviewOption.valueOf(args.text(HEALTH_PREVIEW)))
-                        } else {
-                            displayTileSelection(tile.row, tile.column)
-                        }
-                    }
-                    dimTilesExcept((CAST_GROUP + BATTLE_UNIT_TILE).toSet())
-                }
-                Layer.HEALTH_BLINK -> blinkHealthOnScreen(args.text(UNIT), PreviewOption.valueOf(args.text(HEALTH_PREVIEW)))
+            when (StoryMap.valueOf(args.text(MAP_CONTROL))) {
+                StoryMap.TINY -> displayTinyMap(args, context, selected)
+                StoryMap.WOODLAND -> displayWoodland(args, context)
+                StoryMap.GRASS_OVER_SAND -> displayGrassOverSand(args, context)
             }
             selected?.let { tile -> displayTileSelection(tile.row, tile.column) }
         }
+
+    private fun BattlefieldView.displayTinyMap(
+        args: Args,
+        context: StoryContext,
+        selected: TilePosition?,
+    ) {
+        displayBattlefield(terrain(MAP, mapOf(GRASS_TUFTS to GRASS_TUFTS_TILES), context))
+        displayBuilding(BUILDING_TILE.row, BUILDING_TILE.column, BUILDING)
+        args.text(NPC).takeUnless { npcId -> npcId == NONE }?.let { npcId -> displayNpc(NPC_TILE.row, NPC_TILE.column, npcId, unitId = null) }
+        displayBattleUnit(BATTLE_UNIT_TILE.row, BATTLE_UNIT_TILE.column, args.text(UNIT))
+        displayBattleUnit(OTHER_BATTLE_UNIT_TILE.row, OTHER_BATTLE_UNIT_TILE.column, OTHER_UNIT)
+        displayDroppedItems(DROPPED_ITEM_TILE.row, DROPPED_ITEM_TILE.column, listOf(args.text(DROPPED_ITEM)))
+        displayDroppedItems(CHEST_TILE.row, CHEST_TILE.column, List(CHEST_ITEMS) { args.text(DROPPED_ITEM) })
+        when (Layer.valueOf(args.text(LAYER))) {
+            Layer.NONE -> Unit
+            Layer.WALKING_RANGE -> {
+                WALKING_RANGE.forEach { tile -> displayPotentialMovement(tile.row, tile.column) }
+                dimTilesExcept((WALKING_RANGE + selected + BATTLE_UNIT_TILE).filterNotNull().toSet())
+            }
+            Layer.CAST_RANGE -> {
+                CAST_RANGE.forEach { tile -> displayPotentialCast(tile.row, tile.column) }
+                dimTilesExcept((CAST_RANGE + BATTLE_UNIT_TILE).toSet())
+            }
+            Layer.HEALTH_PREVIEW -> {
+                CAST_GROUP.forEach { tile ->
+                    if (tile == OTHER_BATTLE_UNIT_TILE) {
+                        displayHealthPreview(tile.row, tile.column, PreviewOption.valueOf(args.text(HEALTH_PREVIEW)))
+                    } else {
+                        displayTileSelection(tile.row, tile.column)
+                    }
+                }
+                dimTilesExcept((CAST_GROUP + BATTLE_UNIT_TILE).toSet())
+            }
+            Layer.HEALTH_BLINK -> blinkHealthOnScreen(args.text(UNIT), PreviewOption.valueOf(args.text(HEALTH_PREVIEW)))
+        }
+    }
+
+    private fun BattlefieldView.displayWoodland(
+        args: Args,
+        context: StoryContext,
+    ) {
+        displayBattlefield(terrain(WOODLAND_MAP, decorations = emptyMap(), context))
+        (FOREST + LONE_TREE).sortedWith(compareBy(TilePosition::row, TilePosition::column)).forEach { tree -> displayBuilding(tree.row, tree.column, TREE) }
+        displayBattleUnit(WOODLAND_BATTLE_UNIT_TILE.row, WOODLAND_BATTLE_UNIT_TILE.column, args.text(UNIT))
+    }
+
+    private fun BattlefieldView.displayGrassOverSand(
+        args: Args,
+        context: StoryContext,
+    ) {
+        displayBattlefield(terrain(GRASS_OVER_SAND_MAP, mapOf(GRASS_OVER_SAND to GRASS_OVER_SAND_TILES), context))
+        displayBattleUnit(GRASS_OVER_SAND_BATTLE_UNIT_TILE.row, GRASS_OVER_SAND_BATTLE_UNIT_TILE.column, args.text(UNIT))
+    }
 
     private fun BattlefieldView.blinkHealthOnScreen(
         unitId: String,
@@ -268,7 +316,7 @@ object BattlefieldViewStories : StoryBinding {
 
     private fun terrain(
         map: List<String>,
-        grassTuftsTiles: Set<TilePosition>,
+        decorations: Map<String, Set<TilePosition>>,
         context: StoryContext,
     ): BattlefieldTerrain =
         BattlefieldTerrain(
@@ -279,6 +327,6 @@ object BattlefieldViewStories : StoryBinding {
                     .flatMapIndexed { row, letters -> letters.mapIndexed { column, letter -> TilePosition(row, column) to BattlefieldTerrain.Tile(TERRAINS.getValue(letter)) } }
                     .toMap(),
             drawOrders = context.terrainDrawOrders(),
-            decorations = listOf(BattlefieldDecoration(id = GRASS_TUFTS, drawOrder = context.decorationDrawOrders().getValue(GRASS_TUFTS), tiles = grassTuftsTiles)),
+            decorations = decorations.map { (id, tiles) -> BattlefieldDecoration(id = id, drawOrder = context.decorationDrawOrders().getValue(id), tiles = tiles) },
         )
 }

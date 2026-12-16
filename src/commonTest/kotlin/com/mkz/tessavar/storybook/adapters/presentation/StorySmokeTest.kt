@@ -249,6 +249,7 @@ class StorySmokeTest : ViewsForTesting() {
                     "screen-battlefield--health-preview-defeated",
                     "screen-battlefield--health-blink",
                     "screen-battlefield--trees",
+                    "screen-battlefield--grass-over-sand",
                     "screen-terrain-tile",
                     "screen-terrain-tile--sand",
                     "screen-terrain-tile--water",

@@ -79,7 +79,7 @@ class PlaytestEndToEndTest : ViewsForTesting(windowSize = GAME_WINDOW_SIZE) {
             pieces.values
                 .flatten()
                 .map(DecorationPiece::decorationId)
-                .toSet() shouldBe setOf("grass-tufts")
+                .toSet() shouldBe setOf("grass-over-sand", "grass-tufts")
         }
 
     @Test

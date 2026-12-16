@@ -888,6 +888,20 @@ class BattlefieldViewTest : ViewsForTesting() {
             battlefieldView.terrainBitmapAt(row = 0, column = 1) shouldNotBeSameInstanceAs bareTile
         }
 
+    @Test
+    fun `DecorationTileBitmap should draw the decoration over the terrain when its middle is empty`() =
+        sharedViewsTest {
+            // Given
+            val battlefieldView = BattlefieldView(loadedResourcesLoader())
+            val sand = battlefieldView.terrainTileBitmap("sand")
+            // When
+            val grassOverSand = battlefieldView.decorationTileBitmap(decorationId = "grass-over-sand", terrainId = "sand")
+            // Then
+            val middle = sand.width / 2
+            grassOverSand.getRgba(middle, middle) shouldBe sand.getRgba(middle, middle)
+            (0 until sand.height).any { y -> (0 until sand.width).any { x -> grassOverSand.getRgba(x, y) != sand.getRgba(x, y) } }.shouldBeTrue()
+        }
+
     private fun grassTufts(vararg tiles: TilePosition) = BattlefieldDecoration(id = "grass-tufts", drawOrder = 0, tiles = tiles.toSet())
 
     @Test
