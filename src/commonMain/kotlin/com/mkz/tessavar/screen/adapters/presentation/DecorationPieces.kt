@@ -6,8 +6,6 @@ data class DecorationPiece(
 )
 
 object DecorationPieces {
-    const val FULL = 15
-
     fun of(
         battlefield: BattlefieldTerrain,
         position: TilePosition,
@@ -16,7 +14,7 @@ object DecorationPieces {
             .associateWith { corner -> piecesWhereTilesMeet(battlefield, row = position.row + corner.rowOffset, column = position.column + corner.columnOffset) }
             .filterValues { pieces -> pieces.isNotEmpty() }
 
-    fun whole(decorationId: String): Map<Corner, List<DecorationPiece>> = Corner.entries.associateWith { listOf(DecorationPiece(decorationId, FULL)) }
+    fun lone(decorationId: String): Map<Corner, List<DecorationPiece>> = Corner.entries.associateWith { corner -> listOf(DecorationPiece(decorationId, corners = corner.opposite.bit)) }
 
     private fun piecesWhereTilesMeet(
         battlefield: BattlefieldTerrain,

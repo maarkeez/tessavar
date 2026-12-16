@@ -92,10 +92,10 @@ class TerrainBitmapsTest : ViewsForTesting() {
             val terrainBitmaps = TerrainBitmaps(loadedResourcesLoader())
             val bareTile = terrainBitmaps.tile(TerrainPieces.whole("grass"))
             // When
-            val decoratedTile = terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.whole("grass-tufts"))
+            val decoratedTile = terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.lone("grass-tufts"))
             // Then
             decoratedTile shouldNotBeSameInstanceAs bareTile
-            terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.whole("grass-tufts")) shouldBeSameInstanceAs decoratedTile
+            terrainBitmaps.tile(TerrainPieces.whole("grass"), DecorationPieces.lone("grass-tufts")) shouldBeSameInstanceAs decoratedTile
         }
 
     private fun matchesPiece(

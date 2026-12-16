@@ -45,7 +45,7 @@ object WorldBuilderHudViewStories : StoryBinding {
         StoryDto(
             id = "screen-world-builder-hud--decorations-tab",
             name = "Decorations tab",
-            description = "The card open on the decorations to place, each over the terrain selected, the first framed: Paint shows the Place icon, a pin, and Fill stays enabled.",
+            description = "The card open on the decorations to place, each as on a lone tile of the terrain selected, the first framed: Paint shows the Place icon, a pin, and Fill stays enabled.",
             args = mapOf(TAB to ValueDto.text(WorldBuilderHudView.Tab.DECORATIONS.name), OPEN to ValueDto.boolean(true)),
         )
 

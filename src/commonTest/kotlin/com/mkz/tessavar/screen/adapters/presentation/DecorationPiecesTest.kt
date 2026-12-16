@@ -63,6 +63,23 @@ class DecorationPiecesTest {
             )
     }
 
+    @Test
+    fun `Lone should give the piece of the tile alone at each corner`() {
+        // Given
+        val battlefield = battlefield(rows = 3, columns = 3, grassTufts = setOf(TilePosition(1, 1)))
+        // When
+        val pieces = DecorationPieces.lone("grass-tufts")
+        // Then
+        pieces shouldBe
+            mapOf(
+                Corner.NORTH_WEST to listOf(DecorationPiece("grass-tufts", 4)),
+                Corner.NORTH_EAST to listOf(DecorationPiece("grass-tufts", 8)),
+                Corner.SOUTH_EAST to listOf(DecorationPiece("grass-tufts", 1)),
+                Corner.SOUTH_WEST to listOf(DecorationPiece("grass-tufts", 2)),
+            )
+        pieces shouldBe DecorationPieces.of(battlefield, TilePosition(1, 1))
+    }
+
     private fun battlefield(
         rows: Int,
         columns: Int,
