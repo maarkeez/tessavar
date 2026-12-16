@@ -1,6 +1,6 @@
 # Plan: Grass over sand, a decoration on every transition of the campaign
 
-> **Status:** to do.
+> **Status:** done, in 6c78428a.
 >
 > **Summary:** Today grass meets sand in a straight dark line, 1 px of `#00604B` with its corners cut, on the 326
 > terrain transitions of the campaign between the two. E.g.: the sand where the hero starts looks like a sticker on the
