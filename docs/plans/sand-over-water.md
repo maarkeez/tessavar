@@ -1,6 +1,6 @@
 # Plan: Sand over water, the shore of the ponds of the campaign
 
-> **Status:** to do.
+> **Status:** done.
 >
 > **Summary:** Today sand meets water in a straight brown line, 1 px of `#AE6C37` with its corners cut. E.g.: the pond
 > of two tiles at 24,18 and 25,18 looks like a blue sticker on the sand. Instead, a new decoration, `sand-over-water`,
