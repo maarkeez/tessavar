@@ -1,6 +1,6 @@
 # Plan: Sand over lava, the burnt edge of the lava of the campaign
 
-> **Status:** to do.
+> **Status:** done.
 >
 > **Summary:** Today sand meets lava in a straight brown line, 1 px of `#AE6C37` with its corners cut. E.g.: the pool of
 > one tile at 41,8 looks like a red sticker on the sand, while the ponds have had a shore since
