@@ -1,6 +1,6 @@
 # Plan: The campfire redrawn as a ring of stones
 
-> **Status:** to do.
+> **Status:** built on `main` in 62b1703a, its screenshots still to be approved.
 >
 > **Summary:** Today the campfire is a placeholder: 16x16 art scaled up by 2, seen straight from the side. E.g.: in the
 > meadow nest of Tessavar, its pixels are twice as big as those of the hero who cooks beside it, and its logs look like
