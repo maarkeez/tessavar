@@ -1314,6 +1314,10 @@ A named state of a component, such as **Screen / Shop › Sell, inventory full**
 The story the phone shows.
 _Avoid_: Story on show
 
+**Replay**:
+Displaying the selected story again from its start, with its args as they are.
+_Avoid_: Restart, reload
+
 **Story binding**:
 What ties a component to the real view of the game it shows.
 
