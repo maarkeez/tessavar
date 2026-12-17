@@ -12,11 +12,27 @@ object FormationViewStories : StoryBinding {
     private const val MAXIMUM_HEALTH = 20
     private const val MAXIMUM_MANA = 10
 
+    private data class Member(
+        val unitId: String,
+        val maximumHealth: Int,
+        val maximumMana: Int,
+    )
+
+    private val MIXED_MEMBERS =
+        listOf(
+            Member("hero", maximumHealth = 100, maximumMana = 30),
+            Member("viking-warrior", maximumHealth = 150, maximumMana = 30),
+            Member("herbalist", maximumHealth = 80, maximumMana = 40),
+            Member("rat", maximumHealth = 20, maximumMana = 10),
+            Member("bat", maximumHealth = 10, maximumMana = 0),
+        )
+
     private const val NO_ROW = "none"
 
     private const val MEMBERS = "members"
     private const val SELECTED_ROW = "selectedRow"
     private const val HURT = "hurt"
+    private const val MIXED = "mixed"
 
     private val party = StoryDto(id = "screen-formation--party", name = "Party", description = "Three party members, the first one the leader: the hint asks to tap one.", args = emptyMap())
     private val rowSelected =
@@ -43,6 +59,14 @@ object FormationViewStories : StoryBinding {
         StoryDto(id = "screen-formation--hurt-party", name = "Hurt party", description = "Party members who lost health and mana.", args = mapOf(HURT to ValueDto.boolean(true)))
     private val alone = StoryDto(id = "screen-formation--alone", name = "Alone", description = "A party of one: the leader only.", args = mapOf(MEMBERS to ValueDto.int(1)))
 
+    private val mixedParty =
+        StoryDto(
+            id = "screen-formation--mixed-party",
+            name = "Mixed party",
+            description = "Party members from 10 to 150 health and from none to 40 mana: their bars line up, with the values at the right edge.",
+            args = mapOf(MEMBERS to ValueDto.int(FormationView.ROWS), MIXED to ValueDto.boolean(true)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-formation",
@@ -50,35 +74,37 @@ object FormationViewStories : StoryBinding {
             title = "Formation",
             description =
                 "Where the pad is, while the player sets the party order: a row per party member and a hint, with Close in the row of the call to action. " +
-                    "Tap a row, then another one, to reorder them.",
+                    "Tap a row, then another one, to reorder them. mixed: party members whose maximum health and mana differ.",
             controls =
                 listOf(
                     ControlDto.int(MEMBERS, minimum = 1, maximum = FormationView.ROWS),
                     ControlDto.pick(SELECTED_ROW, listOf(NO_ROW) + (0 until FormationView.ROWS).map { index -> index.toString() }),
                     ControlDto.boolean(HURT),
+                    ControlDto.boolean(MIXED),
                 ),
-            args = mapOf(MEMBERS to ValueDto.int(3), SELECTED_ROW to ValueDto.text(NO_ROW), HURT to ValueDto.boolean(false)),
-            stories = listOf(party, rowSelected, fullParty, hurtParty, alone),
+            args = mapOf(MEMBERS to ValueDto.int(3), SELECTED_ROW to ValueDto.text(NO_ROW), HURT to ValueDto.boolean(false), MIXED to ValueDto.boolean(false)),
+            stories = listOf(party, rowSelected, fullParty, hurtParty, alone, mixedParty),
         )
 
     override fun render(
         args: Args,
         context: StoryContext,
     ): View {
-        val unitIds = context.unitIds()
+        val memberPool =
+            if (args.boolean(MIXED)) MIXED_MEMBERS else context.unitIds().map { unitId -> Member(unitId, maximumHealth = MAXIMUM_HEALTH, maximumMana = MAXIMUM_MANA) }
         val members = args.int(MEMBERS)
         val selectedRow = args.text(SELECTED_ROW).toIntOrNull()?.takeIf { index -> index < members }
         val isHurt = args.boolean(HURT)
         val rows =
             List(members) { index ->
-                val unitId = unitIds[index % unitIds.size]
+                val (unitId, maximumHealth, maximumMana) = memberPool[index % memberPool.size]
                 FormationView.Row(
                     unitId = unitId,
                     name = context.messages.unitName(unitId),
-                    remainingHealth = if (isHurt) MAXIMUM_HEALTH / (index + 2) else MAXIMUM_HEALTH,
-                    maximumHealth = MAXIMUM_HEALTH,
-                    remainingMana = if (isHurt) MAXIMUM_MANA / (index + 2) else MAXIMUM_MANA,
-                    maximumMana = MAXIMUM_MANA,
+                    remainingHealth = if (isHurt) maximumHealth / (index + 2) else maximumHealth,
+                    maximumHealth = maximumHealth,
+                    remainingMana = if (isHurt) maximumMana / (index + 2) else maximumMana,
+                    maximumMana = maximumMana,
                     isLeader = index == 0,
                 )
             }

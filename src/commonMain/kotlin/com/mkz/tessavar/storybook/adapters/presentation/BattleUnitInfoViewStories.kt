@@ -11,8 +11,16 @@ import korlibs.korge.view.View
 
 object BattleUnitInfoViewStories : StoryBinding {
     private const val DEFAULT_UNIT = "hero"
-    private const val MAXIMUM_HEALTH = 30
-    private const val MAXIMUM_MANA = 20
+    private const val HEALTHY = "30/30"
+    private const val HURT_HEALTH = "8/30"
+    private const val LONG_HEALTH = "100/100"
+    private const val SHORT_HEALTH = "10/10"
+    private const val FULL_MANA = "20/20"
+    private const val HURT_MANA = "5/20"
+    private const val LONG_MANA = "30/30"
+    private const val NO_MANA = "0/0"
+    private val HEALTH_VALUES = listOf(HEALTHY, HURT_HEALTH, LONG_HEALTH, "88/100", "150/150", SHORT_HEALTH)
+    private val MANA_VALUES = listOf(FULL_MANA, HURT_MANA, LONG_MANA, "100/100", "10/10", NO_MANA)
     private const val MAXIMUM_STEPS = 5
     private const val MAXIMUM_CASTS = 1
     private const val REMAINING_SUMMON_DURATION_LIMIT = 9
@@ -39,7 +47,7 @@ object BattleUnitInfoViewStories : StoryBinding {
             id = "screen-battle-unit-info--hurt",
             name = "Hurt",
             description = "A battle unit with little health and mana left.",
-            args = mapOf(HEALTH to ValueDto.int(8), MANA to ValueDto.int(5)),
+            args = mapOf(HEALTH to ValueDto.text(HURT_HEALTH), MANA to ValueDto.text(HURT_MANA)),
         )
     private val turnSpent =
         StoryDto(
@@ -92,6 +100,21 @@ object BattleUnitInfoViewStories : StoryBinding {
             args = mapOf(UNIT to ValueDto.text("bat"), STEPS to ValueDto.int(2), SELECTED_ABILITY to ValueDto.int(1)),
         )
 
+    private val longValues =
+        StoryDto(
+            id = "screen-battle-unit-info--long-values",
+            name = "Long values",
+            description = "A battle unit with 100 health and 30 mana: both bars have the same width, with their values at the right edge.",
+            args = mapOf(HEALTH to ValueDto.text(LONG_HEALTH), MANA to ValueDto.text(LONG_MANA)),
+        )
+    private val shortValues =
+        StoryDto(
+            id = "screen-battle-unit-info--short-values",
+            name = "Short values",
+            description = "A bat with 10 health and no mana: its bars are as wide as the ones of a battle unit with long values.",
+            args = mapOf(UNIT to ValueDto.text("bat"), HEALTH to ValueDto.text(SHORT_HEALTH), MANA to ValueDto.text(NO_MANA)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-battle-unit-info",
@@ -99,14 +122,15 @@ object BattleUnitInfoViewStories : StoryBinding {
             title = "Battle unit info",
             description =
                 "The selected battle unit in the HUD: its portrait and name, the steps and casts it has left, its health, mana and effects, " +
-                    "its abilities and its inventory button. Selecting an ability collapses the header, hiding the name, the effects and the inventory button. " +
+                    "its abilities and its inventory button. health and mana: what it has left, out of its maximum. " +
+                    "Selecting an ability collapses the header, hiding the name, the effects and the inventory button. " +
                     "remainingSummonDuration: the turns a summon has left, none (0) for the others. abilities: how many it has. " +
                     "selectedAbility: the ability selected, from 1, none (0) for no ability.",
             controls =
                 listOf(
                     ControlDto.pick(UNIT, context.unitIds()),
-                    ControlDto.int(HEALTH, minimum = 0, maximum = MAXIMUM_HEALTH),
-                    ControlDto.int(MANA, minimum = 0, maximum = MAXIMUM_MANA),
+                    ControlDto.pick(HEALTH, HEALTH_VALUES),
+                    ControlDto.pick(MANA, MANA_VALUES),
                     ControlDto.int(STEPS, minimum = 0, maximum = MAXIMUM_STEPS),
                     ControlDto.int(CASTS, minimum = 0, maximum = MAXIMUM_CASTS),
                     ControlDto.int(REMAINING_SUMMON_DURATION, minimum = 0, maximum = REMAINING_SUMMON_DURATION_LIMIT),
@@ -117,8 +141,8 @@ object BattleUnitInfoViewStories : StoryBinding {
             args =
                 mapOf(
                     UNIT to ValueDto.text(DEFAULT_UNIT),
-                    HEALTH to ValueDto.int(MAXIMUM_HEALTH),
-                    MANA to ValueDto.int(MAXIMUM_MANA),
+                    HEALTH to ValueDto.text(HEALTHY),
+                    MANA to ValueDto.text(FULL_MANA),
                     STEPS to ValueDto.int(MAXIMUM_STEPS),
                     CASTS to ValueDto.int(MAXIMUM_CASTS),
                     REMAINING_SUMMON_DURATION to ValueDto.int(0),
@@ -126,7 +150,7 @@ object BattleUnitInfoViewStories : StoryBinding {
                     ABILITIES to ValueDto.int(4),
                     SELECTED_ABILITY to ValueDto.int(0),
                 ),
-            stories = listOf(ready, hurt, turnSpent, withEffects, summon, sixAbilities, abilitySelected, abilitySelectedBlocked, abilitySelectedBat),
+            stories = listOf(ready, hurt, turnSpent, withEffects, summon, sixAbilities, abilitySelected, abilitySelectedBlocked, abilitySelectedBat, longValues, shortValues),
         )
 
     override fun render(
@@ -134,14 +158,16 @@ object BattleUnitInfoViewStories : StoryBinding {
         context: StoryContext,
     ): View {
         val abilityIds = context.abilityIds()
+        val (remainingHealth, maximumHealth) = args.remainingAndMaximum(HEALTH)
+        val (remainingMana, maximumMana) = args.remainingAndMaximum(MANA)
         val effects = context.effects(args.int(EFFECTS))
         val battleUnit =
             BattleUnitInfo(
                 unitId = args.text(UNIT),
-                remainingHealth = args.int(HEALTH),
-                maximumHealth = MAXIMUM_HEALTH,
-                remainingMana = args.int(MANA),
-                maximumMana = MAXIMUM_MANA,
+                remainingHealth = remainingHealth,
+                maximumHealth = maximumHealth,
+                remainingMana = remainingMana,
+                maximumMana = maximumMana,
                 effects = effects,
                 isHumanPlayers = true,
                 effectInfos = effects.associate { effect -> effect.effectId to context.effectInfo(effect.effectId, longestRemainingDuration = effect.remainingDuration) },
@@ -179,9 +205,11 @@ object BattleUnitInfoViewStories : StoryBinding {
             abilities.getOrNull(args.int(SELECTED_ABILITY) - 1)?.let { ability ->
                 displayAbilitySelected(abilities.indexOf(ability))
                 val manaCost = AbilityInfoViewStories.abilityInfo(context, ability.abilityId, remainingCooldown = 0, remainingMana = Int.MAX_VALUE).manaCost
-                val remainingMana = if (ability.hasEnoughMana) Int.MAX_VALUE else minOf(args.int(MANA), manaCost - 1)
-                displayAbilityInfo(AbilityInfoViewStories.abilityInfo(context, ability.abilityId, ability.remainingCooldown, remainingMana))
+                val manaToCast = if (ability.hasEnoughMana) Int.MAX_VALUE else minOf(remainingMana, manaCost - 1)
+                displayAbilityInfo(AbilityInfoViewStories.abilityInfo(context, ability.abilityId, ability.remainingCooldown, manaToCast))
             }
         }
     }
+
+    private fun Args.remainingAndMaximum(name: String): Pair<Int, Int> = text(name).split("/").map(String::toInt).let { (remaining, maximum) -> remaining to maximum }
 }

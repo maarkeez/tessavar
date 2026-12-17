@@ -20,6 +20,21 @@ object CastPreviewViewStories : StoryBinding {
     private const val RECIPIENTS_LIMIT = 4
     private const val EFFECTS_LIMIT = 4
 
+    private const val MIXED_RECIPIENTS = "mixed"
+
+    private data class HealthChange(
+        val unitId: String,
+        val healthBefore: Int,
+        val healthAfter: Int,
+    )
+
+    private val MIXED_HEALTH_CHANGES =
+        listOf(
+            HealthChange("viking-warrior", healthBefore = 150, healthAfter = 138),
+            HealthChange("rat", healthBefore = 20, healthAfter = 8),
+            HealthChange("bat", healthBefore = 10, healthAfter = 0),
+        )
+
     private const val ABILITY = "ability"
     private const val CASTER = "caster"
     private const val RECIPIENT = "recipient"
@@ -78,6 +93,14 @@ object CastPreviewViewStories : StoryBinding {
             args = mapOf(ABILITY to ValueDto.text(CONDITIONAL_ABILITY), CASTER to ValueDto.text("storm-bat"), RECIPIENT_HEALTH_AFTER to ValueDto.int(MAXIMUM_HEALTH)),
         )
 
+    private val mixedRecipients =
+        StoryDto(
+            id = "screen-cast-preview--mixed-recipients",
+            name = "Mixed recipients",
+            description = "Three enemies from 10 to 150 health, the last one defeated: their bars line up, with the values at the right edge.",
+            args = mapOf(RECIPIENT to ValueDto.text(MIXED_RECIPIENTS), RECIPIENTS to ValueDto.int(MIXED_HEALTH_CHANGES.size)),
+        )
+
     override fun component(context: StoryContext) =
         ComponentDto(
             id = "screen-cast-preview",
@@ -85,12 +108,12 @@ object CastPreviewViewStories : StoryBinding {
             title = "Cast preview",
             description =
                 "The cast waiting to be confirmed, in the HUD, as a forecast: the ability and its caster, then a row per battle unit it changes. " +
-                    "effects: the ones every battle unit has already. newEffects: the ones the cast would apply to each. With thunder, the enemy is soaked, and the cast would stun it twice.",
+                    "effects: the ones every battle unit has already. newEffects: the ones the cast would apply to each. recipient: with mixed, enemies whose health differs, in place of recipientHealthAfter. With thunder, the enemy is soaked, and the cast would stun it twice.",
             controls =
                 listOf(
                     ControlDto.pick(ABILITY, context.abilityIds()),
                     ControlDto.pick(CASTER, context.unitIds()),
-                    ControlDto.pick(RECIPIENT, context.unitIds()),
+                    ControlDto.pick(RECIPIENT, context.unitIds() + MIXED_RECIPIENTS),
                     ControlDto.int(RECIPIENTS, minimum = 0, maximum = RECIPIENTS_LIMIT),
                     ControlDto.int(MANA_COST, minimum = 0, maximum = CASTER_MANA),
                     ControlDto.int(CASTER_HEALTH_AFTER, minimum = 0, maximum = MAXIMUM_HEALTH),
@@ -110,7 +133,7 @@ object CastPreviewViewStories : StoryBinding {
                     EFFECTS to ValueDto.int(0),
                     NEW_EFFECTS to ValueDto.int(0),
                 ),
-            stories = listOf(oneEnemy, selfCast, severalEnemies, defeat, newEffects, conditional),
+            stories = listOf(oneEnemy, selfCast, severalEnemies, defeat, newEffects, conditional, mixedRecipients),
         )
 
     override fun render(
@@ -130,13 +153,20 @@ object CastPreviewViewStories : StoryBinding {
                 effects = effects,
                 isHumanPlayers = true,
             )
-        val recipient =
+        val healthChanges =
+            if (args.text(RECIPIENT) == MIXED_RECIPIENTS) {
+                MIXED_HEALTH_CHANGES
+            } else {
+                listOf(HealthChange(args.text(RECIPIENT), healthBefore = MAXIMUM_HEALTH, healthAfter = args.int(RECIPIENT_HEALTH_AFTER)))
+            }
+
+        fun recipient(healthChange: HealthChange) =
             CastPreviewView.Recipient(
                 battleUnit =
                     BattleUnitInfo(
-                        unitId = args.text(RECIPIENT),
-                        remainingHealth = MAXIMUM_HEALTH,
-                        maximumHealth = MAXIMUM_HEALTH,
+                        unitId = healthChange.unitId,
+                        remainingHealth = healthChange.healthBefore,
+                        maximumHealth = healthChange.healthBefore,
                         remainingMana = RECIPIENT_MANA,
                         maximumMana = RECIPIENT_MANA,
                         effects =
@@ -150,7 +180,7 @@ object CastPreviewViewStories : StoryBinding {
                             },
                         isHumanPlayers = false,
                     ),
-                remainingHealth = args.int(RECIPIENT_HEALTH_AFTER),
+                remainingHealth = healthChange.healthAfter,
             )
         return CastPreviewView(context.resourcesLoader, context.messages).apply {
             display(
@@ -158,7 +188,7 @@ object CastPreviewViewStories : StoryBinding {
                 theme = context.abilityTheme(args.text(ABILITY)),
                 casterBattleUnit = caster,
                 manaCost = args.int(MANA_COST),
-                recipients = List(args.int(RECIPIENTS)) { recipient },
+                recipients = List(args.int(RECIPIENTS)) { index -> recipient(healthChanges[index % healthChanges.size]) },
                 casterRemainingHealth = args.int(CASTER_HEALTH_AFTER),
             )
         }
