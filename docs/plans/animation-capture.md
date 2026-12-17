@@ -1,6 +1,7 @@
 # Plan: Capture an animation of the Storybook frame by frame
 
-> **Status:** to do.
+> **Status:** built on `main` (a50a2aa9), the screenshots of the Replay button and of the captures still to be approved,
+> and the MP4 still to be played on an iPhone.
 >
 > **Summary:** We are about to animate the game, e.g.: a battle unit that moves its legs while it walks, and a coding
 > agent can't see an animation today. `screenshot.cjs --video` records in real time, about 17 frames a second and 5 at
