@@ -139,3 +139,20 @@ node tools/storybook/screenshot.cjs 'story=screen-battlefield--health-blink' \
 - Between two frames at 25 a second, something shorter than 40 ms can be missed: use `--fps 60`.
 - Only the mouse is captured, not a touch screen, and only the phone, not the Storybook window.
 - There is no MP4 where Chrome has no H.264 encoder.
+
+## Changes while building
+
+- **Waiting for the page's clock**: `page.clock.runFor` returns before the page has run that time, so the 1.5 s of real
+  time after freezing only hid that the page was up to 200 ms off. `AnimationCapture.step` waits until
+  `performance.now()` of the page reaches the time asked for, and freezing waits until the clock stands still for 300 ms.
+  Without it, two captures of the health blink differed in up to 26 of the 44 frames.
+- **Whole frames of the game**: the clock only stops on the frames of the game, every 16 ms, and carries the rest, as
+  the game only draws on them. A frame stopping 8 ms between two differed in one capture out of nine. The frames saved
+  are the same, and identical in 12 captures, three of them run at once.
+- **Messages after every step**: Kotlin may run a coroutine on a message the page posts to itself, which the frozen clock
+  doesn't hold back, so ten of them are waited for after every frame of the game.
+- **Speed**: about half a second a frame at three pixels a point, cropped or not, not 0.4 s: the 44 frames of the health
+  blink take 33 to 41 s with loading.
+- **The MP4** shows the same frames in every capture, but not byte for byte: Chrome's H.264 encoder isn't repeatable.
+- **The `--start` check** selects a tile of **Screen / Battlefield › Map** with a `--click`: the click lands in frames
+  2 to 4, and the tile is framed from frame 6.

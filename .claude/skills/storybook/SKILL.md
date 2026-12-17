@@ -1,6 +1,6 @@
 ---
 name: storybook
-description: Opens a story of the game's Storybook (the views of the game shown in isolation, e.g. the shop or the health bar, in each of their states) in a headless browser with Playwright, optionally clicks and types on it, and saves a screenshot to look at, or records a video of the steps. Use it to see a view after changing it, to check a story added or changed, to reproduce what a Storybook link shows, or whenever a screenshot of a view of the game is wanted without playing up to it.
+description: Opens a story of the game's Storybook (the views of the game shown in isolation, e.g. the shop or the health bar, in each of their states) in a headless browser with Playwright, optionally clicks and types on it, and saves a screenshot to look at, or captures an animation frame by frame, as a contact sheet to look at and an MP4. Use it to see a view after changing it, to see an animation, to check a story added or changed, to reproduce what a Storybook link shows, or whenever a screenshot of a view of the game is wanted without playing up to it.
 ---
 
 # Storybook
@@ -72,8 +72,8 @@ it: it hid that KorGE's own shapes (`roundRect`, `circle`) lose their thin strok
 why the game draws them with `RoundedRect`.
 
 `--scale 1` opens the Storybook window instead, 1280x900 with the sidebar, the controls and the actions, and saves all of
-it: use it to look at those, or to click them. `--screen`, `--touch` and `--video` open it too: they can not go with a
-scale above 1.
+it: use it to look at those, or to click them. `--screen` and `--touch` open it too: they can not go with a scale above
+1.
 
 - The argument is the query of a link, as the Storybook writes it: `story=<story id>`, then optionally
   `&args=<name>:<value>;<name>:<value>` and `&globals=language:<code>`. Quote it, as it holds `&` and `;`.
@@ -132,7 +132,7 @@ The page is 1280x900, the Storybook window, so a coordinate of the page is one o
 | Phone screen, the view of the selected story       | From (304, 28), 390x844, the game window: a point (x, y) of the game is at (304 + x, 28 + y).              |
 | Toolbar, the language                | `Language` at y ≈ 46; the languages from x ≈ 835, e.g.: `English` (880, 46), `Español` (979, 46).          |
 | Story info                           | From (738, 90): the component and its description, then the story and its description.                     |
-| Controls                             | Title and `Reset` (1180, 357), then a row every 38 from y ≈ 401: names from x 738, editors from x 888. An int has `-` at x 900 and `+` at x 993, a pick `<` at x 900 and `>` at x 1129, a text input from x 888 to 1188. |
+| Controls                             | Title, `Replay` (1095, 357) and `Reset` (1180, 357), then a row every 38 from y ≈ 401: names from x 738, editors from x 888. An int has `-` at x 900 and `+` at x 993, a pick `<` at x 900 and `>` at x 1129, a text input from x 888 to 1188. |
 | Actions                              | Title at y ≈ 754, `Clear` (1180, 757), the actions from y ≈ 791, the newest on top.                          |
 
 The rows depend on the component: take a first screenshot and read the coordinates off it before clicking. The table
@@ -146,32 +146,44 @@ node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x920 \
   --shot build/storybook/shop-phone-fit.png --zoom phone --out build/storybook/shop-phone.png
 ```
 
-## 6. Record a video
+## 6. Capture an animation
 
-To show motion, e.g.: a panel opening or a unit blinking, `--video <file>` records the steps and saves a video, besides
-the screenshot: a `.webm`, or an `.mp4`, which also plays in Safari on an iPhone, so prefer it for an Artifact page.
-
-A video is recorded at one pixel a point, in the Storybook window, as with `--scale 1`, and its screenshot too: in
-software, the game renders about 17 frames a second at one pixel a point, but 5 at three, so a sharp video would lose
-frames. Take a sharp still of the same state in a separate run, at the default scale.
+To see motion, e.g.: a battle unit blinking or a panel opening, `--animation <folder>` plays the story again from its
+start, as its Replay button does, and saves every frame of it. The clock of the page is frozen and stepped a frame at a
+time, so the frames are sharp, none is missed, and the same capture gives the same frames every time. For example, the
+health blink over the hero:
 
 ```shell
-node tools/storybook/screenshot.cjs 'story=screen-shop--sell' --screen 390x920 \
-  --video build/storybook/shop.mp4 --zoom phone --record --click 50,430 --wait 800 --click 107,430 --wait 1200
+node tools/storybook/screenshot.cjs 'story=screen-battlefield--health-blink' \
+  --animation build/storybook/health-blink --crop 130,470,80,100 --wait 1760
 ```
 
-Record with the mouse, as above, on a 390x920 screen, which leaves room for the zoom bar under the phone: with
-`--touch`, the tap on Phone is missed.
+| File                         | For                                                                                                           |
+|------------------------------|---------------------------------------------------------------------------------------------------------------|
+| `sheet-1.png`, `sheet-2.png` | **Look at it first.** The frames in a grid, each labelled with its number and time, e.g.: `13-33 · 520-1320 ms`: frames in a row that are the same take one cell. At most 2400x2400, with more sheets when they don't fit. |
+| `frames/000.png` onwards     | Each frame, at `--scale` pixels a point: read the ones the sheet shows something wrong in, as a cell may be shrunk. |
+| `animation.mp4`              | For a person, e.g.: in a `<video>` of an Artifact page.                                                    |
 
-- The video starts once the story has rendered, or at `--record`, e.g.: after zooming, so the zoom is left out. It ends
-  after the last step: end with a `--wait` to show its result.
-- It is recorded from Chrome's screencast, and encoded by Chrome on a blank page: no ffmpeg is needed. Encoding replays
-  the frames at their own times, so it takes as long again as the video.
-- The video is at the screen's size in points, e.g.: 390x844. On a touch screen, the page is then drawn at one pixel a
-  point, not three, as the game renders about 17 frames a second so in software, and 5 at three: the screenshot of the
-  same run is at one pixel a point too.
-- To look at it, play it in Chrome, e.g.: in a `<video>` of an Artifact page. A frame can be saved by pausing it there
-  and taking a screenshot.
+- **Length**: the waits set it, in the time of the game, not of the script: `--wait 1760` is 44 frames at 25 a second.
+  It needs at least one `--wait`. The last frame stands in for the last screenshot.
+- **`--fps <n>`**: 25 by default, a frame every 40 ms; `--fps 60` for every frame a phone draws, e.g.: something shorter
+  than 40 ms.
+- **`--crop <x>,<y>,<width>,<height>`**: the area of the game saved, in points, as the clicks: crop it to what moves,
+  so the sheet shows it large. It cuts the sheet, the frames and the MP4 alike. A side of an odd number of points grows
+  by one, as the MP4 needs an even number of pixels.
+- **`--start`**: captures from that step, as the story is, without playing it again, e.g.: steps before it set the
+  story up, and only what follows is captured. A tile of the map being selected, frame 2 on:
+  `'story=screen-battlefield--map' --animation build/storybook/select --start --wait 80 --click 160,400 --wait 200`.
+- **Steps while capturing**: `--click` moves the mouse, saves a frame, holds the button for 80 ms of frames and releases
+  it. `--type`, `--replace` and `--press` are followed by a frame, and `--shot` saves the whole screen without stepping.
+- It goes with `--scale` 3, the default, or 2, and only the phone is saved: not with `--scale 1`, `--screen`, `--touch`,
+  `--zoomed`, `--zoom` nor `--out`.
+- It is slower than the animation: about half a second a frame at three pixels a point, cropped or not, so 2 s take
+  about 30 s besides loading. A new capture deletes the frames, the sheets and the MP4 of the one
+  before in the folder, and nothing else.
+- The frames are the same in every capture; the MP4 isn't, byte for byte, but shows the same. Where Chrome has no
+  H.264 encoder, e.g.: the Chromium of a cloud session, it warns and saves no MP4.
+- A capture shows the frames the stepped clock asks for: not whether the game drops frames on a phone.
 
 ## When it does not work
 
@@ -186,4 +198,6 @@ Record with the mouse, as above, on a 390x920 screen, which leaves room for the 
   Storybook misses taps.
 - **A tap does nothing on a story that draws the battlefield**: with `--touch`, the headless taps are missed wherever
   the battlefield is on the screen, even on the zoom bar, while the mouse works. Leave out `--touch`: on a 390x844
-  screen the layout is the same, and a video shows no pointer either way.
+  screen the layout is the same.
+- **`The story did not render again when Replay was clicked`**: the bundle was built before the Replay button, or
+  `add-storybook.sh` didn't run after the last build.

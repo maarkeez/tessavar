@@ -76,6 +76,9 @@ One control per value the view is displayed with, named as the view names it, wi
   storage space.
 - **Plain data only**: the binding feeds the view the plain data it displays, never a domain object or a use case of
   another subdomain, which the architecture tests forbid.
+- **No control to play it again**: a story that plays an animation once, e.g.: a blink, starts it as it is displayed,
+  so the Replay button next to Reset plays it again, as does capturing it with the
+  [`storybook` skill](../../.claude/skills/storybook/SKILL.md).
 - **They must fit**: the Controls panel may take at most `ControlsView.MAXIMUM_HEIGHT` (384), about 8 rows. An enum
   whose options do not fit on one line, e.g.: long names, wraps to two lines and takes two rows. If they do not fit,
   keep the controls that matter to an artist or a designer, and fix the rest in the binding.
