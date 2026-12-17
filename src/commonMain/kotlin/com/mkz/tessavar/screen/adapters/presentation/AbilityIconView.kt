@@ -1,6 +1,8 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.bitmap.Bitmap
 import korlibs.image.bitmap.Bitmap32
 import korlibs.image.color.Colors
@@ -8,12 +10,9 @@ import korlibs.image.color.RGBA
 import korlibs.image.color.mix
 import korlibs.korge.view.Container
 import korlibs.korge.view.Image
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.container
 import korlibs.korge.view.image
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.interpolation.Ratio
 import korlibs.math.interpolation.toRatio
@@ -67,7 +66,7 @@ class AbilityIconView(
 
     internal var icon: Image? = null
         private set
-    internal var tileFill: RoundRect? = null
+    internal var tileFill: RoundedRect? = null
         private set
 
     var inset: Double = 0.0
@@ -97,10 +96,10 @@ class AbilityIconView(
         val radius = HudStyle.SLOT_RADIUS - inset
         val innerInset = inset + LINE_THICKNESS
         tile.removeChildren()
-        tile.roundRect(Size(edgedSide, edgedSide), RectCorners(radius), fill = color.mix(Colors.BLACK, EDGE_SHADE)) { xy(inset, inset) }
-        tile.roundRect(Size(innerSide, innerSide), RectCorners(radius - LINE_THICKNESS), fill = color.mix(Colors.WHITE, HIGHLIGHT_TINT)) { xy(innerInset, innerInset) }
+        tile.roundedRect(Size(edgedSide, edgedSide), radius, fill = color.mix(Colors.BLACK, EDGE_SHADE)) { xy(inset, inset) }
+        tile.roundedRect(Size(innerSide, innerSide), radius - LINE_THICKNESS, fill = color.mix(Colors.WHITE, HIGHLIGHT_TINT)) { xy(innerInset, innerInset) }
         tileFill =
-            tile.roundRect(Size(innerSide, innerSide - LINE_THICKNESS), RectCorners(radius - LINE_THICKNESS), fill = color) {
+            tile.roundedRect(Size(innerSide, innerSide - LINE_THICKNESS), radius - LINE_THICKNESS, fill = color) {
                 xy(innerInset, innerInset + LINE_THICKNESS)
             }
     }

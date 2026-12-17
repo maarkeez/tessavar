@@ -2,6 +2,7 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.korge.input.onClick
@@ -9,10 +10,8 @@ import korlibs.korge.ui.UIButton
 import korlibs.korge.view.Container
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.container
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class AbilityButtonView(
@@ -93,9 +92,9 @@ class AbilityButtonView(
         val abilityButton = this
         abilityButton.container {
             name = COOLDOWN
-            roundRect(
+            roundedRect(
                 Size(abilityButton.width - 2 * SELECTION_THICKNESS, abilityButton.height - 2 * SELECTION_THICKNESS),
-                RectCorners(HudStyle.SLOT_RADIUS - SELECTION_THICKNESS),
+                HudStyle.SLOT_RADIUS - SELECTION_THICKNESS,
                 fill = COOLDOWN_OVERLAY_COLOR,
             ) { xy(SELECTION_THICKNESS, SELECTION_THICKNESS) }
             text(text = "$remainingCooldown", font = HudFonts.TITLE, textSize = COOLDOWN_TEXT_SIZE, color = Colors.WHITE) {
@@ -119,12 +118,12 @@ class AbilityButtonView(
         val selection =
             Container().apply {
                 name = ABILITY_SELECTION
-                roundRect(
+                roundedRect(
                     Size(abilityButton.width + 2 * BAND_THICKNESS, abilityButton.height + 2 * BAND_THICKNESS),
-                    RectCorners(HudStyle.SLOT_RADIUS + BAND_THICKNESS),
+                    HudStyle.SLOT_RADIUS + BAND_THICKNESS,
                     fill = SELECTION_BAND,
                 ) { xy(-BAND_THICKNESS, -BAND_THICKNESS) }
-                roundRect(abilityButton.size, RectCorners(HudStyle.SLOT_RADIUS), fill = SELECTION_RING)
+                roundedRect(abilityButton.size, HudStyle.SLOT_RADIUS, fill = SELECTION_RING)
             }
         addChildAt(selection, abilityIconView.index)
         abilityIconView.inset = SELECTION_THICKNESS

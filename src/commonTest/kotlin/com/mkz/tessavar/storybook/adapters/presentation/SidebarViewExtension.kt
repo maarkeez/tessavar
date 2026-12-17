@@ -14,7 +14,7 @@ fun SidebarView.componentTitles(): List<String> = componentTexts.map { text -> t
 
 fun SidebarView.storyNames(): List<String> = storyRows.map { row -> row.label.text }
 
-fun SidebarView.selectedStoryNames(): List<String> = storyRows.filter { row -> row.background.color == SidebarView.SELECTED_COLOR }.map { row -> row.label.text }
+fun SidebarView.selectedStoryNames(): List<String> = storyRows.filter { row -> row.background.fill == SidebarView.SELECTED_COLOR }.map { row -> row.label.text }
 
 fun SidebarView.isListedTopDown(): Boolean {
     val lists = listOf(groupTexts, componentTexts, storyRows)

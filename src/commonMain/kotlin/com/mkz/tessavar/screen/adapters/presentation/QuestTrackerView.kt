@@ -9,12 +9,12 @@ import com.mkz.tessavar.screen.adapters.presentation.QuestViewParts.widthOf
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import korlibs.korge.animate.animator
 import korlibs.korge.animate.scaleTo
 import korlibs.korge.input.onClick
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
 import korlibs.korge.view.text
@@ -59,7 +59,7 @@ open class QuestTrackerView(
             xy(RIGHT_EDGE, TOP + HEIGHT / 2)
             onClick { if (isTappable) delegate?.questTrackerSelected() }
         }
-    internal var background: RoundRect? = null
+    internal var background: RoundedRect? = null
     internal var taskText: Text? = null
     internal var countText: Text? = null
     internal var pin: Container? = null

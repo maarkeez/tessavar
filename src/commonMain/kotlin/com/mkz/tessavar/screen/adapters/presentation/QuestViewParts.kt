@@ -3,20 +3,19 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.disc
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.image.font.Font
 import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
 import korlibs.korge.view.Text
-import korlibs.korge.view.circle
 import korlibs.korge.view.image
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
 import korlibs.math.geom.Angle
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.geom.degrees
 
@@ -101,7 +100,7 @@ internal object QuestViewParts {
         y: Double,
         side: Double,
     ) {
-        circle(radius = side / 2, fill = HudStyle.ALLY) { xy(x, y) }
+        disc(radius = side / 2, fill = HudStyle.ALLY) { xy(x, y) }
         tick(x + side * 0.16, y + side * 0.14, side * 0.68, Colors.WHITE)
     }
 
@@ -131,10 +130,10 @@ internal object QuestViewParts {
                 solidRect(Size(thickness, tick), color) { xy(x + middle, y + side - tick) }
                 solidRect(Size(tick, thickness), color) { xy(x, y + middle) }
                 solidRect(Size(tick, thickness), color) { xy(x + side - tick, y + middle) }
-                circle(radius = side * 0.11, fill = color) { xy(x + side * 0.39, y + side * 0.39) }
+                disc(radius = side * 0.11, fill = color) { xy(x + side * 0.39, y + side * 0.39) }
             }
             QuestInfo.Kind.TALK -> {
-                roundRect(Size(side, side * 0.68), RectCorners(side * 0.2), fill = color) { xy(x, y + side * 0.06) }
+                roundedRect(Size(side, side * 0.68), side * 0.2, fill = color) { xy(x, y + side * 0.06) }
                 arm(x + side * 0.24, y + side * 0.66, side * 0.3, side * 0.22, 60.degrees, color)
             }
             QuestInfo.Kind.VISIT -> {
@@ -153,8 +152,8 @@ internal object QuestViewParts {
         portraitScale: Double,
         ring: RGBA,
     ) {
-        roundRect(Size(side, side), RectCorners(HudStyle.SLOT_RADIUS), fill = ring) { xy(x, y) }
-        roundRect(Size(side - 2 * RING_THICKNESS, side - 2 * RING_THICKNESS), RectCorners(HudStyle.SLOT_RADIUS - RING_THICKNESS), fill = HudStyle.PANEL_RAISED) {
+        roundedRect(Size(side, side), HudStyle.SLOT_RADIUS, fill = ring) { xy(x, y) }
+        roundedRect(Size(side - 2 * RING_THICKNESS, side - 2 * RING_THICKNESS), HudStyle.SLOT_RADIUS - RING_THICKNESS, fill = HudStyle.PANEL_RAISED) {
             xy(x + RING_THICKNESS, y + RING_THICKNESS)
         }
         val bitmap = task.portraitPath?.let(resourcesLoader::bitmapOrNull)
@@ -184,15 +183,15 @@ internal object QuestViewParts {
         progress: Int,
         count: Int,
     ) {
-        val corners = RectCorners(height / 2)
+        val corners = height / 2
         if (count in 2..MAXIMUM_SEGMENTS) {
             val segment = (width - SEGMENT_GAP * (count - 1)) / count
             repeat(count) { index ->
-                roundRect(Size(segment, height), corners, fill = if (index < progress) HudStyle.SELECTION else HudStyle.TRACK) { xy(x + index * (segment + SEGMENT_GAP), y) }
+                roundedRect(Size(segment, height), corners, fill = if (index < progress) HudStyle.SELECTION else HudStyle.TRACK) { xy(x + index * (segment + SEGMENT_GAP), y) }
             }
         } else {
-            roundRect(Size(width, height), corners, fill = HudStyle.TRACK) { xy(x, y) }
-            if (progress > 0) roundRect(Size(width * progress / count, height), corners, fill = HudStyle.SELECTION) { xy(x, y) }
+            roundedRect(Size(width, height), corners, fill = HudStyle.TRACK) { xy(x, y) }
+            if (progress > 0) roundedRect(Size(width * progress / count, height), corners, fill = HudStyle.SELECTION) { xy(x, y) }
         }
     }
 
@@ -275,9 +274,9 @@ internal object QuestViewParts {
             }
         }
         if (isFramed) {
-            roundRect(
+            roundedRect(
                 Size(REWARD_ROW_HEIGHT, REWARD_ROW_HEIGHT),
-                RectCorners(HudStyle.SLOT_RADIUS),
+                HudStyle.SLOT_RADIUS,
                 fill = Colors.TRANSPARENT,
                 stroke = HudStyle.SELECTION,
                 strokeThickness = REWARD_FRAME_THICKNESS,

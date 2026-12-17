@@ -2,12 +2,9 @@ package com.mkz.tessavar.shared.adapters.presentation
 
 import korlibs.image.color.RGBA
 import korlibs.korge.ui.UIContainer
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import kotlin.math.min
 
@@ -25,8 +22,8 @@ open class BarView(
         val TRACK_STROKE = HudStyle.STROKE
     }
 
-    internal var track: RoundRect? = null
-    internal var fill: RoundRect? = null
+    internal var track: RoundedRect? = null
+    internal var fill: RoundedRect? = null
     internal val label: Text = text(text = "", font = HudFonts.TITLE, textSize = TEXT_SIZE, color = HudStyle.TEXT)
 
     internal var ratio: Double = 1.0
@@ -50,12 +47,12 @@ open class BarView(
         val barY = (height - barHeight) / 2
         val radius = barHeight / 2
         track =
-            roundRect(Size(barWidth, barHeight), RectCorners(radius), fill = TRACK, stroke = TRACK_STROKE, strokeThickness = 1.0) {
+            roundedRect(Size(barWidth, barHeight), radius, fill = TRACK, stroke = TRACK_STROKE, strokeThickness = 1.0) {
                 xy(0.0, barY)
             }
         val fillWidth = barWidth * ratio
         fill =
-            roundRect(Size(fillWidth, barHeight), RectCorners(min(radius, fillWidth / 2)), fill = color) {
+            roundedRect(Size(fillWidth, barHeight), min(radius, fillWidth / 2), fill = color) {
                 xy(0.0, barY)
                 visible = fillWidth > 0
             }

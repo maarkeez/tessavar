@@ -4,6 +4,7 @@ import com.mkz.tessavar.GAME_WINDOW_SIZE
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import korlibs.image.bitmap.Bitmap
 import korlibs.image.bitmap.Bitmaps
 import korlibs.image.bitmap.slice
@@ -12,9 +13,7 @@ import korlibs.korge.input.onClick
 import korlibs.korge.ui.UIButton
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.Container
-import korlibs.korge.view.GraphicsRenderer
 import korlibs.korge.view.Image
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.SolidRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.View
@@ -25,7 +24,6 @@ import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
 import korlibs.math.geom.Point
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.geom.collider.HitTestDirection
 import kotlin.math.floor
@@ -96,8 +94,6 @@ open class WorldBuilderHudView(
         val SELECTED_TOOL_COLOR = HudStyle.ACCENT
         val SELECTED_TOOL_OVER_COLOR = HudStyle.ACCENT_PRESSED
 
-        internal fun RoundRect.clippable(): RoundRect = apply { renderer = GraphicsRenderer.SYSTEM }
-
         internal fun Container.fittedImage(
             bitmap: Bitmap,
             boxSize: Double,
@@ -162,7 +158,7 @@ open class WorldBuilderHudView(
     class SlotButton(
         size: Size,
     ) : UIButton(size) {
-        private var face: RoundRect = panel(size, fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS).clippable()
+        private var face: RoundedRect = panel(size, fill = HudStyle.PANEL_RAISED, radius = HudStyle.SLOT_RADIUS)
 
         var isHighlighted: Boolean = false
             set(value) {
@@ -183,7 +179,7 @@ open class WorldBuilderHudView(
             val index = face.index
             face.removeFromParent()
             val color = if (isHighlighted) SELECTED_TOOL_COLOR else HudStyle.PANEL_RAISED
-            face = RoundRect(size, RectCorners(HudStyle.SLOT_RADIUS), fill = color, stroke = if (isHighlighted) color else HudStyle.STROKE, strokeThickness = 1.0).clippable()
+            face = RoundedRect(size, HudStyle.SLOT_RADIUS, fill = color, stroke = if (isHighlighted) color else HudStyle.STROKE, strokeThickness = 1.0)
             addChildAt(face, index)
         }
     }
@@ -431,11 +427,11 @@ open class WorldBuilderHudView(
         val button = paletteButtons.getValue(tab)[key] ?: return
         selectedKeys[tab] = key
         val border =
-            RoundRect(
+            RoundedRect(
                 Size(button.width + 2 * SELECTION_BORDER, button.height + 2 * SELECTION_BORDER),
-                RectCorners(HudStyle.SLOT_RADIUS + SELECTION_BORDER),
+                HudStyle.SLOT_RADIUS + SELECTION_BORDER,
                 fill = HudStyle.SELECTION,
-            ).clippable().xy(button.x - SELECTION_BORDER, button.y - SELECTION_BORDER)
+            ).xy(button.x - SELECTION_BORDER, button.y - SELECTION_BORDER)
         val row = button.parent!!
         row.addChildAt(border, 0)
         selectionBorders[tab] = border

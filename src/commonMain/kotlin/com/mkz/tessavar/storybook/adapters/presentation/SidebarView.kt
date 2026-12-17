@@ -1,6 +1,8 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
 import com.mkz.tessavar.STORYBOOK_WINDOW_SIZE
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import com.mkz.tessavar.storybook.domain.Storybook.Dto.ComponentDto
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
@@ -13,16 +15,13 @@ import korlibs.korge.ui.UIContainer
 import korlibs.korge.ui.UITextInput
 import korlibs.korge.view.ClipContainer
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.addTo
 import korlibs.korge.view.clipContainer
 import korlibs.korge.view.container
 import korlibs.korge.view.position
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 open class SidebarView : UIContainer(Size(WIDTH, STORYBOOK_WINDOW_SIZE.height)) {
@@ -183,7 +182,7 @@ open class SidebarView : UIContainer(Size(WIDTH, STORYBOOK_WINDOW_SIZE.height)) 
         val storyId: String,
         name: String,
     ) : Container() {
-        internal val background: RoundRect = roundRect(Size(WIDTH - STORY_INDENT - PADDING, STORY_HEIGHT), RectCorners(5.0), fill = Colors.WHITE)
+        internal val background: RoundedRect = roundedRect(Size(WIDTH - STORY_INDENT - PADDING, STORY_HEIGHT), 5.0, fill = Colors.WHITE)
         internal val label: Text = text(name, textSize = STORY_TEXT_SIZE, color = Colors.WHITE).position(STORY_TEXT_PADDING, (STORY_HEIGHT - STORY_TEXT_SIZE) / 2)
         private var isOver = false
 
@@ -207,7 +206,7 @@ open class SidebarView : UIContainer(Size(WIDTH, STORYBOOK_WINDOW_SIZE.height)) 
         }
 
         private fun paint() {
-            background.color =
+            background.fill =
                 when {
                     isSelected -> SELECTED_COLOR
                     isOver -> HOVER_COLOR

@@ -2,9 +2,6 @@ package com.mkz.tessavar.shared.adapters.presentation
 
 import korlibs.image.color.RGBA
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
-import korlibs.korge.view.roundRect
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 object HudStyle {
@@ -97,5 +94,5 @@ object HudStyle {
         fill: RGBA = PANEL,
         radius: Double = PANEL_RADIUS,
         stroke: RGBA = STROKE,
-    ): RoundRect = roundRect(size, RectCorners(radius), fill = fill, stroke = stroke, strokeThickness = 1.0)
+    ): RoundedRect = roundedRect(size, radius, fill = fill, stroke = stroke, strokeThickness = 1.0)
 }

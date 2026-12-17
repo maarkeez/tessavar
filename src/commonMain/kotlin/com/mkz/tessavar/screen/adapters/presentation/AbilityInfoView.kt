@@ -3,18 +3,17 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.geom.degrees
 
@@ -149,7 +148,7 @@ open class AbilityInfoView(
         EMPTY_TILE,
     }
 
-    private val background: RoundRect = panel(Size(panelWidth, ICON_SIZE + 2 * PADDING))
+    private val background: RoundedRect = panel(Size(panelWidth, ICON_SIZE + 2 * PADDING))
     private val content: Container = container()
     internal val abilityIconView = AbilityIconView(ICON_SIZE, ICON_SCALE, resourcesLoader).also { view -> addChild(view) }.xy(PADDING, PADDING)
 
@@ -157,7 +156,7 @@ open class AbilityInfoView(
     internal lateinit var manaCostPill: PillView
     internal var cooldownPill: PillView? = null
     internal var reasonText: Text? = null
-    internal var reasonBanner: RoundRect? = null
+    internal var reasonBanner: RoundedRect? = null
     internal lateinit var targetingText: Text
 
     internal lateinit var effectWords: List<List<Text>>
@@ -192,7 +191,7 @@ open class AbilityInfoView(
         reasonBanner = null
         reason(abilityInfo.reason)?.let { (reason, color) ->
             reasonBanner =
-                content.roundRect(Size(panelWidth - 2 * PADDING, BANNER_HEIGHT), RectCorners(BANNER_RADIUS), fill = color.withAd(0.16), stroke = color.withAd(0.6), strokeThickness = 1.0) {
+                content.roundedRect(Size(panelWidth - 2 * PADDING, BANNER_HEIGHT), BANNER_RADIUS, fill = color.withAd(0.16), stroke = color.withAd(0.6), strokeThickness = 1.0) {
                     xy(PADDING, cursorY)
                 }
             reasonText = content.text(reason, font = HudFonts.BODY, textSize = TEXT_SIZE, color = color) { xy(PADDING + 10, cursorY + (BANNER_HEIGHT - TEXT_SIZE) / 2 - 1) }
@@ -316,9 +315,9 @@ open class AbilityInfoView(
                     Mark.EMPTY_TILE -> EMPTY_TILE_COLOR to false
                 }
             val inset = if (isFilled) 0.0 else 0.75
-            content.roundRect(
+            content.roundedRect(
                 Size(CELL_SIZE - 2 * inset, CELL_SIZE - 2 * inset),
-                RectCorners(radius),
+                radius,
                 fill = if (isFilled) color else color.withAd(0.12),
                 stroke = color,
                 strokeThickness = if (isFilled) 0.0 else 1.5,

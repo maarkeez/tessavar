@@ -2,18 +2,17 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.disc
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
-import korlibs.korge.view.circle
 import korlibs.korge.view.container
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class PillView(
@@ -45,7 +44,7 @@ class PillView(
         GOLD,
     }
 
-    internal var capsule: RoundRect? = null
+    internal var capsule: RoundedRect? = null
     internal var label: Text? = null
     internal var glyphView: Container? = null
 
@@ -59,9 +58,9 @@ class PillView(
         val label = Text(text, font = HudFonts.TITLE, textSize = textSize, color = if (solid) Colors.WHITE else ink).apply { name = LABEL }
         val width = label.width + PADDING * 2 + glyphWidth
         capsule =
-            roundRect(
+            roundedRect(
                 Size(width, height),
-                RectCorners(height / 2),
+                height / 2,
                 fill = if (solid) color else color.withAd(TINT_ALPHA),
                 stroke = if (solid) color else color.withAd(STROKE_ALPHA),
                 strokeThickness = 1.0,
@@ -93,17 +92,17 @@ class PillView(
             Glyph.MANA -> {
                 val orb = if (solid) Colors.WHITE else HudStyle.MANA
                 val highlight = if (solid) HudStyle.MANA else Colors.WHITE
-                circle(radius = radius, fill = orb) { xy(1.0, 1.0) }
-                circle(radius = radius * 0.32, fill = highlight) { xy(1.0 + radius * 0.45, 1.0 + radius * 0.4) }
+                disc(radius = radius, fill = orb) { xy(1.0, 1.0) }
+                disc(radius = radius * 0.32, fill = highlight) { xy(1.0 + radius * 0.45, 1.0 + radius * 0.4) }
             }
             Glyph.COOLDOWN -> {
-                circle(radius = radius, fill = Colors.TRANSPARENT, stroke = glyphInk, strokeThickness = 1.5) { xy(1.0, 1.0) }
+                disc(radius = radius, fill = Colors.TRANSPARENT, stroke = glyphInk, strokeThickness = 1.5) { xy(1.0, 1.0) }
                 solidRect(Size(1.5, side * 0.32), glyphInk) { xy(side / 2 - 0.75, side / 2 - side * 0.3) }
                 solidRect(Size(side * 0.26, 1.5), glyphInk) { xy(side / 2 - 0.75, side / 2 - 0.75) }
             }
             Glyph.GOLD -> {
-                circle(radius = radius, fill = HudStyle.COIN) { xy(1.0, 1.0) }
-                circle(radius = radius * 0.5, fill = HudStyle.COIN_MIDDLE) { xy(1.0 + radius * 0.5, 1.0 + radius * 0.5) }
+                disc(radius = radius, fill = HudStyle.COIN) { xy(1.0, 1.0) }
+                disc(radius = radius * 0.5, fill = HudStyle.COIN_MIDDLE) { xy(1.0 + radius * 0.5, 1.0 + radius * 0.5) }
             }
             Glyph.NONE -> Unit
         }

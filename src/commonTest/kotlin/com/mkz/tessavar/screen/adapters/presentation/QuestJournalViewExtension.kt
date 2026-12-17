@@ -3,7 +3,6 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
 import com.mkz.tessavar.shared.adapters.presentation.descendants
 import korlibs.korge.tests.ViewsForTesting
-import korlibs.korge.view.GraphicsRenderer
 import korlibs.korge.view.ShapeView
 
 fun QuestJournalView.displayedRows(): List<String> = rows.map { row -> row.questId }
@@ -24,13 +23,7 @@ fun QuestJournalView.scrollPosition(): Double =
         .view.parent!!
         .y
 
-fun QuestJournalView.rowsAreClippable(): Boolean =
-    rows.all { row ->
-        row.view
-            .descendants()
-            .filterIsInstance<ShapeView>()
-            .all { shape -> shape.renderer == GraphicsRenderer.SYSTEM }
-    }
+fun QuestJournalView.rowsAreClippable(): Boolean = rows.all { row -> row.view.descendants().none { view -> view is ShapeView } }
 
 fun QuestJournalView.isRepeatablePillShown(questId: String): Boolean = rowOf(questId).repeatablePillView != null
 

@@ -1,8 +1,8 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import korlibs.image.paint.Paint
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 
 fun EffectView.effectIconCount(): Int = children.count { child -> child.name == EffectView.EFFECT }
@@ -17,7 +17,7 @@ fun EffectView.remainingDurationText(): String? = badgeText(EffectView.REMAINING
 
 fun EffectView.stacksText(): String? = badgeText(EffectView.STACKS)
 
-fun EffectView.chipStroke(): Paint? = (findViewByName(EffectView.CHIP) as? RoundRect)?.stroke
+fun EffectView.chipStroke(): Paint? = (findViewByName(EffectView.CHIP) as? RoundedRect)?.stroke
 
 private fun EffectView.badgeText(name: String): String? =
     (findViewByName(name) as? Container)

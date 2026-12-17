@@ -1,17 +1,16 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.korge.input.onClick
 import korlibs.korge.input.onOut
 import korlibs.korge.input.onOver
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.align.centerOn
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.text
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class StorybookButton(
@@ -31,7 +30,7 @@ class StorybookButton(
         ): Size = Size(maxOf(minimumWidth, label.length * TEXT_SIZE * 0.6 + 2 * TEXT_SIZE), HEIGHT)
     }
 
-    internal val background: RoundRect = roundRect(size, RectCorners(5.0), fill = Colors.WHITE)
+    internal val background: RoundedRect = roundedRect(size, 5.0, fill = Colors.WHITE)
     internal val label: Text = text(label, textSize = TEXT_SIZE, color = Colors.WHITE).also { text -> text.centerOn(background) }
     private var isOver = false
 
@@ -55,7 +54,7 @@ class StorybookButton(
     }
 
     private fun paint() {
-        background.color =
+        background.fill =
             when {
                 isSelected -> SidebarView.SELECTED_COLOR
                 isOver -> HOVER_COLOR

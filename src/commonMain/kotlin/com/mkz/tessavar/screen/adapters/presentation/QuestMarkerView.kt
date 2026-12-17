@@ -3,12 +3,11 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.screen.adapters.presentation.QuestViewParts.exclamationGlyph
 import com.mkz.tessavar.screen.adapters.presentation.QuestViewParts.taskGlyph
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.korge.view.Container
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.geom.degrees
 
@@ -36,7 +35,7 @@ class QuestMarkerView(
             rotation = 45.degrees
             xy(POINTER_X, POINTER_Y)
         }
-        roundRect(Size(DISC_SIZE, DISC_SIZE), RectCorners(DISC_SIZE / 2), fill = color, stroke = Colors.BLACK, strokeThickness = DISC_STROKE) { xy(DISC_X, DISC_Y) }
+        roundedRect(Size(DISC_SIZE, DISC_SIZE), DISC_SIZE / 2, fill = color, stroke = Colors.BLACK, strokeThickness = DISC_STROKE) { xy(DISC_X, DISC_Y) }
         when (sign) {
             Sign.QUEST_TO_START -> exclamationGlyph(DISC_X + SIGN_INSET, DISC_Y + SIGN_INSET, SIGN_SIZE, Colors.BLACK)
             Sign.TALK_TASK -> taskGlyph(QuestInfo.Kind.TALK, DISC_X + SIGN_INSET, DISC_Y + SIGN_INSET, SIGN_SIZE, Colors.BLACK)

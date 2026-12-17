@@ -133,7 +133,7 @@ class QuestJournalViewTest : ViewsForTesting() {
         }
 
     @Test
-    fun `display should draw the rounded shapes of the rows as bitmaps, so the list can clip them`() =
+    fun `display should draw no KorGE shape in the rows, so the list can clip them`() =
         sharedViewsTest {
             // Given
             val journalView = journalView()

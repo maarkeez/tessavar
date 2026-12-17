@@ -3,16 +3,15 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
 import korlibs.korge.view.image
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 open class ItemInfoView(
@@ -100,7 +99,7 @@ open class ItemInfoView(
         }
     }
 
-    private val background: RoundRect = panel(Size(panelWidth, ICON_SLOT_SIZE + 2 * PADDING))
+    private val background: RoundedRect = panel(Size(panelWidth, ICON_SLOT_SIZE + 2 * PADDING))
     private val content: Container = container()
 
     internal lateinit var nameText: Text
@@ -204,7 +203,7 @@ open class ItemInfoView(
         if (reason == null) return bottom
         val top = bottom + SECTION_SPACING
         val color = HudStyle.SELECTION
-        content.roundRect(Size(panelWidth - 2 * PADDING, BANNER_HEIGHT), RectCorners(BANNER_RADIUS), fill = color.withAd(0.16), stroke = color.withAd(0.6), strokeThickness = 1.0) { xy(PADDING, top) }
+        content.roundedRect(Size(panelWidth - 2 * PADDING, BANNER_HEIGHT), BANNER_RADIUS, fill = color.withAd(0.16), stroke = color.withAd(0.6), strokeThickness = 1.0) { xy(PADDING, top) }
         reasonText = content.text(reason(reason), font = HudFonts.BODY, textSize = TEXT_SIZE, color = color) { xy(PADDING + 10, top + (BANNER_HEIGHT - TEXT_SIZE) / 2 - 1) }
         return top + BANNER_HEIGHT
     }

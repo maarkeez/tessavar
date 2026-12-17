@@ -12,21 +12,17 @@ import com.mkz.tessavar.screen.adapters.presentation.QuestViewParts.widthOf
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.korge.input.onClick
 import korlibs.korge.input.onMouseDrag
 import korlibs.korge.view.Container
-import korlibs.korge.view.GraphicsRenderer
-import korlibs.korge.view.ShapeView
 import korlibs.korge.view.Text
 import korlibs.korge.view.clipContainer
 import korlibs.korge.view.container
-import korlibs.korge.view.foreachDescendant
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import kotlin.math.abs
 
@@ -141,14 +137,13 @@ class QuestJournalView(
     fun display(quests: List<QuestInfo>) {
         rowsView.removeChildren()
         rows = quests.mapIndexed { index, quest -> rowsView.drawRow(quest, index * (ROW_HEIGHT + ROW_SPACING)) }
-        rowsView.foreachDescendant { view -> (view as? ShapeView)?.renderer = GraphicsRenderer.SYSTEM }
         contentHeight = (quests.size * (ROW_HEIGHT + ROW_SPACING) - ROW_SPACING).coerceAtLeast(0.0)
         val active = quests.count { quest -> !quest.isCompleted }
         activeText.text = messages.plural(UiMessage.QUEST_JOURNAL_ACTIVE, active, "quests" to active)
         activeText.xy(WIDTH - PADDING - widthOf(activeText.text, ACTIVE_SIZE), ACTIVE_Y)
         scrollbar.removeChildren()
         if (contentHeight > LIST_HEIGHT) {
-            scrollbar.roundRect(Size(SCROLLBAR_WIDTH, LIST_HEIGHT * LIST_HEIGHT / contentHeight), RectCorners(SCROLLBAR_WIDTH / 2), fill = HudStyle.STROKE)
+            scrollbar.roundedRect(Size(SCROLLBAR_WIDTH, LIST_HEIGHT * LIST_HEIGHT / contentHeight), SCROLLBAR_WIDTH / 2, fill = HudStyle.STROKE)
             scrollbar.xy(SCROLLBAR_X, LIST_Y)
         }
         moveRowsTo(rowsView.y)

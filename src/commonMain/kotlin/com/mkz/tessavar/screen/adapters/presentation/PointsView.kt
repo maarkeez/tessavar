@@ -1,11 +1,10 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.RGBA
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class PointsView(
@@ -24,8 +23,8 @@ class PointsView(
         private const val FILLED_POINT_OUTLINE_THICKNESS = 1.0
     }
 
-    internal val points: List<RoundRect>
-        get() = children.filterIsInstance<RoundRect>()
+    internal val points: List<RoundedRect>
+        get() = children.filterIsInstance<RoundedRect>()
 
     fun display(
         remaining: Int,
@@ -35,9 +34,9 @@ class PointsView(
         repeat(maximum) { index ->
             val isFilled = index < remaining
             val inset = if (isFilled) 0.0 else SPENT_POINT_STROKE_THICKNESS / 2
-            roundRect(
+            roundedRect(
                 Size(POINT_WIDTH - inset * 2, POINT_HEIGHT - inset * 2),
-                RectCorners(POINT_HEIGHT / 2 - inset),
+                POINT_HEIGHT / 2 - inset,
                 fill = if (isFilled) color else color.withAd(SPENT_POINT_ALPHA),
                 stroke = outline ?: color,
                 strokeThickness =

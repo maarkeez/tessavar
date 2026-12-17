@@ -4,6 +4,7 @@ import com.mkz.tessavar.shared.adapters.presentation.GameButton
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.gameButton
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.image.color.RGBA
 import korlibs.image.font.Font
@@ -16,10 +17,8 @@ import korlibs.korge.view.Text
 import korlibs.korge.view.container
 import korlibs.korge.view.image
 import korlibs.korge.view.position
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 open class CookingPanelView(
@@ -161,11 +160,11 @@ open class CookingPanelView(
         isSelected: Boolean,
     ): Container =
         Container().apply {
-            roundRect(Size(WIDTH, ROW_HEIGHT), RectCorners(HudStyle.SLOT_RADIUS), fill = if (isSelected) HudStyle.SELECTION else HudStyle.EMPTY_STORAGE_SPACE)
+            roundedRect(Size(WIDTH, ROW_HEIGHT), HudStyle.SLOT_RADIUS, fill = if (isSelected) HudStyle.SELECTION else HudStyle.EMPTY_STORAGE_SPACE)
             if (isSelected) {
-                roundRect(
+                roundedRect(
                     Size(WIDTH - 2 * SELECTION_THICKNESS, ROW_HEIGHT - 2 * SELECTION_THICKNESS),
-                    RectCorners(HudStyle.SLOT_RADIUS - SELECTION_THICKNESS),
+                    HudStyle.SLOT_RADIUS - SELECTION_THICKNESS,
                     fill = HudStyle.SELECTED_ROW,
                 ) {
                     name = SELECTION

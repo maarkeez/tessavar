@@ -3,9 +3,9 @@ package com.mkz.tessavar.screen.adapters.presentation
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import korlibs.korge.input.onClick
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
 import korlibs.korge.view.image
@@ -64,7 +64,7 @@ open class EffectInfoView(
         }
     }
 
-    private val background: RoundRect = panel(Size(panelWidth, ICON_SLOT_SIZE + 2 * PADDING))
+    private val background: RoundedRect = panel(Size(panelWidth, ICON_SLOT_SIZE + 2 * PADDING))
     private val content: Container = container()
 
     internal lateinit var nameText: Text

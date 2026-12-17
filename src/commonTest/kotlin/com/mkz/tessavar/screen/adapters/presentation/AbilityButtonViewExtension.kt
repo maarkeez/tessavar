@@ -1,10 +1,10 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
 import korlibs.image.paint.Paint
 import korlibs.korge.tests.ViewsForTesting
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import kotlin.math.abs
 
@@ -38,7 +38,7 @@ fun AbilityButtonView.selectionIconCount(): Int = children.count { child -> chil
 suspend fun ViewsForTesting.clickAbilityButton(abilityButtonView: AbilityButtonView) = clickOn(abilityButtonView)
 
 fun AbilityButtonView.selectionFills(): List<Paint> =
-    (findViewByName(AbilityButtonView.ABILITY_SELECTION) as? Container)?.children?.filterIsInstance<RoundRect>()?.map { frame -> frame.fill } ?: emptyList()
+    (findViewByName(AbilityButtonView.ABILITY_SELECTION) as? Container)?.children?.filterIsInstance<RoundedRect>()?.map { frame -> frame.fill } ?: emptyList()
 
 fun AbilityButtonView.tileInset(): Double = abilityIconView.inset
 

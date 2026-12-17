@@ -2,6 +2,7 @@ package com.mkz.tessavar.storybook.adapters.presentation
 
 import com.mkz.tessavar.GAME_WINDOW_SIZE
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.RGBA
 import korlibs.korge.view.ClipContainer
 import korlibs.korge.view.Container
@@ -10,9 +11,7 @@ import korlibs.korge.view.View
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.clipContainer
 import korlibs.korge.view.position
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 open class PhoneFrameView : Container() {
@@ -32,7 +31,7 @@ open class PhoneFrameView : Container() {
         private set
 
     init {
-        roundRect(SIZE, RectCorners(CORNER_RADIUS), fill = BEZEL_COLOR, stroke = RGBA(0x44, 0x44, 0x44), strokeThickness = 2.0)
+        roundedRect(SIZE, CORNER_RADIUS, fill = BEZEL_COLOR, stroke = RGBA(0x44, 0x44, 0x44), strokeThickness = 2.0)
         screen = clipContainer(GAME_WINDOW_SIZE).position(BEZEL, BEZEL)
         screenBackground = screen.solidRect(GAME_WINDOW_SIZE, SCREEN_COLOR)
     }

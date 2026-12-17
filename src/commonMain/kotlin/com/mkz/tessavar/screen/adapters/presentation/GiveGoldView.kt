@@ -4,7 +4,9 @@ import com.mkz.tessavar.shared.adapters.presentation.GameButton
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.disc
 import com.mkz.tessavar.shared.adapters.presentation.gameButton
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.Colors
 import korlibs.korge.input.onClick
 import korlibs.korge.input.onMouseDrag
@@ -12,11 +14,8 @@ import korlibs.korge.view.Container
 import korlibs.korge.view.SolidRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.View
-import korlibs.korge.view.circle
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import kotlin.math.roundToInt
 
@@ -114,9 +113,9 @@ open class GiveGoldView(
         minusButton = button("-", MARGIN, SLIDER_Y, STEP_WIDTH, SLIDER_HEIGHT) { stepAmount(-1) }
         plusButton = button("+", WIDTH - MARGIN - STEP_WIDTH, SLIDER_Y, STEP_WIDTH, SLIDER_HEIGHT) { stepAmount(1) }
         val trackY = SLIDER_Y + (SLIDER_HEIGHT - TRACK_THICKNESS) / 2
-        roundRect(Size(TRACK_WIDTH, TRACK_THICKNESS), RectCorners(TRACK_THICKNESS / 2), fill = HudStyle.TRACK) { xy(TRACK_X, trackY) }
+        roundedRect(Size(TRACK_WIDTH, TRACK_THICKNESS), TRACK_THICKNESS / 2, fill = HudStyle.TRACK) { xy(TRACK_X, trackY) }
         fill = solidRect(Size(1.0, TRACK_THICKNESS), HudStyle.SELECTION) { xy(TRACK_X, trackY) }
-        knob = circle(radius = KNOB / 2, fill = Colors.WHITE) { y = SLIDER_Y + (SLIDER_HEIGHT - KNOB) / 2 }
+        knob = disc(radius = KNOB / 2, fill = Colors.WHITE) { y = SLIDER_Y + (SLIDER_HEIGHT - KNOB) / 2 }
         slider = solidRect(Size(TRACK_WIDTH + KNOB, SLIDER_HEIGHT), Colors.TRANSPARENT) { xy(TRACK_X - KNOB / 2, SLIDER_Y) }
         var startX = 0.0
         slider.onMouseDrag { event ->

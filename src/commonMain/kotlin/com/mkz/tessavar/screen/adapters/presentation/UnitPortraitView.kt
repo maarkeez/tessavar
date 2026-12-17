@@ -2,14 +2,13 @@ package com.mkz.tessavar.screen.adapters.presentation
 
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.image.color.RGBA
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.container
 import korlibs.korge.view.image
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class UnitPortraitView(
@@ -41,10 +40,10 @@ class UnitPortraitView(
         if (ring != null) {
             slot.container {
                 name = RING
-                roundRect(this@UnitPortraitView.size, RectCorners(HudStyle.SLOT_RADIUS), fill = ring)
-                roundRect(
+                roundedRect(this@UnitPortraitView.size, HudStyle.SLOT_RADIUS, fill = ring)
+                roundedRect(
                     Size(this@UnitPortraitView.width - 2 * RING_THICKNESS, this@UnitPortraitView.height - 2 * RING_THICKNESS),
-                    RectCorners(HudStyle.SLOT_RADIUS - RING_THICKNESS),
+                    HudStyle.SLOT_RADIUS - RING_THICKNESS,
                     fill = HudStyle.PANEL_RAISED,
                 ) { xy(RING_THICKNESS, RING_THICKNESS) }
             }

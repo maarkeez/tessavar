@@ -9,12 +9,12 @@ import com.mkz.tessavar.screen.adapters.presentation.QuestViewParts.tickDisc
 import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
+import com.mkz.tessavar.shared.adapters.presentation.RoundedRect
 import korlibs.korge.animate.alpha
 import korlibs.korge.animate.animator
 import korlibs.korge.animate.wait
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
 import korlibs.korge.view.text
@@ -58,7 +58,7 @@ open class QuestAnnouncementView(
 
     enum class Moment { STARTED, COMPLETED }
 
-    internal var background: RoundRect? = null
+    internal var background: RoundedRect? = null
     internal var titleText: Text? = null
     internal var nameText: Text? = null
     internal var taskText: Text? = null

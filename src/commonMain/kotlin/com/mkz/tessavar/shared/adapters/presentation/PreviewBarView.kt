@@ -3,14 +3,11 @@ package com.mkz.tessavar.shared.adapters.presentation
 import korlibs.image.color.RGBA
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.Container
-import korlibs.korge.view.RoundRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.container
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import korlibs.math.geom.degrees
 import kotlin.math.max
@@ -33,9 +30,9 @@ open class PreviewBarView(
         val GAIN = HudStyle.GAIN
     }
 
-    internal var track: RoundRect? = null
-    internal var filled: RoundRect? = null
-    internal var preview: RoundRect? = null
+    internal var track: RoundedRect? = null
+    internal var filled: RoundedRect? = null
+    internal var preview: RoundedRect? = null
     internal val value: Container = container()
     internal var beforeText: Text? = null
     internal var afterText: Text? = null
@@ -61,18 +58,18 @@ open class PreviewBarView(
         val radius = barHeight / 2
 
         fun ratio(value: Int) = if (maximum > 0) value.coerceIn(0, maximum).toDouble() / maximum else 0.0
-        track = roundRect(Size(barWidth, barHeight), RectCorners(radius), fill = BarView.TRACK, stroke = BarView.TRACK_STROKE, strokeThickness = 1.0) { xy(0.0, barY) }
+        track = roundedRect(Size(barWidth, barHeight), radius, fill = BarView.TRACK, stroke = BarView.TRACK_STROKE, strokeThickness = 1.0) { xy(0.0, barY) }
         filledRatio = ratio(min(remainingBefore, remainingAfter))
         previewRatio = ratio(max(remainingBefore, remainingAfter))
         val previewWidth = barWidth * previewRatio
         val filledWidth = barWidth * filledRatio
         preview =
-            roundRect(Size(previewWidth, barHeight), RectCorners(min(radius, previewWidth / 2)), fill = if (remainingAfter > remainingBefore) gainColor else previewColor) {
+            roundedRect(Size(previewWidth, barHeight), min(radius, previewWidth / 2), fill = if (remainingAfter > remainingBefore) gainColor else previewColor) {
                 xy(0.0, barY)
                 visible = previewWidth > 0 && remainingAfter != remainingBefore
             }
         filled =
-            roundRect(Size(filledWidth, barHeight), RectCorners(min(radius, filledWidth / 2)), fill = filledColor) {
+            roundedRect(Size(filledWidth, barHeight), min(radius, filledWidth / 2), fill = filledColor) {
                 xy(0.0, barY)
                 visible = filledWidth > 0
             }

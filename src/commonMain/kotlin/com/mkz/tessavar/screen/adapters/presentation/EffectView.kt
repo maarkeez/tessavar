@@ -4,6 +4,7 @@ import com.mkz.tessavar.shared.adapters.presentation.HudFonts
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.HudStyle.panel
 import com.mkz.tessavar.shared.adapters.presentation.blink
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.korge.animate.Animator
 import korlibs.korge.ui.UIContainer
 import korlibs.korge.view.Container
@@ -11,9 +12,7 @@ import korlibs.korge.view.Text
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.container
 import korlibs.korge.view.image
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.xy
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 
 class EffectView(
@@ -104,7 +103,7 @@ class EffectView(
         container {
             this.name = name
             val label = Text(value, font = HudFonts.TITLE, textSize = BADGE_TEXT_SIZE, color = HudStyle.TEXT)
-            roundRect(Size(label.width + 2 * BADGE_PADDING, BADGE_TEXT_SIZE + 1), RectCorners(BADGE_RADIUS), fill = HudStyle.PANEL)
+            roundedRect(Size(label.width + 2 * BADGE_PADDING, BADGE_TEXT_SIZE + 1), BADGE_RADIUS, fill = HudStyle.PANEL)
             addChild(label.apply { xy(BADGE_PADDING, 0.0) })
         }
 

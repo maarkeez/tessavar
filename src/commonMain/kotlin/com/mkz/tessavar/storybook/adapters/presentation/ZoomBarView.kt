@@ -1,15 +1,14 @@
 package com.mkz.tessavar.storybook.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.roundedRect
 import korlibs.korge.view.Container
 import korlibs.korge.view.SolidRect
 import korlibs.korge.view.Text
 import korlibs.korge.view.addTo
 import korlibs.korge.view.align.centerOn
 import korlibs.korge.view.position
-import korlibs.korge.view.roundRect
 import korlibs.korge.view.solidRect
 import korlibs.korge.view.text
-import korlibs.math.geom.RectCorners
 import korlibs.math.geom.Size
 import kotlin.math.roundToInt
 
@@ -44,7 +43,7 @@ open class ZoomBarView : Container() {
     internal val phoneButton: StorybookButton
 
     init {
-        roundRect(SIZE, RectCorners(8.0), fill = SidebarView.BACKGROUND_COLOR, stroke = StorybookButton.HOVER_COLOR, strokeThickness = 1.0)
+        roundedRect(SIZE, 8.0, fill = SidebarView.BACKGROUND_COLOR, stroke = StorybookButton.HOVER_COLOR, strokeThickness = 1.0)
         var x = PADDING
         zoomOutButton = StorybookButton("-", STEP_SIZE) { delegate?.zoomOutTapped() }.addTo(this).position(x, PADDING)
         x += STEP_SIZE.width + GAP
