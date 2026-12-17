@@ -2,9 +2,11 @@ package com.mkz.tessavar.shared.adapters.presentation
 
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import korlibs.image.color.Colors
 import korlibs.korge.tests.ViewsForTesting
+import korlibs.math.geom.Size
 import kotlin.test.Test
 
 class PreviewBarViewTest : ViewsForTesting() {
@@ -116,5 +118,20 @@ class PreviewBarViewTest : ViewsForTesting() {
             previewBarView.hide()
             // Then
             previewBarView.isVisibleToUser().shouldBeFalse()
+        }
+
+    @Test
+    fun `Display should draw the bar with the same width when the values have one, two or three digits`() =
+        sharedViewsTest {
+            // Given
+            val previewBarView = PreviewBarView(Size(width = 262.00, height = 7.00), Colors.RED, Colors.GREEN)
+            // When
+            val barWidths =
+                listOf(150 to 138, 100 to 88, 30 to 18, 10 to 0).map { (before, after) ->
+                    previewBarView.display(remainingBefore = before, remainingAfter = after, maximum = before)
+                    previewBarView.barWidth
+                }
+            // Then
+            barWidths.distinct().shouldHaveSize(1)
         }
 }

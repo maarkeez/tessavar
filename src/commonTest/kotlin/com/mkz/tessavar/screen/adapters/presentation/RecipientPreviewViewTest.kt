@@ -6,6 +6,7 @@ import com.mkz.tessavar.shared.adapters.presentation.HudStyle
 import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
@@ -48,5 +49,17 @@ class RecipientPreviewViewTest : ViewsForTesting() {
             recipientPreviewView.healthChangeColor() shouldBe HudStyle.LOSS
             recipientPreviewView.isKnockedOut().shouldBeFalse()
             recipientPreviewView.portraitRingColor() shouldBe HudStyle.ENEMY
+        }
+
+    @Test
+    fun `Display should draw the health and mana bars with the same width when the recipients have different health`() =
+        sharedViewsTest {
+            // Given
+            val recipientPreviewViews = List(2) { RecipientPreviewView(loadedResourcesLoader(), MessagesMother.messages()) }
+            // When
+            recipientPreviewViews[0].display(battleUnit = battleUnitInfo(unitId = "viking-warrior", remainingHealth = 150, maximumHealth = 150), remainingHealth = 138)
+            recipientPreviewViews[1].display(battleUnit = battleUnitInfo(unitId = "bat", remainingHealth = 10, maximumHealth = 10), remainingHealth = 0)
+            // Then
+            recipientPreviewViews.flatMap { recipientPreviewView -> recipientPreviewView.barWidths() }.distinct().shouldHaveSize(1)
         }
 }

@@ -24,6 +24,9 @@ open class PreviewBarView(
         const val BAR_HEIGHT = 12.0
         const val TEXT_SIZE = HudStyle.CAPTION
         private const val VALUE_SPACING = 6.0
+        private const val WIDEST_VALUE = "000"
+        private const val ARROW_MARGIN_LEFT = 4.0
+        private const val ARROW_MARGIN_RIGHT = 7.0
         private const val ARROW_LENGTH = 8.0
         private const val ARROW_HEAD = 4.5
 
@@ -52,7 +55,7 @@ open class PreviewBarView(
         filled?.removeFromParent()
         preview?.removeFromParent()
         displayValue(remainingBefore, remainingAfter)
-        val barWidth = width - if (showValue) value.width + VALUE_SPACING else 0.0
+        val barWidth = width - if (showValue) widestValueWidth() + VALUE_SPACING else 0.0
         val barHeight = min(height, BAR_HEIGHT)
         val barY = (height - barHeight) / 2
         val radius = barHeight / 2
@@ -82,6 +85,8 @@ open class PreviewBarView(
         visible = false
     }
 
+    private fun widestValueWidth(): Double = 2 * Text(WIDEST_VALUE, font = HudFonts.TITLE, textSize = TEXT_SIZE).width + ARROW_MARGIN_LEFT + ARROW_LENGTH + ARROW_MARGIN_RIGHT
+
     private fun displayValue(
         before: Int,
         after: Int,
@@ -90,14 +95,14 @@ open class PreviewBarView(
         value.visible = showValue
         val color = HudStyle.TEXT
         val from = value.text("$before", font = HudFonts.TITLE, textSize = TEXT_SIZE, color = color.withAd(0.7))
-        val arrowX = from.width + 4
+        val arrowX = from.width + ARROW_MARGIN_LEFT
         val middle = TEXT_SIZE * 0.62
         value.solidRect(Size(ARROW_LENGTH, 1.5), color.withAd(0.7)) { xy(arrowX, middle - 0.75) }
         value.solidRect(Size(ARROW_HEAD, ARROW_HEAD), color.withAd(0.7)) {
             rotation = 45.degrees
             xy(arrowX + ARROW_LENGTH, middle - 3.2)
         }
-        val to = value.text("$after", font = HudFonts.TITLE, textSize = TEXT_SIZE, color = color) { xy(arrowX + ARROW_LENGTH + 7, 0.0) }
+        val to = value.text("$after", font = HudFonts.TITLE, textSize = TEXT_SIZE, color = color) { xy(arrowX + ARROW_LENGTH + ARROW_MARGIN_RIGHT, 0.0) }
         beforeText = from
         afterText = to
     }

@@ -1,5 +1,6 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.barWidth
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
 import korlibs.image.bitmap.Bitmap
 import korlibs.korge.tests.ViewsForTesting
@@ -15,6 +16,8 @@ fun FormationView.portraitBitmaps(): List<Bitmap?> =
     rowViews.filter(FormationRowView::visible).map { rowView -> (rowView.portraitView.slot.findViewByName(UnitPortraitView.PORTRAIT) as? Image)?.bitmap?.base }
 
 fun FormationView.bars(): List<Pair<String, String>> = rowViews.filter(FormationRowView::visible).map { rowView -> rowView.healthBarView.label.text to rowView.manaBarView.label.text }
+
+fun FormationView.barWidths(): List<Double> = rowViews.filter(FormationRowView::visible).flatMap { rowView -> listOf(rowView.healthBarView.barWidth(), rowView.manaBarView.barWidth()) }
 
 fun FormationView.selectedRowIndexes(): List<Int> = rowViews.indices.filter { index -> rowViews[index].isSelected }
 

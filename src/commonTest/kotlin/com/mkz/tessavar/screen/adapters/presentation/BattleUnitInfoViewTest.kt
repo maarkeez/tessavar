@@ -9,6 +9,7 @@ import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
@@ -17,6 +18,8 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
     private companion object {
         const val FOCUS_ANIMATION_FRAMES = 20
     }
+
+    private val hero = battleUnitInfo(unitId = "hero", remainingHealth = 100, maximumHealth = 100, remainingMana = 30, maximumMana = 30)
 
     private val sword =
         AbilityInfoView.AbilityInfo(
@@ -542,5 +545,32 @@ class BattleUnitInfoViewTest : ViewsForTesting() {
             // Then
             battleUnitInfoView.isEffectInfoDisplayed().shouldBeFalse()
             battleUnitInfoView.areAbilityButtonsDisplayed().shouldBeTrue()
+        }
+
+    @Test
+    fun `Display should draw the health and mana bars with the same width when their maximums have different digits`() =
+        sharedViewsTest {
+            // Given
+            val battleUnitInfoView = BattleUnitInfoView(loadedResourcesLoader(), MessagesMother.messages())
+            // When
+            battleUnitInfoView.displayBattleUnit(hero)
+            // Then
+            battleUnitInfoView.barWidths().distinct().shouldHaveSize(1)
+            battleUnitInfoView.stripBarWidths().distinct().shouldHaveSize(1)
+        }
+
+    @Test
+    fun `Display should keep the width of the bars when another battle unit is displayed`() =
+        sharedViewsTest {
+            // Given
+            val battleUnitInfoView = BattleUnitInfoView(loadedResourcesLoader(), MessagesMother.messages())
+            battleUnitInfoView.displayBattleUnit(hero)
+            val barWidths = battleUnitInfoView.barWidths()
+            val stripBarWidths = battleUnitInfoView.stripBarWidths()
+            // When
+            battleUnitInfoView.displayBattleUnit(battleUnitInfo(unitId = "bat", remainingHealth = 10, maximumHealth = 10, remainingMana = 0, maximumMana = 0))
+            // Then
+            battleUnitInfoView.barWidths() shouldBe barWidths
+            battleUnitInfoView.stripBarWidths() shouldBe stripBarWidths
         }
 }

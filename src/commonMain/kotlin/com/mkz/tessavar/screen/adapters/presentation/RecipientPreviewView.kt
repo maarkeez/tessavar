@@ -38,7 +38,7 @@ class RecipientPreviewView(
     internal val koPill = PillView(color = HudStyle.ENEMY, solid = true, textSize = KO_TEXT_SIZE).also(::addChild)
     internal val effectsView = EffectsView(resourcesLoader).also(::addChild)
     internal val healthBarView = HealthBarPreviewView(Size(HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT)).also { view -> addChild(view.apply { xy(CONTENT_X, 26.0) }) }
-    private val manaBarView = ManaBarView(Size(HEALTH_BAR_WIDTH, MANA_BAR_HEIGHT), showValue = false).also { view -> addChild(view.apply { xy(CONTENT_X, 36.0) }) }
+    internal val manaBarView = ManaBarView(Size(HEALTH_BAR_WIDTH, MANA_BAR_HEIGHT), showValue = false).also { view -> addChild(view.apply { xy(CONTENT_X, 36.0) }) }
     internal val changeText: Text = text("", font = HudFonts.TITLE, textSize = CHANGE_TEXT_SIZE, color = HudStyle.TEXT) { y = 4.0 }
 
     fun display(

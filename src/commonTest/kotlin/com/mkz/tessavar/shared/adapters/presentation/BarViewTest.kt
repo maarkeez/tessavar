@@ -2,6 +2,7 @@ package com.mkz.tessavar.shared.adapters.presentation
 
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import korlibs.image.color.Colors
 import korlibs.korge.tests.ViewsForTesting
@@ -83,5 +84,43 @@ class BarViewTest : ViewsForTesting() {
             barView.isVisibleToUser().shouldBeFalse()
             barView.isProgressBarShown().shouldBeFalse()
             barView.isLabelShown().shouldBeFalse()
+        }
+
+    @Test
+    fun `Display should draw the bar with the same width when the value has one, two or three digits`() =
+        sharedViewsTest {
+            // Given
+            val barView = BarView(Size(width = 228.00, height = 14.00), Colors.RED)
+            // When
+            val barWidths =
+                listOf(0 to 0, 10 to 10, 30 to 30, 100 to 100, 8 to 190).map { (remaining, maximum) ->
+                    barView.display(remaining = remaining, maximum = maximum)
+                    barView.barWidth()
+                }
+            // Then
+            barWidths.distinct().shouldHaveSize(1)
+        }
+
+    @Test
+    fun `Display should keep the value at the right edge when it is shorter than the room it has`() =
+        sharedViewsTest {
+            // Given
+            val barView = BarView(Size(width = 228.00, height = 14.00), Colors.RED)
+            // When
+            barView.display(remaining = 0, maximum = 0)
+            // Then
+            barView.isLabelAtRightEdge().shouldBeTrue()
+            barView.isLabelAfterBar().shouldBeTrue()
+        }
+
+    @Test
+    fun `Display should fill the whole width when it shows no value`() =
+        sharedViewsTest {
+            // Given
+            val barView = BarView(Size(width = 228.00, height = 14.00), Colors.RED, showValue = false)
+            // When
+            barView.display(remaining = 30, maximum = 30)
+            // Then
+            barView.barWidth() shouldBe 228.00
         }
 }

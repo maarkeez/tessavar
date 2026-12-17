@@ -1,5 +1,6 @@
 package com.mkz.tessavar.screen.adapters.presentation
 
+import com.mkz.tessavar.shared.adapters.presentation.barWidth
 import com.mkz.tessavar.shared.adapters.presentation.clickOn
 import korlibs.korge.tests.ViewsForTesting
 
@@ -69,3 +70,7 @@ suspend fun ViewsForTesting.clickEffect(
 ) = clickOn(battleUnitInfoView.effectsView.effectViews[index])
 
 suspend fun ViewsForTesting.clickEffectInfo(battleUnitInfoView: BattleUnitInfoView) = clickOn(battleUnitInfoView.effectInfoView)
+
+fun BattleUnitInfoView.barWidths(): List<Double> = listOf(healthBarView, manaBarView).map { barView -> barView.barWidth() }
+
+fun BattleUnitInfoView.stripBarWidths(): List<Double> = listOf(stripHealthBarView, stripManaBarView).map { barView -> barView.barWidth() }

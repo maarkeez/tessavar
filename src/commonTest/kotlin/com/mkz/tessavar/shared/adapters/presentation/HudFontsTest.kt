@@ -3,6 +3,7 @@ package com.mkz.tessavar.shared.adapters.presentation
 import com.mkz.tessavar.shared.adapters.resources.ResourcesBundle
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.doubles.plusOrMinus
+import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -76,6 +77,18 @@ class HudFontsTest : ViewsForTesting() {
             button.applyHudFont(HudStyle.TITLE)
             // Then
             capitalsMiddle(button, HudStyle.TITLE) shouldBe (BUTTON_HEIGHT / 2 plusOrMinus 0.5)
+        }
+
+    @Test
+    fun `Title should have no digit wider than 0 when it is loaded`() =
+        sharedViewsTest {
+            // Given
+            HudFonts.load(ResourcesBundle.root)
+            // When
+            val glyphs = (HudFonts.TITLE as BitmapFont).glyphs
+            val digitWidths = ('0'..'9').associateWith { digit -> glyphs[digit.code].shouldNotBeNull().xadvance }
+            // Then
+            digitWidths.filterValues { width -> width > digitWidths.getValue('0') }.shouldBeEmpty()
         }
 
     private suspend fun capitalsMiddle(

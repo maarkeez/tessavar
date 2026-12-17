@@ -83,15 +83,15 @@ open class BattleUnitInfoView(
     internal val movementPointsView = PointsView(MOVEMENT_POINTS_COLOR).addTo(header, 0.0, 41.0)
     private val castCaption: Text = header.caption(UiMessage.HUD_CAST, 0.0, 39.0)
     internal val castPointsView = PointsView(CAST_POINTS_COLOR, CAST_POINTS_OUTLINE).addTo(header, 0.0, 41.0)
-    private val healthBarView = HealthBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 56.0)
-    private val manaBarView = ManaBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 74.0)
+    internal val healthBarView = HealthBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 56.0)
+    internal val manaBarView = ManaBarView(Size(CONTENT_RIGHT - CONTENT_X - CAPTION_WIDTH, 14)).addTo(header, CONTENT_X + CAPTION_WIDTH, 74.0)
     internal val effectsView = EffectsView(resourcesLoader).addTo(header, CONTENT_X, 94.0)
 
     internal val strip: Container = container { visible = false }
     internal val stripPanel = strip.panel(Size(PANEL_WIDTH, STRIP_HEIGHT)).xy(MARGIN, 0.0)
     internal val stripPortraitView = UnitPortraitView(Size(STRIP_PORTRAIT_SIZE, STRIP_PORTRAIT_SIZE), resourcesLoader, portraitScale = 1.0).addTo(strip, MARGIN + 6, 6.0)
-    private val stripHealthBarView = HealthBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 9.0)
-    private val stripManaBarView = ManaBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 27.0)
+    internal val stripHealthBarView = HealthBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 9.0)
+    internal val stripManaBarView = ManaBarView(Size(STRIP_BARS_RIGHT - STRIP_CONTENT_X - CAPTION_WIDTH, 14)).addTo(strip, STRIP_CONTENT_X + CAPTION_WIDTH, 27.0)
     internal val stripMovementPointsView = PointsView(MOVEMENT_POINTS_COLOR).addTo(strip, STRIP_POINTS_X, 13.0)
     internal val stripCastPointsView = PointsView(CAST_POINTS_COLOR, CAST_POINTS_OUTLINE).addTo(strip, STRIP_POINTS_X, 31.0)
 

@@ -17,6 +17,7 @@ open class BarView(
         const val BAR_HEIGHT = 12.0
         const val TEXT_SIZE = HudStyle.CAPTION
         private const val VALUE_SPACING = 6.0
+        private const val WIDEST_VALUE = "000/000"
 
         val TRACK = HudStyle.TRACK
         val TRACK_STROKE = HudStyle.STROKE
@@ -41,7 +42,7 @@ open class BarView(
         fill?.removeFromParent()
         label.text = "$remaining/$maximum"
         label.visible = showValue
-        val widestValueWidth = if (showValue) Text("$maximum/$maximum", font = HudFonts.TITLE, textSize = TEXT_SIZE).width + VALUE_SPACING else 0.0
+        val widestValueWidth = if (showValue) Text(WIDEST_VALUE, font = HudFonts.TITLE, textSize = TEXT_SIZE).width + VALUE_SPACING else 0.0
         val barWidth = width - widestValueWidth
         val barHeight = min(height, BAR_HEIGHT)
         val barY = (height - barHeight) / 2

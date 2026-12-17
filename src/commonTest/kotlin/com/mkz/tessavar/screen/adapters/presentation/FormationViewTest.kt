@@ -6,6 +6,7 @@ import com.mkz.tessavar.shared.adapters.presentation.sharedViewsTest
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import korlibs.korge.tests.ViewsForTesting
@@ -141,5 +142,17 @@ class FormationViewTest : ViewsForTesting() {
             val formationView = FormationView(loadedResourcesLoader())
             // Then
             formationView.crownBitmap().shouldBeNull()
+        }
+
+    @Test
+    fun `Display should draw the bars of every row with the same width when the party members have different maximums`() =
+        sharedViewsTest {
+            // Given
+            val formationView = FormationView(loadedResourcesLoader())
+            // When
+            formationView.display(listOf(knight.copy(remainingHealth = 100, maximumHealth = 100), viking))
+            // Then
+            formationView.barWidths().shouldHaveSize(4)
+            formationView.barWidths().distinct().shouldHaveSize(1)
         }
 }
