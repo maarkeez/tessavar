@@ -1,6 +1,6 @@
 # Plan: Health and mana bars of one width
 
-> **Status:** to do.
+> **Status:** done, in 55c81c46.
 >
 > **Summary:** A bar takes the width its value leaves free, so its length depends on the digits after it. In the battle
 > unit info, the hero's health bar, at 100/100, is 185 px, and its mana bar right below, at 30/30, is 196 px. Selecting
@@ -103,3 +103,15 @@ Widths computed from the font, in px:
 - A value of four digits would overlap its bar. No unit can reach one today, and the test on the game data warns before
   one does.
 - The widths in this plan are computed from the font, not measured on the screen.
+
+## Changes while building
+
+- **The controls of two stories.** The Controls panel of the Storybook holds 9 rows, and the battle unit info and the cast
+  preview already had 9, so neither got a control of its own:
+  - `BattleUnitInfoViewStories` has no `maximumHealth` nor `maximumMana`. Its `health` and `mana` are picks of the
+    remaining value out of its maximum, e.g.: `8/30`, `100/100` or `0/0`. A link shared with `health:8` shows the value of
+    its story instead.
+  - `CastPreviewViewStories` has no `mixed` control. Its `recipient` pick has a `mixed` option.
+- **The recipients of Mixed recipients** are the viking-warrior at 150 → 138, the rat at 20 → 8 and the bat at 10 → 0, as
+  no unit has 30 health.
+- **`HudFontsTest`** reads the width of the digits from the glyphs of the font, as a view test may not import a view.
