@@ -63,11 +63,13 @@ it is the software renderer, not a bug of the view.
 node tools/storybook/screenshot.cjs 'story=screen-shop--sell&globals=language:es'
 ```
 
-Always take it at the default `--scale 3`, for a person or only for you: the window is the phone frame at three pixels a
-point (1242 pixels wide), the phone is zoomed onto, and only the game's screen is saved, about 1170x2530, with the
-story's own background around the view: crop it yourself when a close-up is wanted. The game draws itself at that size,
-so its text and vector chrome stay sharp, as an upscaled 1x screenshot is not. `--scale <k>` draws it at k pixels a
-point instead.
+Always take it at the default `--scale 3`, for a person or only for you: the Storybook window is drawn on a screen of
+three pixels a point, as a phone's, and only the game's screen is saved, 1170x2532, with the story's own background
+around the view: crop it yourself when a close-up is wanted. `--scale <k>` draws it at k pixels a point instead.
+
+`--zoomed` scales the game itself on a screen of one pixel a point, as the screenshots did before. Don't judge a view on
+it: it hid that KorGE's own shapes (`roundRect`, `circle`) lose their thin strokes and blur on a sharp screen, which is
+why the game draws them with `RoundedRect`.
 
 `--scale 1` opens the Storybook window instead, 1280x900 with the sidebar, the controls and the actions, and saves all of
 it: use it to look at those, or to click them. `--screen`, `--touch` and `--video` open it too: they can not go with a
@@ -88,7 +90,7 @@ scale above 1.
   to check how the Storybook lays out there; add `--touch` for a touch screen, as a phone's (three pixels a point), where
   every `--click` is a tap: KorGE ignores the mouse on a touch screen. The Storybook is drawn on the whole screen, at
   Fit: on a portrait phone, a strip across its middle. On a touch screen, the Storybook misses the tap on the zoom bar's
-  Phone: for a sharp screenshot of the game, use the default scale, not `--touch`.
+  Phone: for a screenshot of the game, use the default scale, not `--touch`.
 
 ## 5. Click and type
 
@@ -103,7 +105,7 @@ Steps run in order after the story has rendered, each one waiting briefly for th
 | `--press <key>`   | Presses a key, e.g.: `Backspace`, `ArrowLeft`.                                              |
 | `--wait <ms>`     | Waits, e.g.: for an animation to finish.                                                    |
 | `--shot <png>`    | Saves a screenshot now, besides the last one.                                              |
-| `--zoom <button>` | Taps a button of the zoom bar, at the bottom right of the screen: `out` (`-`), `in` (`+`), `fit` or `phone`, which fills the screen with the phone. Only with `--scale 1`: scaled, the phone is already zoomed onto. |
+| `--zoom <button>` | Taps a button of the zoom bar, at the bottom right of the screen: `out` (`-`), `in` (`+`), `fit` or `phone`, which fills the screen with the phone. Only with `--scale 1`: scaled, only the phone is saved. |
 
 For example, selecting the fourth ability of the battle unit info, at the point (228, 450) of the game:
 

@@ -7,9 +7,11 @@
 //   <query>          What to open, as in a link: 'story=screen-shop--buy&args=gold:0&globals=language:es'.
 //   --out <png>      Where to save the last screenshot. Default: build/storybook/<story id>.png.
 //   --port <port>    Where the Storybook is served. Default: 8765.
-//   --scale <k>      Draws the game at k pixels a point, zoomed onto the phone, and saves only the game's screen, e.g.:
-//                    1170x2532 at 3. The clicks are then in points of the game. Default: 3. 1 opens the Storybook window
-//                    instead, as do --screen, --touch and --video.
+//   --scale <k>      Draws the game as a screen of k pixels a point does, as a phone's, and saves only the game's screen,
+//                    e.g.: 1170x2532 at 3. The clicks are then in points of the game. Default: 3. 1 opens the Storybook
+//                    window instead, as do --screen, --touch and --video.
+//   --zoomed         Scales the game itself on a screen of one pixel a point instead: faster, but it can hide what is
+//                    wrong only on a sharp screen, as a phone's.
 //   --screen <w>x<h> The size of the screen, e.g.: 390x844, a portrait phone. Default: 1280x900, the Storybook window.
 //   --touch          A touch screen, as a phone's: three pixels a point (one with --video), and the clicks are taps.
 //   --video <file>   Records the game from the story rendered, or from --record, to the last step, and saves it as a .webm,
@@ -30,7 +32,9 @@ const { execSync } = require('node:child_process');
 
 // The Storybook window: the page is scaled to fit, so at this size the coordinates of the page are those of the window.
 const WINDOW = { width: 1280, height: 900 };
-// Scaled, the window is as wide as the phone frame (PhoneFrameView) at the scale, so Phone zooms onto it at exactly that
+// Where the game's screen is in the Storybook window: PhoneFrameView, inside its bezel.
+const GAME_POSITION = { x: 304, y: 28 };
+// Zoomed, the window is as wide as the phone frame (PhoneFrameView) at the scale, so Phone zooms onto it at exactly that
 // scale, and as tall as the frame plus room for the zoom bar above and below it, so the bar never covers the game.
 const GAME = { width: 390, height: 844 };
 const BEZEL = 12;
@@ -70,7 +74,7 @@ const CHROME_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '
 const repository = path.resolve(__dirname, '../..');
 
 function parseArguments(argv) {
-  const options = { query: null, out: null, port: 8765, scale: null, screen: null, touch: false, video: null, recording: null, steps: [] };
+  const options = { query: null, out: null, port: 8765, scale: null, screen: null, touch: false, zoomed: false, video: null, recording: null, steps: [] };
   for (let i = 0; i < argv.length; i++) {
     const argument = argv[i];
     const value = () => {
@@ -82,6 +86,7 @@ function parseArguments(argv) {
     else if (argument === '--scale') options.scale = parseScale(value());
     else if (argument === '--screen') options.screen = parseScreen(value());
     else if (argument === '--touch') options.touch = true;
+    else if (argument === '--zoomed') options.zoomed = true;
     else if (argument === '--video') options.video = videoFile(value());
     else if (argument === '--zoom') options.steps.push({ kind: 'zoom', value: zoomButton(value()) });
     else if (['--click', '--type', '--replace', '--press', '--wait', '--shot'].includes(argument)) options.steps.push({ kind: argument.slice(2), value: value() });
@@ -95,8 +100,9 @@ function parseArguments(argv) {
   const unscaled = [options.screen && '--screen', options.touch && '--touch', options.video && '--video'].filter(Boolean);
   if (options.scale !== null && options.scale !== 1 && unscaled.length > 0) fail(`--scale ${options.scale} can not go with ${unscaled.join(', ')}: they open the Storybook window`);
   if (options.scale === null) options.scale = unscaled.length > 0 ? 1 : DEFAULT_SCALE;
-  if (options.scale !== 1 && options.steps.some((step) => step.kind === 'zoom')) fail('--zoom needs --scale 1: scaled, the phone is already zoomed onto');
-  options.screen = options.screen || (options.scale === 1 ? WINDOW : scaledScreen(options.scale));
+  if (options.scale !== 1 && options.steps.some((step) => step.kind === 'zoom')) fail('--zoom needs --scale 1: scaled, only the phone is saved');
+  if (options.zoomed && options.scale === 1) fail('--zoomed needs a scale above 1');
+  options.screen = options.screen || (options.zoomed ? zoomedScreen(options.scale) : WINDOW);
   return options;
 }
 
@@ -106,14 +112,15 @@ function parseScale(value) {
   return scale;
 }
 
-function scaledScreen(scale) {
+function zoomedScreen(scale) {
   const width = PHONE_FRAME.width * scale;
   const barHeight = Math.ceil((ZOOM_BAR.height + ZOOM_BAR.margin) * barScale({ width, height: PHONE_FRAME.height * scale }));
   return { width, height: PHONE_FRAME.height * scale + 2 * barHeight };
 }
 
-// Where the game's screen is in the window, once zoomed onto the phone, which is centred.
+// Where the game's screen is on the page: in the Storybook window, or, zoomed onto the phone, which is centred.
 function gameArea(options) {
+  if (!options.zoomed) return { ...GAME_POSITION, ...GAME };
   const top = (options.screen.height - PHONE_FRAME.height * options.scale) / 2;
   return { x: BEZEL * options.scale, y: top + BEZEL * options.scale, width: GAME.width * options.scale, height: GAME.height * options.scale };
 }
@@ -331,12 +338,13 @@ async function click(page, value, touch) {
   await page.mouse.up();
 }
 
-// A point of the game, in the window once zoomed onto the phone.
+// A point of the game, on the page.
 function windowPoint(value, options) {
   const [x, y] = value.split(',').map(Number);
   if (Number.isNaN(x) || Number.isNaN(y)) fail(`--click needs <x>,<y>, e.g.: 50,392, not ${value}`);
   const area = gameArea(options);
-  return `${Math.round(area.x + x * options.scale)},${Math.round(area.y + y * options.scale)}`;
+  const pointSize = area.width / GAME.width;
+  return `${Math.round(area.x + x * pointSize)},${Math.round(area.y + y * pointSize)}`;
 }
 
 async function runStep(page, step, options) {
@@ -377,7 +385,7 @@ async function runStep(page, step, options) {
     const page = await browser.newPage(
       options.touch
         ? { viewport: options.screen, deviceScaleFactor: options.video ? VIDEO_TOUCH_SCALE_FACTOR : TOUCH_SCALE_FACTOR, hasTouch: true, isMobile: true }
-        : { viewport: options.screen },
+        : { viewport: options.screen, deviceScaleFactor: options.zoomed ? 1 : options.scale },
     );
     page.on('console', (message) => {
       if (message.type() === 'error') console.log(`Console error: ${message.text()}`);
@@ -400,7 +408,8 @@ async function runStep(page, step, options) {
     if (requestedStoryId && storyId !== requestedStoryId) {
       console.log(`Warning: ${requestedStoryId} is not a story, so the first story is shown. List them in StorySmokeTest.`);
     }
-    if (options.scale !== 1) {
+    if (options.scale !== 1 && !options.zoomed) options.clip = gameArea(options);
+    if (options.zoomed) {
       await runStep(page, { kind: 'zoom', value: 'phone' }, options);
       await measureGameArea(page, options);
     }
