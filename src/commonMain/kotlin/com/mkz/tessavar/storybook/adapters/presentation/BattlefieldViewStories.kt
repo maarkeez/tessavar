@@ -113,8 +113,6 @@ object BattlefieldViewStories : StoryBinding {
     private const val UNIT = "unit"
     private const val NPC = "npc"
     private const val DROPPED_ITEM = "droppedItem"
-    private const val REPLAY = "replay"
-    private const val REPLAY_MAXIMUM = 9
 
     private enum class StoryMap { TINY, WOODLAND, GRASS_OVER_SAND, SAND_OVER_WATER, SAND_OVER_LAVA }
 
@@ -184,7 +182,7 @@ object BattlefieldViewStories : StoryBinding {
             name = "Health blink",
             description =
                 "The health of the battle unit changed while exploring, e.g.: standing on lava: it blinks, and the health it has left " +
-                    "blinks over it as long as it blinks, stays still, and fades out. Change replay to play it again.",
+                    "blinks over it as long as it blinks, stays still, and fades out. Tap Replay to play it again.",
             args = mapOf(LAYER to ValueDto.text(Layer.HEALTH_BLINK.name), HEALTH_PREVIEW to ValueDto.text(PreviewOption.TWO_OUT_OF_THREE.name)),
         )
 
@@ -237,7 +235,7 @@ object BattlefieldViewStories : StoryBinding {
                 "The map of the game, dragged to scroll, with its battle units, npcs, buildings and dropped items. " +
                     "map: the tiny map with everything on it, or, with only the battle unit and without layers, a woodland with trees, grass over sand, sand over water, or sand over lava. " +
                     "layer: what is drawn over the tiles. selectedTile: `row,column`, or none. healthPreview: what a cast leaves, " +
-                    "or the health left blinked. replay: changed to play the health blink again.",
+                    "or the health left blinked.",
             controls =
                 listOf(
                     ControlDto.pick(MAP_CONTROL, StoryMap.entries.map { map -> map.name }),
@@ -247,7 +245,6 @@ object BattlefieldViewStories : StoryBinding {
                     ControlDto.pick(UNIT, context.unitIds()),
                     ControlDto.pick(NPC, listOf(NONE) + context.npcIds()),
                     ControlDto.pick(DROPPED_ITEM, context.lootableItemIds()),
-                    ControlDto.int(REPLAY, minimum = 0, maximum = REPLAY_MAXIMUM),
                 ),
             args =
                 mapOf(
@@ -258,7 +255,6 @@ object BattlefieldViewStories : StoryBinding {
                     UNIT to ValueDto.text(DEFAULT_UNIT),
                     NPC to ValueDto.text(DEFAULT_NPC),
                     DROPPED_ITEM to ValueDto.text(DEFAULT_DROPPED_ITEM),
-                    REPLAY to ValueDto.int(0),
                 ),
             stories = listOf(map, threeTerrains, walkingRange, castRange, selectedTile, healthPreview, defeatedPreview, healthBlink, trees, grassOverSand, sandOverWater, sandOverLava),
         )

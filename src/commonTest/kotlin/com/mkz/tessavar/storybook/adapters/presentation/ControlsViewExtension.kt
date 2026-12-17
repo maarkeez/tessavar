@@ -24,7 +24,16 @@ fun ControlsView.isListedTopDown(): Boolean =
     controlRows.zipWithNext().all { (above, below) -> above.globalPos.y < below.globalPos.y } &&
         controlRows.all { row -> row.isShown() && row.globalPos.y > title.globalPos.y }
 
+fun ControlsView.isReplayLeftOfReset(): Boolean =
+    replayButton.isShown() &&
+        resetButton.isShown() &&
+        replayButton.getGlobalBounds().right < resetButton.getGlobalBounds().left &&
+        replayButton.globalPos.y == resetButton.globalPos.y &&
+        replayButton.getGlobalBounds().left > title.getGlobalBounds().right
+
 suspend fun ViewsForTesting.clickReset(controlsView: ControlsView) = clickOn(controlsView.resetButton)
+
+suspend fun ViewsForTesting.clickReplay(controlsView: ControlsView) = clickOn(controlsView.replayButton)
 
 suspend fun ViewsForTesting.clickControlButton(
     controlsView: ControlsView,

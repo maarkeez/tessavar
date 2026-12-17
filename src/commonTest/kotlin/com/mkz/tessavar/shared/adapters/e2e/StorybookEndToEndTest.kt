@@ -21,6 +21,7 @@ import com.mkz.tessavar.storybook.adapters.presentation.clickControlButton
 import com.mkz.tessavar.storybook.adapters.presentation.clickFit
 import com.mkz.tessavar.storybook.adapters.presentation.clickLanguage
 import com.mkz.tessavar.storybook.adapters.presentation.clickPhone
+import com.mkz.tessavar.storybook.adapters.presentation.clickReplay
 import com.mkz.tessavar.storybook.adapters.presentation.clickStoryId
 import com.mkz.tessavar.storybook.adapters.presentation.clickZoomIn
 import com.mkz.tessavar.storybook.adapters.presentation.controlsView
@@ -45,6 +46,7 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import korlibs.korge.tests.ViewsForTesting
 import kotlin.test.Test
 
@@ -140,6 +142,25 @@ class StorybookEndToEndTest : ViewsForTesting(windowSize = STORYBOOK_WINDOW_SIZE
             displayedHealthBarLabel() shouldBe "29/30"
             stage.controlsView()?.displayedValue("remaining") shouldBe "29"
             storyLocation.keptLocations.last().args shouldBe mapOf("remaining" to "29")
+        }
+
+    @Test
+    fun `should show the story again from its start, with the arg edited, when Replay is tapped`() =
+        sharedViewsTest {
+            // Given
+            startStorybook(FakeStoryLocation(requestedStoryId = "screen-health-bar--full"))
+            waitUntil { displayedHealthBarLabel() != null }
+            val controlsView = requireNotNull(stage.controlsView()) { "The controls are not displayed" }
+            clickControlButton(controlsView, "remaining", "decrease")
+            waitUntil { displayedHealthBarLabel() == "29/30" }
+            val editedView = stage.phoneFrameView()?.displayedView()
+            // When
+            clickReplay(controlsView)
+            // Then
+            waitUntil { stage.phoneFrameView()?.displayedView() !== editedView }
+            stage.phoneFrameView()?.displayedView() shouldNotBeSameInstanceAs editedView
+            displayedHealthBarLabel() shouldBe "29/30"
+            stage.controlsView()?.displayedValue("remaining") shouldBe "29"
         }
 
     @Test

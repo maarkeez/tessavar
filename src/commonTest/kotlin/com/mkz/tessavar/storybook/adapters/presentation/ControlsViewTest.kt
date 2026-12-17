@@ -14,6 +14,7 @@ import kotlin.test.Test
 class ControlsViewTest : ViewsForTesting() {
     private val changedArgs = mutableListOf<Pair<String, ValueDto>>()
     private var resets = 0
+    private var replays = 0
 
     private val controls =
         listOf(
@@ -48,6 +49,10 @@ class ControlsViewTest : ViewsForTesting() {
                     override fun argsReset() {
                         resets++
                     }
+
+                    override fun storyReplayed() {
+                        replays++
+                    }
                 },
             )
         }
@@ -60,6 +65,16 @@ class ControlsViewTest : ViewsForTesting() {
             // Then
             controlsView.titleText() shouldBe "Controls"
             controlsView.controlNames().shouldBeEmpty()
+        }
+
+    @Test
+    fun `ControlsView should display Replay to the left of Reset, without overlapping it, when it is displayed`() =
+        sharedViewsTest {
+            // When
+            val controlsView = newControlsView()
+            addChild(controlsView)
+            // Then
+            controlsView.isReplayLeftOfReset().shouldBeTrue()
         }
 
     @Test
@@ -181,6 +196,16 @@ class ControlsViewTest : ViewsForTesting() {
             clickReset(controlsView)
             // Then
             resets shouldBe 1
+        }
+
+    @Test
+    fun `ClickReplay should ask for the story to be replayed when it is clicked`() =
+        controlsTest { controlsView ->
+            // When
+            clickReplay(controlsView)
+            // Then
+            replays shouldBe 1
+            resets shouldBe 0
         }
 
     private fun controlsTest(

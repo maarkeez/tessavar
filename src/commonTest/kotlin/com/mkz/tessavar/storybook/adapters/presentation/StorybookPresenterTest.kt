@@ -16,6 +16,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import kotlin.test.Test
 
 class StorybookPresenterTest {
@@ -118,6 +119,25 @@ class StorybookPresenterTest {
         eventBus.dispatch()
         // Then
         displayedHealthBarLabel() shouldBe "30/30"
+    }
+
+    @Test
+    fun `StoryReplayed should show a new view of the story with its args, keeping its actions and its location, when Replay is tapped`() {
+        // Given
+        val storyLocation = FakeStoryLocation(requestedStoryId = "screen-health-bar--full", requestedArgs = mapOf("remaining" to "7"))
+        startStorybook(storyLocation)
+        storyContext.action("barTapped", 3)
+        eventBus.dispatch()
+        // When
+        controlsView.delegate.shouldNotBeNull().storyReplayed()
+        eventBus.dispatch()
+        // Then
+        phoneFrameView.displayedViews.size shouldBe 2
+        phoneFrameView.displayedViews.last() shouldNotBeSameInstanceAs phoneFrameView.displayedViews.first()
+        displayedHealthBarLabel() shouldBe "7/30"
+        actionsView.displayedActions.last().shouldContainExactly(ActionDto(name = "barTapped", arguments = listOf("3")))
+        storyLocation.keptLocations.shouldBeEmpty()
+        storybookPage.renderedStoryIds.shouldContainExactly("screen-health-bar--full", "screen-health-bar--full")
     }
 
     @Test

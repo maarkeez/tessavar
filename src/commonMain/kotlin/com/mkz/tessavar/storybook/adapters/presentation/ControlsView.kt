@@ -40,12 +40,15 @@ open class ControlsView : Container() {
         )
 
         fun argsReset()
+
+        fun storyReplayed()
     }
 
     private var delegate: Delegate? = null
 
     internal val title: Text
     internal val resetButton: StorybookButton
+    internal val replayButton: StorybookButton
     internal val rows: Container
 
     internal var controlRows: List<ControlRow> = emptyList()
@@ -55,6 +58,8 @@ open class ControlsView : Container() {
         title = text("Controls", textSize = 22.0, color = Colors.WHITE)
         val resetSize = StorybookButton.sizeFor("Reset")
         resetButton = StorybookButton("Reset", resetSize) { delegate?.argsReset() }.addTo(this).position(WIDTH - resetSize.width, 0.0)
+        val replaySize = StorybookButton.sizeFor("Replay")
+        replayButton = StorybookButton("Replay", replaySize) { delegate?.storyReplayed() }.addTo(this).position(resetButton.x - BUTTON_GAP - replaySize.width, 0.0)
         rows = container().position(0.0, TITLE_HEIGHT)
     }
 

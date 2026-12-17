@@ -57,6 +57,8 @@ class StorybookPresenter(
                 ) = storybookApi.changeArg(name, value)
 
                 override fun argsReset() = storybookApi.resetArgs()
+
+                override fun storyReplayed() = displayStory()
             },
         )
         actionsView.setDelegate(
