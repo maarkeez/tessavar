@@ -74,6 +74,9 @@ exported.
    [`draw-terrain` skill](../draw-terrain/SKILL.md) does the same for those.
    For a tree, read the [ALttP tree style](../../../docs/art/alttp-tree-style.md); the
    [`draw-tree` skill](../draw-tree/SKILL.md) draws one.
+   For a house or another building that is not a tree, read the
+   [ALttP building style](../../../docs/art/alttp-building-style.md); the
+   [`draw-building` skill](../draw-building/SKILL.md) draws one.
 2. **Start the source**: `pixel new art/unit/goblin.aseprite --size 16x16 --layer outline --layer shade --layer base`,
    or `pixel layer add` on an existing one. Its PNG is exported right away, so the game can display it.
 3. **Draw** layer by layer, most of it in one `pixel apply` script, which saves once and only when every line

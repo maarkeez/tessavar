@@ -12,8 +12,9 @@ the approved tree.
 
 Trees and big plants that units can not walk through only. For what grows on the ground and units walk on (flowers,
 tufts), use the [`draw-terrain` skill](../draw-terrain/SKILL.md); for a person, the
-[`draw-character` skill](../draw-character/SKILL.md). For anything else (a house, an item, a creature), say the style
-guide does not cover it, and offer to draw it with the [`pixel-art` skill](../pixel-art/SKILL.md).
+[`draw-character` skill](../draw-character/SKILL.md); for a house or another building, the
+[`draw-building` skill](../draw-building/SKILL.md). For anything else (an item, a creature), say the style guide does
+not cover it, and offer to draw it with the [`pixel-art` skill](../pixel-art/SKILL.md).
 
 ## 1. Learn the style
 
