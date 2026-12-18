@@ -180,6 +180,7 @@ the step between light and shade.
 |---------------------------|-----------------------|------------------------|--------------------------------------------------------|
 | Skin, every human         | `#f0a068` / `#b06028` | `m` / `u`              | The hero, the alchemist, the princess.                 |
 | Brown hair                | `#b06028` / `#a85820` | `u` / `x`              | Shine with the skin light, `m`.                        |
+| Orange-brown hair         |                       | `x` / `q`              | The hero; `q` in the shade of its brim, inside `W`.    |
 | Black hair                |                       | `W`                    | Shine with `=`, an arch on the dome (the elder).       |
 | Grey hair                 |                       | `Z`                    | 1x2 at the temples, framed by `W` (the elder).         |
 | Blonde hair               |                       | `A` / `B`              | Shine with `z`, not white (the princess).              |

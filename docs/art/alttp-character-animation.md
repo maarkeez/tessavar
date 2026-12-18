@@ -3,7 +3,7 @@
 > **Summary:** How *A Link to the Past* (SNES) animates Link, and how the game's characters follow it. The measurements
 > come pixel by pixel from a sheet of his sprites, and the order and timing come from the game's code. It starts with
 > the walk to the right. Read it with the [character style](alttp-character-style.md) before drawing an animation of a
-> character.
+> character. The [`draw-animation` skill](../../.claude/skills/draw-animation/SKILL.md) walks through drawing one.
 
 In short: 8 drawings make two steps. The body is redrawn on every step, but the head is drawn only 3 times and moved
 1 px. The walk is a bouncy trot: both feet leave the ground at the top of each step.
@@ -51,7 +51,8 @@ the walk, steps 1 to 8.
 
 ### The cycle
 
-Positions are in the grids below. `x` counts from the back of the figure (0) to the front (16).
+Positions are in the grids below. `x` is a column of the grids, from the back (0) to the front (16): they are 17 wide,
+as the head moves back 1 px. In a 32x32 frame, the hero's draft adds 8 to `x` and 4 to the row.
 
 | Step | Phase    | 60 Hz frames | Head x, y | Hat tail | Near hand                        | Near foot                          | Far foot                        | Bottom outline |
 |------|----------|--------------|-----------|----------|----------------------------------|------------------------------------|---------------------------------|----------------|
@@ -87,7 +88,7 @@ Positions are in the grids below. `x` counts from the back of the figure (0) to 
 - **Feet are 2–4 px wide and 1–3 rows tall, toes to the front.** The near foot shows its light tone, orange on the toe.
   The far foot is red only, in shade: depth by value. In the same pose, the far foot sits a row higher. So while the
   far foot carries the figure (steps 5–6), the figure stands a row higher. A foot swinging forward hides under the tunic
-  for 2 steps: the near foot on 5–6, the far foot on 1–2.
+  for 2 steps: the near foot on 5–6, the far foot on 1–2, where only its toe peeks out, 1 px ahead, on step 1.
 - **The body is redrawn every step.** The tunic swings back over the back leg on push-off and flight. The belt tilts
   with the hips, a row higher at its front or its back. It rides a row higher in flight (step 3).
 - **Timing: 2, 3, 2, 2 | 2, 3, 2, 1 frames at 60 Hz.** That is 33, 50, 33, 33, 33, 50, 33 and 17 ms. A cycle is 17
@@ -223,7 +224,8 @@ timing.
 - **8 bodies, 1–3 heads.** Move the heads by the head offsets of [the cycle](#the-cycle). Draw one head for each
   position of whatever swings: hair, a hat tip, a hood, a plume or a cape. A helmet needs only one.
 - **The rules of the walk stay.** Both feet leave the ground on steps 3 and 7. The near arm swings against the near
-  leg. The far foot is in shade and a row higher. A swinging foot hides for 2 steps. Only the head bobs.
+  leg. The far foot is in shade and a row higher. A swinging foot hides for 2 steps. Only the head bobs, and a prop
+  carried with it (below).
 - **The game's timing:** 33, 50, 33, 33, 33, 50, 33 and 17 ms, the 2, 3, 2, 2, 2, 3, 2, 1 frames of 60 Hz. Capture it
   in the Storybook with `--fps 60`, as the default 25 frames a second skip the 17 ms step.
 - **The game's pace** is 1.5 px a frame. At that pace, a 32-px tile takes 21 frames, or 1.25 cycles.
@@ -232,3 +234,26 @@ timing.
 - **A profile of the unit.** Tessavar's units face the camera, so a walk to the right needs each unit's profile. The
   style guide covers front views only. This page's [head in profile](#the-head-in-profile) and
   [perspective in profile](#perspective-in-profile) are the start.
+
+### What the hero's walk taught
+
+The hero, a mage in a tall pointed hat and a robe with a staff, took two rounds of review. Its draft is
+[`art/drafts/hero-walk-right.aseprite`](../../art/drafts/hero-walk-right.aseprite). Each rule below comes from what
+round 1 got wrong.
+
+- **No wider in profile than from the front.** The hero's chest is 10 px wide in profile, as its robe is from the
+  front. Round 1's was 12, and the hero looked fat.
+- **A swinging part moves 2–4 px, and what it hangs from bends with it.** The hat's tip first swung 4–5 px, as far
+  as Link's short cap tail. The tall cone under it then looked rigid. In round 2 the tip moves less, and the top of
+  the cone bends a pixel with it. The hat also squashes a row on landing (steps 4 and 8), so it moves as one shape.
+- **A prop in the far hand bobs with the head.** Held still, as Link's empty far hand is, the staff looked stuck. It
+  rises 1 px with the head on steps 2, 3, 6 and 7. Its foot stays 3 rows off the ground, clear of the front feet, so
+  it does not slide as the unit moves.
+- **A brim in profile has a `W` row under it, then a row of its shade.** Without the outline, the hat did not read as
+  a shape over the head. The row under it is in shade: the skin in `u`, the hair in `q` under the hero's `x`. The
+  eye's white stays white, as the style guide's eyes under headwear.
+- **A robe to the ankles shows only the shoes.** They peek out where the cycle puts the feet, and may all hide on a
+  passing step. The hem swings back 1 px over the back foot. In flight the robe lifts 2 rows: lifted 3, it read as a
+  crouch.
+- **A taller head leaves the arm less room.** Under the hero's 15-row head, the near hand rises 2 rows at the ends of
+  its swing. Link's rises 3–5.

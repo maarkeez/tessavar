@@ -69,7 +69,9 @@ exported.
 1. **Read the [design brief](../../../docs/art/design-brief.md)**, and look at the assets the new one must match:
    `pixel preview` them and read the PNG it prints. For a character, the sprite of a humanoid npc or unit, also read the
    [ALttP character style](../../../docs/art/alttp-character-style.md); the
-   [`draw-character` skill](../draw-character/SKILL.md) draws one with the user from idea to commit.
+   [`draw-character` skill](../draw-character/SKILL.md) draws one with the user from idea to commit. For an animation
+   of a character, e.g. its walk, read the [ALttP animation guide](../../../docs/art/alttp-character-animation.md); the
+   [`draw-animation` skill](../draw-animation/SKILL.md) draws one.
    For a terrain or a decoration on it, read the [ALttP terrain style](../../../docs/art/alttp-terrain-style.md); the
    [`draw-terrain` skill](../draw-terrain/SKILL.md) does the same for those.
    For a tree, read the [ALttP tree style](../../../docs/art/alttp-tree-style.md); the
