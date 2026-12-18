@@ -2,7 +2,8 @@
 
 > **Summary:** How *A Link to the Past* (SNES) draws people, measured pixel by pixel on its reference sheet, and how
 > the game's 32x32 npcs and units follow it. Read it before drawing a character, the sprite of a humanoid npc or unit;
-> the [`draw-character` skill](../../.claude/skills/draw-character/SKILL.md) walks through drawing one.
+> the [`draw-character` skill](../../.claude/skills/draw-character/SKILL.md) walks through drawing one. Its animations,
+> the walk first, follow [How A Link to the Past animates a character](alttp-character-animation.md).
 
 In short: a head as big as the body, seen from above and in front; one dark outline around and between every part; two
 tones per material, lit from above, plus a shine; a few pixels per feature, so the character is recognised by its hair
